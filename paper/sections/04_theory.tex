@@ -1,0 +1,62 @@
+\section{Theoretical Analysis}\label{sec:theory}
+
+We establish five formal guarantees across online and offline regimes: the exact infinite-horizon Stiefel contraction threshold $a \le \tfrac{1}{9}$ for 1-step \OrthoSphereOnline{} (\cref{prop:ns_basin}), first-order Riemannian alignment descent (\cref{cor:online_descent}), spectral contraction, persistent-ridge conditioning, and fixed-anchor consistency for \OrthoSphere{}-\textsc{CumNS} (\cref{prop:cum_ns}), unified tall/wide isometry with a \emph{sharp} near-isometry bound (\cref{prop:isometry}), and the finite-$N$ \SUSReg{} tall--wide dichotomy (\cref{prop:collapse}). Complete proofs appear in \cref{app:proofs}.
+
+\begin{theorem}[Infinite-Horizon Stiefel Basin for Local Delta + 1-Step Newton--Schulz]\label{prop:ns_basin}
+Consider \eqref{eq:online_delta}--\eqref{eq:online_ns} for any $R_t \in \R^{d \times d_m}$ (tall, square, or wide) initialized on $\mathcal{S}(d_m, d)$, with $x_t \in \Sphere[d_m-1]$, $\normtwo{\bmu_t} \le 1$, $g_t \in [0, 1]$, $\phi > 0$, $\beta = \tfrac{1}{2}$, effective step $a := \frac{\eta}{1 + \phi}$, and $r := \min(d, d_m)$ singular values.
+\textbf{(1)~Rank-1 bounds:} For $a \le 1$, $\sigma_{\max}(\Rtilde_t) \le \sigma_{\max}(R_t) + a$ and $\sigma_{\min}(\Rtilde_t) \ge (1 - a)\,\sigma_{\min}(R_t) - a$.
+\textbf{(2)~Quadratic contraction:} Every $\tilde{\sigma}_k \in (0, \sqrt{3})$ maps to $\sigma_k^{(t+1)} = f_{1/2}(\tilde{\sigma}_k) := \frac{3}{2}\tilde{\sigma}_k - \frac{1}{2}\tilde{\sigma}_k^3 \in (0, 1]$ with $0 \le 1 - f_{1/2}(\tilde{\sigma}_k) = \frac{1}{2}(1 - \tilde{\sigma}_k)^2(2 + \tilde{\sigma}_k)$.
+\textbf{(3)~Exact infinite-horizon basin:} If $a \in (0, \frac{1}{9}]$ ($0 < \eta \le \frac{1 + \phi}{9}$; trivial $R_t \equiv R_0$ at $a = 0$), then with
+\begin{equation}\label{eq:prop3_eps}
+  \delta_*(a) := \frac{1 - \sqrt{(1 - 9a)/(1 - a)}}{2} \in \bigl(0, \tfrac{1}{2}\bigr],
+  \qquad
+  \varepsilon_*(a) := \frac{1}{2}\delta_*(a)^2\bigl(3 - \delta_*(a)\bigr) \in \bigl(0, \tfrac{5}{16}\bigr],
+\end{equation}
+every iterate satisfies $\sigma_k(R_t) \in [1 - \varepsilon_*(a),\, 1]$ and $\tilde{\sigma}_k(\Rtilde_t) \in [\tfrac{1}{2},\, \tfrac{10}{9}] \subset (0, \sqrt{3})$ for all $t \ge 0$, guaranteeing spectral Stiefel error $\le 2\varepsilon_*(a) = O(\eta^2)$ forever.
+Moreover, $a = \frac{1}{9}$ is exact: for any $a \in (\frac{1}{9}, 1]$, repeated antipodal targets ($\bmu_t = -R_0 x_0$, with $x_0 \in \operatorname{row}(R_0)$ if $d < d_m$) drive the signed pre-retraction singular value $\tilde{s}_t$ across zero in finitely many steps.
+\end{theorem}
+
+\noindent\textbf{Scope and orientation lock.}
+\Cref{rem:general_beta} extends \cref{prop:ns_basin} to attenuated inputs ($\normtwo{x_t} \le 1$) for $\phi \ge \tfrac{8}{19}$.
+For square maps ($d_m = d$) with $a \le \tfrac{1}{9}$, $\sign(\det R_t) = \sign(\det R_0)$ holds forever (tall/wide Stiefel manifolds are path-connected); for $a \in (\tfrac{1}{9}, \tfrac{1}{2}]$, antipodal targets flip parity rather than diverging, while explosion requires $\tilde{\sigma} > \sqrt{3}$.
+
+\begin{corollary}[First-Order Riemannian Alignment Descent (Tall, Square, and Wide)]\label{cor:online_descent}
+Let $R_t$ lie in the $O(a^2)$ basin of \cref{prop:ns_basin} with polar factor $Q_t = \Pi_{\mathcal{S}}(R_t)$, unit target $\normtwo{\bmu_t} = 1$, active gate $g_t > \tau_{\mathrm{act}}$, $a_t := \frac{\eta g_t}{1+\phi}$, and $\ell_t(R) := \tfrac{1}{2}\normtwo{R x_t - \bmu_t}^2$.
+Then \eqref{eq:online_delta}--\eqref{eq:online_ns} at $\beta = \tfrac{1}{2}$ matches $R_t - a_t\,\Pi_{T_{Q_t}}(\nabla \ell_t(Q_t)) + O(a^2)$, giving $\ell_t(R_{t+1}) - \ell_t(R_t) = -a_t\,\normF{\Pi_{T_{Q_t}}(\nabla \ell_t(Q_t))}^2 + O(a^2)$ with ($y_t = Q_t x_t$, $e_t = y_t - \bmu_t$):
+\begin{equation}\label{eq:cor_descent}
+  \normF{\Pi_{T_{Q_t}}(\nabla \ell_t(Q_t))}^2 =
+  \begin{cases}
+    \tfrac{1}{2}\bigl(1 - \inner{y_t}{\bmu_t}^2 + \normtwo{(I_d - Q_t Q_t^\top)\bmu_t}^2\bigr), & d \ge d_m, \\
+    \tfrac{1}{2}\bigl(\normtwo{e_t}^2(1 - \normtwo{y_t}^2) + \normtwo{e_t}^2 - \inner{y_t}{e_t}^2\bigr), & d < d_m.
+  \end{cases}
+\end{equation}
+The first-order term is strictly negative (so $\ell_t(R_{t+1}) < \ell_t(R_t)$ for sufficiently small $a > 0$ at any fixed $g_t > \tau_{\mathrm{act}} > 0$) whenever $e_t \neq 0$ and not at the antipodal saddle ($y_t = -\bmu_t, \normtwo{y_t} = 1$).
+For noiseless fixed anchors ($\bmu_t = Q^* x_t$, isotropic $x_t$, $d \ge d_m$), $g_t$ independent of $x_t$ (e.g.\ \texttt{use\_consol}=\texttt{false}, $g_t \equiv 1$), and $V(R) := \tfrac{1}{2}\normF{R - Q^*}^2$, $\E[V(R_{t+1}) - V(R_t) \mid R_t] = -\frac{a_t}{d_m}\normF{\Pi_{T_{Q_t}}(Q^*)}^2 + O(r a^2)$: strict negative drift holds outside an $O(d_m \sqrt{a})$ neighborhood of Stiefel critical points ($\Pi_{T_{Q_t}}(Q^*) = 0$, which includes saddles/maxima; global reachability for $d = d_m$ requires $\det R_0 = \det Q^*$; coupled moving-centroid convergence remains open).
+\end{corollary}
+
+\begin{proposition}[\OrthoSphere{}-\textsc{CumNS} Contraction, Persistent Ridge, and Consistency]\label{prop:cum_ns}
+Let $C \in \R^{d \times d_m}$ have thin SVD $C = U \Sigma V^\top$ ($r = \min(d, d_m)$), $Y^{(0)} = C/(\normF{C} + \varepsilon)$, and $\Phi_{9,4}(s) := f_{1/2}^{\circ 4}(p_5^{\circ 9}(s))$ denote $9$ Muon-quintic steps ($p_5(s) = 3.4445 s - 4.7750 s^3 + 2.0315 s^5$) plus $4$ cubic NS polish steps ($f_{1/2}$).
+\textbf{(1)~Exact one-sided contraction and \texttt{fp32} precision:} In exact arithmetic and \texttt{fp64} matrix evaluation, every singular value with $s_k^{(0)} := \sigma_k(C)/(\normF{C} + \varepsilon) \in [10^{-5}, 1]$ satisfies $\Phi_{9,4}(s_k^{(0)}) \in [1 - 8.5\times 10^{-6},\, 1]$, yielding exact/\texttt{fp64} polar error $\normtwo{R - U V^\top} \le 8.5\times 10^{-6}$ (1D scalar \texttt{fp32} evaluation: $\le 8.6\times 10^{-6}$). In finite-precision \texttt{fp32} matrix arithmetic ($\epsilon_{\mathrm{mach}} \approx 1.19\times 10^{-7}$), matrix orthogonality stays tight ($\approx 1.7\times 10^{-5}$ at $10^{-5}$, $\approx 3.2\times 10^{-6}$ at $10^{-3}$), whereas singular-vector roundoff scales as $O(\epsilon_{\mathrm{mach}}/s_{\min}^{(0)})$ (giving \texttt{fp32} polar error $\approx 5\times 10^{-4}\text{--}3\times 10^{-3}$ on spiked matrices at $s_{\min}^{(0)} = 10^{-5}$, dropping $100\times$ to $\approx 1\text{--}3\times 10^{-5}$ at the persistent-ridge floor $10^{-3}$). Below $10^{-5}$, gain drops sharply ($\Phi_{9,4}(10^{-6}) = 0.3351$).
+\textbf{(2)~Ridge multiplicity and persistent ridge:} Under initial ridge $C_{0,m} = \gamma_0 R_{0,m}$ ($\gamma_0 > 0$) and $1 \le t < r$, Weyl interlacing gives $\sigma_{r-t}(C_{t,m}) \ge \gamma^t \gamma_0 \ge \sigma_{t+1}(C_{t,m})$ with at least $\max(0, r - 2t)$ singular values equal to $\gamma^t \gamma_0$ identically (and generic full rank off $\det(C^\top C)=0$ or $\det(C C^\top)=0$).
+Forming the persistent-ridge covariance $\widehat{C}_{t,m} = C_{t,m} + \gamma_{\mathrm{rel}}\normF{C_{t,m}} R_{t,m}$ ($R_{t,m} \in \mathcal{S}(d_m, d)$) before polar extraction ensures: (a)~for any rank-$k < r$ matrix $C_{t,m}$, $\sigma_{r-k}(\widehat{C}_{t,m}) \ge \gamma_{\mathrm{rel}}\normF{C_{t,m}}$; and (b)~on every tick with $C_{t,m} \neq 0$ where $R_{t,m}$ is positively aligned with $C_{t,m}$ ($\operatorname{sym}(R_{t,m}^\top C_{t,m}) \succeq 0$ for $d \ge d_m$ or $\operatorname{sym}(C_{t,m} R_{t,m}^\top) \succeq 0$ for $d < d_m$, holding identically at polar equilibrium $R_{t,m} = U V^\top$ with zero polar bias), every singular value satisfies $\hat{s}_{\min}^{(0)} \ge \frac{\gamma_{\mathrm{rel}}}{1 + \gamma_{\mathrm{rel}}\sqrt{r}} - O(\varepsilon/\normF{C_{t,m}})$ ($\ge 9.69\times 10^{-4} \gg 10^{-5}$ for $\gamma_{\mathrm{rel}} = 10^{-3}, r \le 1024$), locking $\Phi_{9,4}(\widehat{C}_{t,m})$ in Part~(1)'s basin for any $\gamma \in (0, 1]$ (unaligned cold-start or post-rotation ticks can briefly violate alignment until 1--2 persistent-ridge passes restore it).
+\textbf{(3)~Fixed-anchor consistency:} Under stationary ($\gamma=1, g_t \equiv 1$) i.i.d.\ $x_t \sim \Unif(\Sphere[d_m-1])$ and $\bmu_t = \normop(Q^* x_t)$ ($Q^* \in \mathcal{S}(d_m, d)$), $\tfrac{1}{t} C_{t,m} \xrightarrow{\text{a.s.}} c_{d,d_m} Q^*$ at rate $O_p(t^{-1/2})$ ($c_{d,d_m} = \tfrac{1}{d_m}$ for $d \ge d_m$; $\tfrac{1}{d}\E[\normtwo{Q^* x_t}] > 0$ for $d < d_m$). Hence $\Pi_{\mathcal{S}}(C_{t,m}) \xrightarrow{\text{a.s.}} Q^*$ globally (even if $\det R_0 \neq \det Q^*$ when $d = d_m$), and for $r < 10^{10}$, $\limsup_{t\to\infty}\normtwo{\Phi_{9,4}(C_{t,m}) - Q^*} \le 8.5\times 10^{-6}$ a.s.\ (with $Q^*$ remaining the exact zero-bias fixed point under persistent ridge $\gamma_{\mathrm{rel}} > 0$ at local contraction factor $\frac{\gamma_{\mathrm{rel}}\sqrt{r}}{1 + \gamma_{\mathrm{rel}}\sqrt{r}} < 1$).
+\end{proposition}
+
+\begin{lemma}[Unified Tall/Wide Isometry and Sharp Near-Isometry Bound]\label{prop:isometry}
+Let $R_m \in \mathcal{S}(d_m, d)$ and $P_m := R_m^\top R_m$.
+\textbf{(i)}~If $d \ge d_m$, $P_m = I_{d_m}$ preserves all inner products, geodesic distances, and $k$-NN rankings globally ($Z_m Z_m^\top = X_m X_m^\top$).
+\textbf{(ii)}~If $d < d_m$, $P_m$ is a rank-$d$ orthogonal projector annihilating $\ker(R_m)$ while acting as an exact isometry inside $\mathcal{V}_m := \operatorname{row}(R_m)$.
+\textbf{(iii)}~If an approximate iterate has spectral Stiefel error $\normtwo{R_m^\top R_m - I_{d_m}} \le \delta < 1$ ($d \ge d_m$) or $\normtwo{R_m R_m^\top - I_d} \le \delta < 1$ ($d < d_m$), renormalized projections $z = \normop(R_m x)$ of unit vectors $x, x'$ in $\R^{d_m}$ ($d \ge d_m$) or strictly inside $\mathcal{V}_m = \operatorname{row}(R_m)$ ($d < d_m$) obey the \emph{sharp} distortion bounds
+\begin{equation}\label{eq:sharp_nearisom}
+  \bigl|\inner{z}{z'} - \inner{x}{x'}\bigr| \le \frac{2\delta}{1 + \sqrt{1 - \delta^2}},
+  \qquad
+  \bigl|d_{\Sphere}(z, z') - d_{\Sphere[d_m-1]}(x, x')\bigr| \le 2\arcsin\!\left(\frac{\delta}{1 + \sqrt{1 - \delta^2}}\right),
+\end{equation}
+scaling as $\delta + O(\delta^3)$ (attained with equality on the worst-case 2D eigenplane).
+\end{lemma}
+
+\begin{proposition}[\SUSReg{} Finite-$N$ Dichotomy, Collapse Scaling, and Resultant Geometry]\label{prop:collapse}
+\textbf{(1)~Finite-$N$ tall--wide dichotomy:} For every frozen unit-row $X_m \in \R^{N \times d_m}$ and tall/square $R_m \in \St{d_m}{d}$ ($d \ge d_m$), $\E_{u}[\LSUS(X_m R_m^\top)]$ is \emph{identically constant} over $\St{d_m}{d}$; conversely, for \emph{every} wide $d < d_m$ and finite $N \ge 2$, there exist frozen $X_m$ on which $\E_{u}[\LSUS(\normop(X_m R_m^\top))]$ is \emph{strictly non-constant} over $\mathcal{S}(d_m, d)$.
+\textbf{(2)~Exact collapse scaling:} Any collapsed batch $Z_{\mathrm{coll}}$ ($z_n \equiv z_0 \in \Sphere$) obeys $\E[\LSUS(Z_{\mathrm{coll}})] = \frac{1}{d} + \frac{1}{N}\sum_{i=1}^{N}(v_i^*)^2 \xrightarrow{N \to \infty} \frac{2}{d}$, making $s_d\,\E[\LSUS(Z_{\mathrm{coll}})] \to 2$ dimension-invariant at $s_d = d$, while i.i.d.\ uniform points satisfy $\LSUS \to 0$ a.s.\ as $N \to \infty$ (fixed $K$).
+\textbf{(3)~Per-sample resultant equivalence:} For each sample $n$ with $|\Mset_n| \ge 2$ and $S_n = \sum_{m \in \Mset_n} z_{n,m} \neq 0$, $\bmu_n = S_n/\|S_n\|_2$ uniquely minimizes $\sum_{m \in \Mset_n}\|z_{n,m} - \mu\|_2^2$ on $\Sphere$ with value $\ell_{\mathrm{inv}}(n) = 2(1 - \|S_n\|_2/|\Mset_n|)$, monotonically equivalent \emph{per sample $n$} to all-pairs squared distance $2(|\Mset_n|^2 - \|S_n\|_2^2)$ (batch sums weight samples linearly vs.\ quadratically in $\|S_n\|_2$).
+\end{proposition}

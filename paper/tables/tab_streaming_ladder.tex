@@ -1,0 +1,23 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Controlled 12,000-tick zero-replay continual streaming hygiene ladder (5 seeds, mean $\pm$ SD) (raw positive-orthant cone cosine $+0.998$).} Bold marks strictly the best value(s) per column. Each guard isolates one streaming failure mode: cubic NS maintains orthogonality, EMA centering resolves the $m_1$ cone, co-localization blocks $m_3$ distractors, and the saturation-safe previous-novelty gate cuts Phase-4 churn $5.5\times$.}
+\label{tab:streaming_ladder}
+\scriptsize
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Streaming Variant / Baseline} & \textbf{All R@1} & \textbf{P1 Ret.} & \textbf{Cone $m_1$} & \textbf{$k$-NN} & \textbf{Ortho Err} & \textbf{Total $\Delta W$} & \textbf{P4 Churn} \\
+\midrule
+(a) No-ORTHO (unconstrained) & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000}$ & $\mathbf{1.000}$ & $0.794$ & $5.8804$ & $1467.0$ & $532.4$ \\
+(b) ORTHO w/o centering & $0.629 \pm 0.020$ & $0.658$ & $0.258$ & $0.972$ & $1.5 \times 10^{-5}$ & $2609.5$ & $795.9$ \\
+(c) + Centering (no co-loc.) & $0.998 \pm 0.003$ & $0.995$ & $0.997$ & $\mathbf{0.996}$ & $8.1 \times 10^{-6}$ & $2450.0$ & $753.4$ \\
+(d) + Co-loc. (no consol.) & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000}$ & $\mathbf{1.000}$ & $\mathbf{0.996}$ & $1.2 \times 10^{-6}$ & $10211.2$ & $2638.3$ \\
+(d2) + Co-loc. (naive exposure) & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000}$ & $\mathbf{1.000}$ & $\mathbf{0.996}$ & $3.4 \times 10^{-7}$ & $2128.4$ & $1099.8$ \\
+(e) Full \OrthoSphereOnline{} (prev.-novelty) & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000}$ & $\mathbf{1.000}$ & $\mathbf{0.996}$ & $3.4 \times 10^{-7}$ & $1519.1$ & $\mathbf{476.2}$ \\
+\midrule
+(f) Online GPA (SVD, 0 replay) & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000}$ & $\mathbf{1.000}$ & $0.993$ & $1.9 \times 10^{-29}$ & $269203.6$ & $45467.5$ \\
+(g) Online Contrastive (InfoNCE) & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000}$ & $\mathbf{1.000}$ & $0.868$ & $8.4066$ & $5605.1$ & $1652.9$ \\
+\bottomrule
+\end{tabular}
+\end{table}

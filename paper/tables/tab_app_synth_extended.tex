@@ -1,0 +1,51 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Synthetic zero-co-occurrence indirect bridging ($A \leftrightarrow B$ and $B \leftrightarrow C$ only; 5 seeds, mean $\pm$ SD).} Bold marks best per column; parenthetical GRAM ($^*$) shows native volume retrieval.}
+\label{tab:app_bridge}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{Direct R@1} & \textbf{$A \to C$ R@1} & \textbf{$C \to A$ R@1} & \textbf{Indirect Mean} \\
+\midrule
+OrthoSphere-QR & $\mathbf{1.000}$ & $1.000$ & $1.000$ & $\mathbf{1.000 \pm 0.000}$ \\
+OrthoSphere-Online & $\mathbf{1.000}$ & $1.000$ & $1.000$ & $\mathbf{1.000 \pm 0.000}$ \\
+Pairwise-CLIP-PW & $0.989$ & $0.131$ & $0.152$ & $0.142 \pm 0.092$ \\
+Pairwise-CLIP-Shared & $0.989$ & $0.894$ & $0.917$ & $0.905 \pm 0.054$ \\
+Anchor-CLIP (anchor=A) & $0.528$ & $0.087$ & $0.079$ & $0.083 \pm 0.047$ \\
+Anchor-CLIP (anchor=B) & $0.999$ & $0.852$ & $0.860$ & $0.856 \pm 0.080$ \\
+CentroBind & $0.986$ & $0.821$ & $0.831$ & $0.826 \pm 0.083$ \\
+Symile & $0.991$ & $0.892$ & $0.881$ & $0.886 \pm 0.051$ \\
+GRAM (anchor=A) & $0.339$ & $0.152$ & $0.131$ & $0.142 \pm 0.061$ ($0.100^*$) \\
+GRAM (anchor=B) & $0.417$ & $0.479$ & $0.487$ & $0.483 \pm 0.093$ ($0.802^*$) \\
+GPA & $\mathbf{1.000}$ & $1.000$ & $1.000$ & $\mathbf{1.000 \pm 0.000}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Synthetic $M=4 \to 5$ hot-plugging backward drift under partial-concept adaptation (5 seeds).} Bold marks best per column.}
+\label{tab:app_hotplug_synth}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{Before} & \textbf{After} & \textbf{$\Delta$ R@1} & \textbf{Max $|\Delta z|$} & \textbf{$m_4$ R@1 (All/Seen)} \\
+\midrule
+OrthoSphere-QR (Frozen 1..4) & $1.000$ & $1.000$ & $+0.000$ & $\mathbf{0.0000}$ & $\mathbf{0.877}$ / $1.000$ \\
+OrthoSphere-Res (Frozen 1..4) & $1.000$ & $1.000$ & $+0.000$ & $\mathbf{0.0000}$ & $0.850$ / $1.000$ \\
+OrthoSphere-Online (Frozen 1..4) & $1.000$ & $1.000$ & $+0.000$ & $\mathbf{0.0000}$ & $0.866$ / $1.000$ \\
+Pairwise-CLIP-Shared (Fine-tuned) & $1.000$ & $0.794$ & $-0.206$ & $0.8150$ & $0.773$ / $1.000$ \\
+Pairwise-CLIP-Shared (Frozen 1..4) & $1.000$ & $1.000$ & $+0.000$ & $\mathbf{0.0000}$ & $0.773$ / $1.000$ \\
+CentroBind (Fine-tuned) & $0.969$ & $0.579$ & $-0.390$ & $0.8801$ & $0.593$ / $0.832$ \\
+CentroBind (Frozen 1..4) & $0.969$ & $0.969$ & $+0.000$ & $\mathbf{0.0000}$ & $0.745$ / $0.999$ \\
+Symile (Fine-tuned) & $0.992$ & $0.965$ & $-0.027$ & $0.6452$ & $0.866$ / $1.000$ \\
+GRAM (Fine-tuned) & $0.143$ & $0.137$ & $-0.006$ & $0.7385$ & $0.069$ / $0.097$ \\
+GPA (Refit all 5) & $1.000$ & $0.867$ & $-0.133$ & $0.8687$ & $0.829$ / $1.000$ \\
+GPA (Frozen 1..4) & $1.000$ & $1.000$ & $+0.000$ & $\mathbf{0.0000}$ & $0.850$ / $1.000$ \\
+\bottomrule
+\end{tabular}
+\end{table}

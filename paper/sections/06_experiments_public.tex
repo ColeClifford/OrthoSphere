@@ -1,0 +1,91 @@
+\section{Experiments}
+\label{sec:exp_public}
+
+We evaluate \OrthoSphere{} on three heterogeneous frozen-backbone RTX A6000 benchmarks ($n{=}5$ seeds, mean $\pm$ SD, zero PCA preprocessing; complete protocols and hyperparameters in \cref{app:hparams,tab:app_hparams}):
+\textbf{Flickr8k-Large ($M{=}3$)}~\citep{hodosh2013framing,harwath2015deep} ($6{,}000/1{,}000$ train/test; DINOv2-Large 1024D~\citep{oquab2024dinov2}, Whisper-Small 768D~\citep{radford2023whisper}, BGE-Large 1024D~\citep{xiao2024cpack});
+\textbf{ModelNet40-Full ($M{=}4$)}~\citep{wu2015shapenets} ($9{,}840/2{,}468$, 40 classes; DINOv2-Base, ConvNeXt-Tiny, Uni3D-Small 384D~\citep{zhou2024uni3d}, BGE-Base); and
+\textbf{VGGSound ($M{=}3$)}~\citep{chen2020vggsound} ($2{,}435/609$, 306 natural environmental sound classes; DINOv2-Base 3-frame mean, AST-AudioSet~\citep{gong2021ast}, BGE-Base, all 768D).
+Throughout our main tables, boldface marks tied top rows within each comparison block under two-sided paired-$t$ testing ($p \ge 0.05$) with monotone closure on displayed means.
+
+\subsection{Converged Wide Stiefel Offline Benchmarks}
+\label{sec:public_wide}
+
+Every learned offline baseline in \cref{tab:public_main} shares an identical bias-free linear head $R_m \in \R^{d \times d_m}$ with $\ell_2$-normalized outputs, tunes its learning rate $\mathrm{lr} \in \{10^{-3}, 3{\times}10^{-3}, 10^{-2}, 3{\times}10^{-2}\}$ on a leak-free $10\%$ validation split, and trains for $1{,}500$ cosine-scheduled steps (using deduplicated unique class prototypes on ModelNet40 and VGGSound to eliminate in-batch same-class false negatives).
+Crucially, leak-free $10\%$ validation selects a single shared operating point $\mathbf{(d^*{=}256, \lambda^*{=}0.35)}$ across all three datasets (\cref{fig:wide_phase}d; full dimension sweeps in \cref{tab:app_wide_full,tab:app_wide_mn40,tab:app_wide_vgg} and completeness audits in \cref{tab:app_offline_audit,tab:app_vggsound,tab:app_fairness}).
+
+\paragraph{Flickr8k-Large (\cref{tab:public_main}a, \cref{fig:wide_phase}a).}
+Crossing into the wide Stiefel regime ($d < d_{\mathrm{aud}}{=}768$) lifts negative-free \texttt{Wide-QR} by $+34\%$ over rigid full-space QR ($0.174 \to 0.234$ Direct R@1; $+36\%$ across the full $d$-sweep), outperforming closed-form \texttt{GPA Full} ($0.176$), \texttt{Wide GPA} ($0.181$), and \texttt{MAXVAR-GCCA} ($0.186$, which fails completely on unseen bridging at $0.000$).
+Moreover, \texttt{Wide-QR} wins within-sense semantic preservation (\texttt{Sem@5} $\mathbf{0.154}$ vs.\ $0.091$ raw frozen) and leads zero-co-occurrence $\text{Audio}\to\text{Image}$ bridging ($\mathbf{0.090}$ vs.\ CLIP $0.083$, $+3.1\times$ over rigid QR).
+With contrastive supervision, strict-Stiefel \texttt{Wide-InfoNCE} reaches $0.262$ Direct R@1 (trailing unconstrained \texttt{CLIP-Shared} at $0.274$), ties frozen hot-plugging ($\mathbf{0.171}$; joint fine-tuning drops base accuracy by $-11.3\,$pp, \cref{tab:app_offline_audit}b), and retains $+6.0\,$pp higher $k$-NN@10 ($0.476$ vs.\ $0.416$).
+As expected from discarding $75\%$ of raw dimensions plus hyperspherical renormalization, wide projection lowers raw within-sense $k$-NN from $1.000$ to $0.413$--$0.476$.
+
+\paragraph{ModelNet40-Full (\cref{tab:public_main}b, \cref{fig:wide_phase}b).}
+Deduplicating class prototypes raises \texttt{CentroBind} to $0.877$ and \texttt{GRAM} (2-way $|\cos|$) to $0.506$.
+Strict \texttt{Wide-InfoNCE} leads Direct ZS@1 ($\mathbf{0.890}$, statistically tied with CLIP $0.887$), ties \texttt{Lin.\ Probe} ($\mathbf{0.882}$ vs.\ raw frozen $0.883$, beating CLIP $0.877$), outperforms frozen CLIP by $+5.0\,$pp on unlabeled 3D hot-plugging ($\mathbf{0.875}$ vs.\ $0.825$; joint fine-tuning causes $-19.9/-11.6\,$pp backward drift), and beats CLIP by $+1.8$--$6.9\,$pp on unseen bridging and $+2.2$--$8.4\,$pp on hot-plugging across every $d \in \{128, 256, 384, 768\}$ (\cref{tab:app_wide_mn40}).
+Closed-form \texttt{GPA Full} leads offline ModelNet40 bridging and hot-plugging ($0.903$--$0.905$, \cref{tab:app_offline_audit}a) while trailing Direct ZS@1 by $-12.2\,$pp ($0.768$).
+
+\paragraph{VGGSound (\cref{tab:public_main}c, \cref{fig:wide_phase}c, \cref{tab:app_vggsound}).}
+On natural environmental audio--video--text clips across $306$ sound classes, only the three strict \OrthoSphere{} models tie at the top of Direct ZS@1 ($\mathbf{0.422/0.422/0.418}$), strictly outperforming ($p < 0.05$) \texttt{CLIP-Shared} ($0.393$), \texttt{CentroBind} ($0.403$), \texttt{Soft-Ortho} ($0.410$), \texttt{GPA Full} ($0.411$), and \texttt{MAXVAR} ($0.382$), and beating CLIP at every dimension $d$ ($+3.9\,$pp ZS@1 at $d{=}768$, $+4.3\,$pp hot-plug at $d{=}384$, \cref{tab:app_wide_vgg}).
+On unseen $\text{Audio}\leftrightarrow\text{Video}$ bridging, negative-free \texttt{Wide-QR} leads at $\mathbf{0.101}$ (tied with rigid \OrthoSphere{} at $\mathbf{0.104}$), while \texttt{Wide-InfoNCE} achieves $0.083$---both outperforming CLIP ($0.074$).
+On frozen audio hot-plugging, \texttt{Wide-InfoNCE} leads at $\mathbf{0.426}$ while keeping $+10.3\,$pp higher $k$-NN@10 ($0.589$ vs.\ $0.486$).
+
+\paragraph{Fairness Audits: $1/d$ Soft-Ortho, 2-Layer MLPs, Native \texttt{GRAM}, and Rescaled \texttt{Symile} (\cref{tab:app_offline_audit,tab:app_fairness}).}
+Three targeted audits rule out confounds and delineate exact boundaries at matched $d{=}256$:
+(1)~\textbf{Properly $1/d$-scaled \texttt{Soft-Ortho+InfoNCE}:} Sweeping $\lambda_{\mathrm{orth}} \in \{1/d, 10/d\}$ across all three datasets (\cref{tab:app_offline_audit}c) makes soft penalization competitive on direct and hot-plug accuracy (e.g., VGGSound $0.422/0.424$ ZS and $0.425/0.429$ hot-plug vs.\ matched $d{=}256$ \texttt{Wide-InfoNCE} $0.422$ and $0.426$), yet even at $\lambda_{\mathrm{orth}}{=}10/d$ residual orthogonality error remains $0.06$--$0.24$ ($10^9\times$ looser than strict Stiefel's $< 2{\times}10^{-11}$), Flickr8k/VGGSound $k$-NN drops ($0.448$ vs.\ $0.476$; $0.550$--$0.570$ vs.\ $0.589$), and strict \texttt{Wide-InfoNCE} leads ModelNet40 unseen bridging ($0.839$ vs.\ $0.814$--$0.816$) with zero penalty tuning.
+(2)~\textbf{Unconstrained 2-layer MLP adapters ($2.55$--$2.77\times$ parameters):} Replacing linear heads with $\text{Linear}(d_m, 512)\text{-ReLU-Linear}(512, 256)$ (\cref{tab:app_offline_audit}e) overfits Flickr8k ($0.209$ vs.\ $0.262$, $-5.3\,$pp) and VGGSound ($0.379$ vs.\ matched $d{=}256$ \texttt{Wide-InfoNCE} $0.422$, $-4.3\,$pp), edges ModelNet40 ZS@1 by $+0.7\,$pp ($0.896$), and collapses within-sense $k$-NN by $-13.6$ to $-18.4\,$pp across all three benchmarks ($0.340/0.545/0.405$).
+(3)~\textbf{Native joint scoring for \texttt{GRAM} and \texttt{Symile}:} When all $M$ views are fused simultaneously (\cref{tab:app_fairness}b, \cref{tab:app_offline_audit}d), converged $1{,}500$-step \texttt{GRAM} attains strong joint volume accuracy ($0.914$ 4-way MN40, $0.490$ 3-way VGGSound, $0.195$ 3-way Flickr8k), and properly rescaling \texttt{Symile}'s multilinear inner product by $d^{(M-2)/2}$ rescues joint $M$-way MIP ($0.903 / 0.441 / 0.109$). Crucially, however, neither supports strong pairwise or arbitrary-subset spherical cosine retrieval (\texttt{GRAM} 2-way $|\cos|$ drops to $0.506/0.341/0.099$; \texttt{Symile} pairwise cosine stays near-random at $0.002$--$0.055$), reflecting a fundamental structural distinction between all-view fusion losses and pairwise-consistent hyperspherical alignment.
+Additional theory diagnostics (\cref{tab:app_diagnostics,tab:res_diagnostic}) confirm \cref{prop:collapse}'s rotation-invariance dichotomy, show that a 54-configuration tuned \OrthoSphereRes{} ties rigid QR while losing $9$--$10\,$pp $k$-NN ($2.3$--$4.3\times$ slower), and rule out $\SO{d}$ orientation locking via $d \to d{+}1$ tests.
+
+\IfFileExists{figures/fig_wide_phase.pdf}{%
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.86\linewidth]{figures/fig_wide_phase.pdf}
+  \caption{\textbf{Converged $1{,}500$-step ($n{=}5$) Wide Stiefel ($d < d_m$) dimension sweeps and leak-free $10\%$ validation selection curves on RTX A6000 (full tables in \cref{tab:app_wide_full,tab:app_wide_mn40,tab:app_wide_vgg}).}
+  \textbf{(a)}~Flickr8k-Large: crossing $d < d_{\mathrm{aud}}{=}768$ lifts negative-free \texttt{Wide-QR} R@1 by $+36\%$ and $\text{A}\to\text{I}$ bridging $3.1\times$.
+  \textbf{(b)}~ModelNet40-Full: \texttt{Wide-InfoNCE} beats \texttt{CLIP-Shared} by $+1.8$--$6.9\,$pp on unseen bridging and leads linear probing across $d$.
+  \textbf{(c)}~VGGSound ($306$ classes): both strict Stiefel methods strictly beat \texttt{CLIP-Shared} at every $d$.
+  \textbf{(d)}~Leak-free $10\%$ validation curves confirm the shared $d^*{=}256$ optimum across all three datasets.}
+  \label{fig:wide_phase}
+\end{figure}}{}
+
+\InputIfFileExists{tables/tab_public_main.tex}{}{}
+
+\subsection{Byte-Matched Asynchronous Continual Streaming and Concept Drift}
+\label{sec:public_streaming}
+
+We next evaluate backprop-free, zero-SVD streaming on \emph{raw uncentered} embeddings with $20\%$ sparse text arrivals and $20\%$ uncorrelated distractors on an RTX A6000 in strict FP32 (\texttt{allow\_tf32=False}, $n{=}5$ seeds; \cref{tab:async_streaming}, full supplementary rows in \cref{tab:app_streaming_full}) across ModelNet40 ($8{\times}5$-class continual tasks), Flickr8k ($6{,}000$ ticks), and VGGSound ($2{,}435$ ticks).
+Every \texttt{Contr.-AdamW} baseline runs $1$ AdamW step per active tick ($\mathrm{lr}{=}3{\times}10^{-3}, \mathrm{wd}{=}10^{-4}, \tau{=}0.12$; $k_{\mathrm{rep}}{=}32$ uniformly sampled from a Vitter reservoir plus the current tick, or FIFO $Q{=}64$) with identical EMA centering and a \textbf{byte-for-byte memory-matched reservoir}.
+To make gating assumptions completely transparent, \cref{tab:async_streaming} separates the realistic \textbf{oracle-free} setting (\texttt{no-gt}: zero distractor labels, $\rho_{t,m} \equiv 1$, identical for all methods) from the \textbf{oracle-filtered} upper bound (\texttt{meta}: ground-truth distractor mask).
+
+\paragraph{Oracle-free streaming (\texttt{no-gt} blocks in \cref{tab:async_streaming}).}
+When neither method receives oracle distractor labels, persistent-ridge zero-SVD \textsc{CumNS} ($\gamma_{\mathrm{rel}}{=}10^{-3}$, \cref{prop:cum_ns}) \textbf{wins all three benchmarks outright} against byte-matched \texttt{Contr.-AdamW} reservoir replay:
+on ModelNet40, \textsc{CumNS} improves ZS@1 by $\mathbf{+24.0\text{\textbf{ pp}}}$ at Wide $d{=}256$ ($0.688$ vs.\ $0.448$) and $\mathbf{+18.9\text{\textbf{ pp}}}$ at Full $d{=}768$ ($0.688$ vs.\ $0.499$) while halving forgetting ($+0.188$ vs.\ $+0.391$) and running $8.1\times$ faster ($2.6\,$s vs.\ $21.2\,$s);
+on Flickr8k, \textsc{CumNS} outperforms \texttt{Contr.-AdamW} at both Wide ($0.110$ vs.\ $0.080$, $\mathbf{+3.0\text{\textbf{ pp}}}$; also beating FIFO $0.101$, \cref{tab:app_streaming_full}) and Full ($0.105$ vs.\ $0.092$, $\mathbf{+1.3\text{\textbf{ pp}}}$) while preserving $+46.8$--$56.5\,$pp higher $k$-NN ($0.867/0.952$ vs.\ $0.399/0.387$) at $5.2\times$ faster speed;
+and on VGGSound, \textsc{CumNS} beats \texttt{Contr.-AdamW} by $\mathbf{+9.3\text{\textbf{ pp}}}$ Wide ($0.253$ vs.\ $0.160$) and $\mathbf{+7.3\text{\textbf{ pp}}}$ Full ($0.259$ vs.\ $0.187$) with $+32.2$--$44.4\,$pp higher $k$-NN and $5.3\times$ lower latency.
+Because uncorrelated distractors average to zero in the Hebbian sum $C_{t,m}$ rather than generating sharp false-positive InfoNCE gradients, \texttt{no-gt} \textsc{CumNS} stays within $0.2$--$0.5\,$pp of oracle \texttt{meta}-gating on all three benchmarks and within $0.52\,$pp even under $35\%$ coherent wrong-class distractors ($0.672$ vs.\ $0.677$, \cref{tab:app_cumns_abl}d).
+By contrast, causal \texttt{self}-gating (\cref{tab:app_streaming_full}) trails \texttt{no-gt} by $1.2$--$6.5\,$pp by over-rejecting hard valid ticks, confirming \texttt{no-gt} as the cleanest oracle-free default.
+
+\paragraph{Exact \texttt{gesvd} SVD audit, matched-dimension speedups, and 2-pass warmup (\cref{tab:async_streaming}, \cref{tab:app_cumns_abl}b).}
+Auditing CUDA SVD drivers in strict FP32 reveals that PyTorch's default \texttt{torch.linalg.svd(driver=None)} dispatches to cuSOLVER's iterative Jacobi solver (\texttt{gesvdj}), whose default tolerance leaves $\normF{R^\top R - I}^2 \approx 5.1{\times}10^{-5}$ at $d{=}768$ (\cref{tab:gpu_scaling}a3).
+Switching \texttt{Online-GPA} explicitly to exact bidiagonal \texttt{driver=gesvd} drops SVD orthogonality error by $\sim 10^3\times$ to $1.3{\times}10^{-9}$--$1.8{\times}10^{-8}$.
+Even against exact \texttt{gesvd}, zero-SVD \textsc{CumNS} matches accuracy to three decimal places across all three benchmarks while delivering $\mathbf{3.3\text{--}15.2\times}$ \textbf{tighter orthogonality} ($3.4{\times}10^{-10}$--$1.6{\times}10^{-9}$) AND $\mathbf{3.9\text{--}4.7\times}$ \textbf{(Wide)} / $\mathbf{8.4\text{--}9.3\times}$ \textbf{(Full)} end-to-end stream speedups (MN40 $2.4/3.5\,$s vs.\ $11.3/32.3\,$s; Flickr8k $1.41/2.69\,$s vs.\ $5.52/24.02\,$s; VGGSound $0.57/0.84\,$s vs.\ $2.26/7.02\,$s).
+Under oracle \texttt{meta}-gating, \textsc{CumNS} still beats byte-matched \texttt{Contr.-AdamW} on ModelNet40 ($+9.0$--$19.0\,$pp) and VGGSound ($+5.3$--$7.9\,$pp), whereas \texttt{Contr.-AdamW (Res.1024, meta)} leads Flickr8k R@1 ($0.129$ vs.\ $0.109$) at the cost of collapsing $k$-NN by $-56.6\,$pp ($0.386$ vs.\ $0.952$).
+Compared against init-ridge-only \textsc{CumNS} on rank-deficient Full streams ($3.88$, \cref{tab:app_cumns_abl}b), persistent ridge cuts final Stiefel error by ${\sim}10^9\times$ ($6.1{\times}10^{-10}$), and adding a 2-pass persistent-ridge warmup at $t \in \{50, 100\}$ eliminates cold-start transients across all three Full-dimension streams ($3.7{\times}10^{-10}$--$5.9{\times}10^{-9}$ at $t{=}50/100$, $<0.1\,$s total overhead).
+Stateless $0\,$MB transposed Wide \textsc{Online-Landing} \eqref{eq:online_landing} and 1-step \OrthoSphereOnline{} maintain $< 9{\times}10^{-6}$ Stiefel error with zero auxiliary state (\cref{tab:app_streaming_full}), trading accuracy for minimal memory.
+
+\paragraph{Non-stationary concept drift and novelty-gate lag (\cref{fig:drift_gpu}a, \cref{tab:app_cumns_abl}c--d).}
+Under an abrupt 384D point-cloud rotation at $t_{\mathrm{shift}}{=}2{,}000$, undecayed \textsc{CumNS} ($\gamma{=}1.0$) suffers a sharp transient drop to $0.365$ at $+250$ ticks.
+Replacing the sum with exponentially decayed \textsc{CumNS-EMA} ($\gamma{=}0.995$, $2.62\,$MB) maintains high accuracy immediately after the shift ($\mathbf{0.755}$ at $+250$, $\mathbf{0.838}$ at $+2{,}000$), outperforming stationary reservoir replay (\texttt{Res.256}: $0.660 \to 0.784$), FIFO ($0.614 \to 0.760$), and \emph{both} drift-aware sliding-window replay baselines (\texttt{SW-256 Uniform} $0.692 \to 0.777$ and \texttt{SW-256 Exp-0.99} $0.693 \to 0.780$, exact $2.62\,$MB parity) by $\mathbf{+5.3\text{--}6.3\text{\textbf{ pp}}}$ at every single checkpoint.
+Finally, evaluating same-tick novelty $\mathrm{new}_t$ (\cref{alg:online}) lifts novel-class Top@1 by $7.4\times$ over 1-tick lagged $\mathrm{new}_{t-1}$ ($0.016 \to 0.123$, \cref{tab:app_cumns_abl}d); the controlled 12,000-tick zero-replay hygiene causal ladder appears in \cref{tab:streaming_ladder,fig:streaming_ladder}.
+
+\IfFileExists{figures/fig_drift_gpu.pdf}{%
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.86\linewidth]{figures/fig_drift_gpu.pdf}
+  \caption{\textbf{Concept-drift recovery and strict-FP32 RTX A6000 single-call latency.}
+  \textbf{(a)}~Abrupt 384D rotation at $t_{\mathrm{shift}}{=}2{,}000$ ($n{=}5$, $2.62\,$MB; \cref{tab:app_cumns_abl}c): \textsc{CumNS-EMA} ($\gamma{=}0.995$) beats reservoir, FIFO, and sliding-window \texttt{SW-256} replay by $+5.3$--$6.3\,$pp everywhere.
+  \textbf{(b)}~Strict-FP32 (\texttt{allow\_tf32=False}) square latency (\cref{tab:gpu_scaling}a2--a3): 1-step NS runs $291$--$353\times$ faster than FP32 SVD ($1{,}080$--$1{,}307\times$ TF32), while \textsc{CumNS} ($9\text{q}+4\text{c}$) runs $15.0$--$22.3\times$ faster than default SVD ($21.9$--$27.2\times$ vs.\ \texttt{gesvd}).}
+  \label{fig:drift_gpu}
+\end{figure}}{}
+
+\InputIfFileExists{tables/tab_async_streaming.tex}{}{}

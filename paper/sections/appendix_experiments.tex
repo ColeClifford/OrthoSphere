@@ -1,0 +1,94 @@
+\section{Additional Experimental Details, Hyperparameters, and Extended Results}
+\label{app:experiments}
+
+\subsection{Evaluation Protocols, Hyperparameters, Fairness Audit, and Compute Summary}
+\label{app:hparams}
+
+\paragraph{Exact Evaluation Protocols.}
+To ensure full reproducibility, every public benchmark metric in \cref{tab:public_main,tab:async_streaming} is computed as follows:
+(1)~\textbf{Direct Retrieval (\texttt{Direct R@1} / \texttt{Direct ZS@1}):} On Flickr8k-Large ($M=3$), \texttt{Direct R@1} averages Top-1 cosine retrieval across all $6$ ordered modality pairs ($\text{I}\leftrightarrow\text{T}, \text{A}\leftrightarrow\text{T}, \text{I}\leftrightarrow\text{A}$) on the $1{,}000$-sample held-out test set. On ModelNet40-Full ($M=4$), \texttt{Direct ZS@1} averages 40-way class-prompt Top-1 zero-shot classification accuracy across the three sensory modalities ($\text{RGB}\to\text{T}, \text{Depth}\to\text{T}, \text{3D}\to\text{T}$) on all $2{,}468$ test objects (explaining why single-modality $\text{3D}\to\text{T}$ bridging with Uni3D-S exceeds the 3-modality average that includes harder Depth and RGB views).
+(2)~\textbf{Unseen Indirect Bridging (\texttt{Br.}):} On Flickr8k-Large, training splits cleanly into paired Image--Text and Audio--Text subsets with \emph{zero} co-occurring Audio--Image pairs, then evaluates zero-shot $\text{A}\to\text{I}$ and $\text{I}\to\text{A}$ R@1 on test. On ModelNet40-Full, 3D point clouds co-occur exclusively with Depth (zero direct 3D--Text or 3D--RGB pairs), and we evaluate zero-shot $\text{3D}\to\text{Text}$ Top-1.
+(3)~\textbf{Unlabeled Zero-Drift Hot-Plugging (\texttt{Hot-Plug}, \texttt{Base $\Delta$}):} Stage~1 trains all base modalities ($M=2$ Image+Text on Flickr8k; $M=3$ RGB+Depth+Text on ModelNet40); Stage~2 introduces the held-out modality (Audio on Flickr8k paired with Text; unlabeled 3D on ModelNet40 paired with RGB/Depth only, zero text labels) while keeping base maps either strictly frozen (\texttt{Frozen}, guaranteeing exact $0.000$ drift) or jointly fine-tuned (\texttt{FT}).
+(4)~\textbf{Downstream Within-Sense Probes (\texttt{Sem@5}, \texttt{Lin.\ Probe}):} On Flickr8k-Large (which has no discrete class labels), \texttt{Sem@5} evaluates within-modality Top-5 neighbor precision on aligned embeddings where semantic ground-truth neighbors are defined by the top-$5$ nearest BGE-large text captions of each test image/audio clip (averaged across Image and Audio; raw frozen baseline $0.091$). On ModelNet40-Full, \texttt{Lin.\ Probe} fits an exact closed-form $\ell_2$ Ridge linear probe ($\alpha = 1.0$) on aligned train embeddings of each sensory modality (RGB, Depth, 3D) and reports mean 40-class test accuracy (raw frozen baseline $0.883$).
+(5)~\textbf{Wide \texttt{GPA} and \texttt{MAXVAR-GCCA}:} For $d < d_m$, wide \texttt{GPA} runs alternating Gauss--Seidel wide orthogonal Procrustes ($R_m \leftarrow U_d V_d^\top$ maximizing $\tr(R_m^\top C_m)$ s.t.\ $R_m R_m^\top = I_d$), and \texttt{MAXVAR-GCCA} computes the exact closed-form \citet{carroll1968generalization}/\citet{kettenring1971canonical} regularized ($\mathrm{reg}{=}10^{-2}$) generalized canonical eigenspace via dual block Gram eigendecomposition.
+(6)~\textbf{Deduplicated Class-Prototype Loss \& Projector Architecture:} Every learned offline projector in \cref{tab:public_main} is a single bias-free linear map $R_m \in \R^{d \times d_m}$ with $\ell_2$-normalized output (identical parameter count across all methods; unconstrained baselines use AdamW with $\mathrm{wd}{=}10^{-4}$). Because ModelNet40-Full ($40$ classes) and VGGSound ($306$ classes) have discrete class text prompts with minibatch $B=128$, converged contrastive baselines use deduplicated unique-prototype cross-entropy plus multi-positive class-to-sensory InfoNCE (eliminating in-batch same-class false negatives).
+(7)~\textbf{Streaming \texttt{Online-Contrastive} and Causal \texttt{self}-Gating Specs:} Every streaming contrastive baseline performs $1$ AdamW step per active tick ($\mathrm{lr}{=}3{\times}10^{-3}, \mathrm{wd}{=}10^{-4}, \beta_1{=}0.9, \beta_2{=}0.999, \tau{=}0.12$), using a FIFO queue of $Q{=}64$ projected negatives, $k_{\mathrm{rep}}{=}32$ paired raw vectors sampled uniformly from a Vitter Algorithm-R reservoir plus the current tick, or a drift-aware sliding-window buffer (\texttt{SW-256}, exact $2.62\,$MB parity, evicting the oldest sample FIFO-style), with identical EMA centering and gating. Causal \texttt{self}-gating follows the exact LOO-cosine EMA threshold defined in \cref{sec:method:hygiene} (80-tick warmup at $\alpha_s{=}0.05$, then $\alpha_s{=}0.01$; accept iff $s_{t,m} \ge \max(0.05, \mu_s - 0.65\sqrt{\max(\sigma_s^2, 10^{-4})})$).
+(8)~\textbf{Asset Licenses:} All existing datasets and pretrained encoders are used solely for non-commercial academic research under their respective licenses: Flickr8k / Flickr8k-Audio (academic research license / CC BY-NC-SA 4.0), ModelNet40 (Princeton academic research terms), VGGSound (CC BY 4.0), DINOv2 (Apache 2.0), Whisper (MIT), BGE (MIT), ConvNeXt (MIT), Uni3D (Apache 2.0), AST-AudioSet (BSD-3-Clause), and ResNet-34 (BSD-3-Clause).
+
+\Cref{tab:app_hparams} specifies the exact optimizer, learning rate, batch size, step budget, and regularization parameters across all suites.
+Controlled synthetic, streaming, and compact $d=512$ public benchmarks run on CPU JAX (\texttt{float32} training, \texttt{float64} orthogonality diagnostics), while the high-$d$/high-$M$ micro-benchmarks, full-split Flickr8k-Large / ModelNet40-Full / VGGSound wide-Stiefel suites, asynchronous streaming benchmarks, baseline fairness checks, and 54-configuration \OrthoSphereRes{} sweep run on an NVIDIA RTX A6000 (48\,GB VRAM, JAX CUDA / PyTorch CUDA with \texttt{allow\_tf32=False} on strict-FP32 precision audits) as tagged in each JSON log.
+Every figure (\nolinkurl{paper/figures/*.pdf}) and table (\nolinkurl{paper/tables/*.tex}) in this manuscript is auto-generated deterministically by \nolinkurl{paper/scripts/make_figures.py} from saved JSON logs in \nolinkurl{results/}, available alongside full source code and reproduction scripts at \url{https://github.com/ColeClifford/OrthoSphere}.
+
+\InputIfFileExists{tables/tab_app_hparams.tex}{}{}
+\InputIfFileExists{tables/tab_app_streaming_full.tex}{}{}
+\InputIfFileExists{tables/tab_app_cumns_abl.tex}{}{}
+\InputIfFileExists{tables/tab_app_offline_audit.tex}{}{}
+\InputIfFileExists{tables/tab_app_fairness.tex}{}{}
+
+\subsection{Complete Converged Wide Stiefel Sweeps, VGGSound Breakdown, and Theory Diagnostics}
+\label{app:public_details}
+
+\Cref{fig:wide_phase} (in the main body) and \cref{tab:app_wide_full,tab:app_wide_mn40,tab:app_wide_vgg} report the complete converged $1{,}500$-step ($n{=}5$) dimension sweeps across $d \in \{128, 256, 384, 512, 1024\}$ on Flickr8k-Large and $d \in \{128, 256, 384, 768\}$ on ModelNet40-Full and VGGSound, 100\% protocol-reconciled with \cref{tab:public_main} alongside the leak-free $10\%$ validation selection curves confirming $d^*=256$.
+\Cref{tab:app_vggsound} reports the complete 12-method VGGSound breakdown (sourced from HuggingFace \texttt{11hu83/vggsound} shards \texttt{0000}--\texttt{0005}, filtered to classes with $\ge 4$ clips $\Rightarrow 3{,}044$ clips across $306$ natural sound-event classes, stratified 80/20 split $2{,}435/609$, frozen DINOv2-Base 3-frame mean + AST-AudioSet + BGE-Base).
+\Cref{tab:app_diagnostics} summarizes Diagnostics~1--3: (1)~the $\lambda$-sweep on tall/square frozen encoders confirming \cref{prop:collapse} Part~1, (2)~the $d$ vs.\ $d+1$ embedding test ruling out $\SO{d}$ orientation locking as the cause of high-$d$ Cayley lag, and (3)~the 5-seed dyadic real MUB vs.\ Haar-QR initialization comparison ($4.45\times$ lower cross-coherence and lower seed variance).
+\Cref{tab:res_diagnostic} reports the full 54-configuration leak-free \OrthoSphereRes{} validation sweep ($80/20$ train/val split over $\alpha_{\max} \in \{0.10, 0.25, 0.50\}$, residual regularization $\in \{0.0, 0.01, 0.05\}$, $\mathrm{lr} \in \{0.003, 0.01, 0.03\}$, and bottleneck multiplier $\in \{0.25, 0.50\}$, retrained for 3 seeds on the full training split).
+\Cref{tab:app_public_geom} reports full-dimension Spearman $\rho$, effective rank, and RTX A6000 runtimes, and \cref{tab:app_cpu_subsets} confirms scale consistency on compact 5-seed CPU subsets ($d=512$: DINOv2-small, Whisper-base, ResNet-34~\citep{he2016deep}, Uni3D-Ti, BGE-small).
+
+\InputIfFileExists{tables/tab_app_vggsound.tex}{}{}
+\InputIfFileExists{tables/tab_app_wide_full.tex}{}{}
+\InputIfFileExists{tables/tab_res_diagnostic.tex}{}{}
+\InputIfFileExists{tables/tab_app_public_pairs.tex}{}{}
+\InputIfFileExists{tables/tab_app_cpu_subsets.tex}{}{}
+
+\subsection{Controlled Synthetic Scaling, Ablations, and Streaming Hygiene Ladder}
+\label{app:synth_details}
+
+\Cref{tab:gpu_scaling} provides the full RTX A6000 single-step retraction latency and high-$M$/high-$d$ scaling table; \cref{tab:synth_scaling} archives the complementary 5-seed CPU scaling table ($d=16, M \in \{4,16,32\}$ and $d=512, M=4$); \cref{fig:scaling_grid} plots controlled missing-modality dropout ($p_{\mathrm{drop}} \in [0, 0.75]$) and nonlinearly warped OOD generalization ($\kappa \in [0, 1]$, where \OrthoSphereRes{} reaches $0.630$ OOD R@1 vs.\ $0.214$ for unconstrained InfoNCE MLP); \cref{tab:ablations,tab:app_bridge,tab:app_hotplug_synth} report full orthogonality, uniformity, anchor-sensitivity, synthetic bridge, and $M=4\to 5$ hot-plugging ablations; and \cref{tab:streaming_ladder,fig:streaming_ladder} archive the controlled 12,000-tick zero-replay continual streaming hygiene causal ladder.
+
+\InputIfFileExists{tables/tab_gpu_scaling.tex}{}{}
+
+\IfFileExists{figures/fig_gpu_scaling.pdf}{%
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_gpu_scaling.pdf}
+  \caption{\textbf{NVIDIA RTX A6000 GPU retraction latency and high-$M$ scaling (3 seeds).}
+  \textbf{(a)} Median single-step square ($d \times d$) retraction latency across $d \in [64, 2048]$: 1-step NS runs in $0.050$--$0.808\,$ms ($198$--$1{,}307\times$ faster than SVD).
+  \textbf{(b)} End-to-end training wall time across $M \in \{2,\dots,32\}$ ($d=256$): \OrthoSphereOnline{} reaches $1.49\,$s ($54\times$ faster than dual-head CLIP).}
+  \label{fig:gpu_scaling}
+\end{figure}}{}
+
+\InputIfFileExists{tables/tab_synth_scaling.tex}{}{}
+
+\IfFileExists{figures/fig_scaling_grid.pdf}{%
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_scaling_grid.pdf}
+  \caption{\textbf{Controlled missing-modality dropout and nonlinear-warp OOD stress test (5 seeds).}
+  \textbf{(a)} Cross-modal R@1 under missing-modality dropout $p_{\mathrm{drop}} \in [0, 0.75]$.
+  \textbf{(b)} Non-isomorphic warp stress test ($\kappa \in [0, 1]$): ID and unseen OOD R@1 across rigid \OrthoSphere{}, bounded-warp \OrthoSphereRes{}, CentroBind, and unconstrained InfoNCE MLP.}
+  \label{fig:scaling_grid}
+\end{figure}}{}
+
+\IfFileExists{figures/fig_ns_phase_app.pdf}{%
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_ns_phase_app.pdf}
+  \caption{\textbf{Empirical non-adversarial $(\eta, \beta)$ stability phase diagram for 1-step \OrthoSphereOnline{} (5 seeds, $\phi=0.5$).}
+  \textbf{(a)} Empirical stability rate across $(\eta, \beta)$ overlaid with \cref{prop:ns_basin}'s adversarial threshold $\eta \le 1/6$ and single-step $a=1/2$ boundary.
+  \textbf{(b)} Mean Stiefel error $\normF{R^\top R - I}^2$ vs.\ $\eta$: $\beta = 0.50$ holds error $\le 0.0047$ across the grid, whereas $\beta = 0.0$ drifts to $4.06$--$7.66$.}
+  \label{fig:ns_phase_app}
+\end{figure}}{}
+
+\InputIfFileExists{tables/tab_ablations.tex}{}{}
+\InputIfFileExists{tables/tab_app_synth_extended.tex}{}{}
+\InputIfFileExists{tables/tab_streaming_ladder.tex}{}{}
+
+\IfFileExists{figures/fig_streaming_ladder.pdf}{%
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_streaming_ladder.pdf}
+  \caption{\textbf{Controlled 12,000-tick zero-replay continual streaming hygiene ladder (5 seeds, oracle-free online EMA centering).}
+  \textbf{(a)} All-concept cross-modal R@1 trajectory across arrival phases.
+  \textbf{(b)} Phase-4 saturated-dictionary $\ell_1$ update churn: the saturation-safe previous-novelty gate cuts churn $5.5\times$ vs.\ no consolidation and $2.3\times$ vs.\ naive exposure (Online GPA omitted from linear scale at $45{,}467.5$).}
+  \label{fig:streaming_ladder}
+\end{figure}}{}

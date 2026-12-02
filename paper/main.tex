@@ -1,0 +1,177 @@
+\documentclass{article}
+
+% --- Official NeurIPS 2025 Preprint Style (5.5 in width, clean preprint mode) ---
+\usepackage[preprint]{neurips_2025}
+
+% --- Encoding & Typography ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[final,expansion=true,protrusion=true]{microtype}
+
+% --- Mathematics ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+
+% --- Tables, Figures, Colors, TikZ ---
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  shapes.geometric,
+  calc,
+  fit,
+  backgrounds,
+  decorations.pathreplacing
+}
+
+% --- Algorithms & Lists ---
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\SetAlgoNlRelativeSize{0}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.2em, itemsep=1.5pt, topsep=2pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.4em, itemsep=1.5pt, topsep=2pt, parsep=0pt}
+
+% --- Standard Float & Caption Spacing (Unmodified NeurIPS 2025 Layout) ---
+\setlength{\emergencystretch}{2.5em}
+\captionsetup{font=small, labelfont=bf}
+\renewcommand{\arraystretch}{1.08}
+
+% --- Okabe-Ito Colorblind-Safe Palette ---
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiPurple}{HTML}{CC79A7}
+\definecolor{oiSky}{HTML}{56B4E9}
+\definecolor{oiYellow}{HTML}{F0E442}
+\definecolor{oiGray}{HTML}{555555}
+\definecolor{oiLightGray}{HTML}{F5F7FA}
+
+% --- Hyperlinks & Cross-References ---
+\usepackage[
+  colorlinks=true,
+  citecolor=oiBlue,
+  linkcolor=oiBlue,
+  urlcolor=oiBlue,
+  pdfborder={0 0 0},
+  pdftitle={OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping},
+  pdfauthor={Cole Clifford}
+]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% --- Theorem Environments (after cleveref) ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% ============================================================================
+% SHARED MATHEMATICAL MACROS (Unified across all sections & proofs)
+% ============================================================================
+\newcommand{\OrthoSphere}{\texorpdfstring{{\upshape\textsc{OrthoSphere}}}{OrthoSphere}}
+\newcommand{\OrthoSphereRes}{\texorpdfstring{{\upshape\textsc{OrthoSphere-Res}}}{OrthoSphere-Res}}
+\newcommand{\OrthoSphereOnline}{\texorpdfstring{{\upshape\textsc{OrthoSphere-Online}}}{OrthoSphere-Online}}
+\newcommand{\SUSReg}{\texorpdfstring{{\upshape\textsc{SUSReg}}}{SUSReg}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\Sphere}[1][d-1]{\mathbb{S}^{#1}}
+\newcommand{\St}[2]{\mathrm{St}(#1, #2)}
+\newcommand{\Orth}[1]{\mathrm{O}(#1)}
+\newcommand{\SO}[1]{\mathrm{SO}(#1)}
+
+\DeclareMathOperator{\normop}{norm}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\Unif}{Unif}
+\DeclareMathOperator{\BetaDist}{Beta}
+
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\normtwo}[1]{\left\|#1\right\|_2}
+\newcommand{\normF}[1]{\left\|#1\right\|_F}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\ind}{\mathbb{I}}
+
+\newcommand{\LInv}{\mathcal{L}_{\mathrm{inv}}}
+\newcommand{\LSUS}{\mathcal{L}_{\mathrm{SUSReg}}}
+\newcommand{\LOrtho}{\mathcal{L}_{\mathrm{ortho}}}
+\newcommand{\LTotal}{\mathcal{L}_{\mathrm{total}}}
+
+\newcommand{\Mset}{\mathcal{M}}
+\newcommand{\bmu}{\bar{\mu}}
+\newcommand{\Rtilde}{\widetilde{R}}
+% ============================================================================
+
+\title{\OrthoSphere{}: Aligning Multiple Modalities by Rotating, Not Warping}
+\author{%
+  Cole Clifford \\
+  \normalfont\texttt{cole.cliffy@gmail.com} \\[5pt]
+  \normalfont\small Project page: \url{https://coleclifford.github.io/OrthoSphere/} \\
+  \normalfont\small Code: \url{https://github.com/ColeClifford/OrthoSphere}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Pretrained vision, audio, text, and 3D encoders already organize concepts into well-structured neighborhoods inside their own representation spaces, yet standard multimodal alignment warps each encoder with unconstrained projectors---distorting within-modality geometry and requiring backpropagation over paired negative batches.
+We introduce \OrthoSphere{}, a unified Stiefel-manifold alignment framework mapping $M$ heterogeneous modalities onto a shared hypersphere $\Sphere$ via full-space rigid rotations ($R_m^\top R_m = I_{d_m}$, $d \ge d_m$) or \emph{wide} row-orthonormal projections ($R_m R_m^\top = I_d$, $d < d_m$) that orthogonally discard nuisance directions while acting as exact Euclidean isometries inside the retained $d$-dimensional semantic subspace.
+On the algorithmic and theoretical side, our core focus is backprop-free, replay-free, zero-SVD streaming alignment across two distinct regimes: (i)~a \emph{stateless} ($0\,$MB auxiliary state) leave-one-out delta step paired with 1-step cubic Newton--Schulz ($0.050\,$ms on an RTX A6000, $1{,}307\times$ faster than SVD), for which we prove an exact infinite-horizon contraction threshold $a \le \tfrac{1}{9}$ across all matrix shapes alongside wide Riemannian descent and a sharp near-isometry bound; and (ii)~a \emph{stateful} Hebbian cross-covariance rule with scale-adaptive persistent ridge and periodic zero-SVD quintic--cubic polar extraction (\textsc{CumNS} / \textsc{CumNS-EMA}), for which we prove a $10^{-5}$ spectral cutoff, persistent-ridge conditioning, and fixed-anchor consistency.
+Offline, we analyze both negative-free $O(M)$ centroid alignment with dimension-scaled spherical uniformity (\texttt{Wide-QR}, proving a finite-$N$ tall--wide dichotomy) and strict-Stiefel contrastive alignment (\texttt{Wide-InfoNCE}).
+Across converged multi-seed ($n{=}5$) benchmarks on Flickr8k-Large, ModelNet40-Full, and natural audio--video--text VGGSound at a single validation-selected $d^*{=}256$, \texttt{Wide-InfoNCE} matches or surpasses converged CLIP and CentroBind on ModelNet40 and VGGSound zero-shot classification (while trailing CLIP slightly on Flickr8k direct R@1, $0.262$ vs.\ $0.274$, where negative-free \texttt{Wide-QR} leads \texttt{Sem@5} and $\text{A}\to\text{I}$ bridging) with stronger within-sense probes and frozen hot-plugging.
+On asynchronous, $80\%$-unlabeled distractor streams in strict FP32, oracle-free zero-SVD \textsc{CumNS} matches exact bidiagonal \texttt{gesvd} periodic SVD at $3.9$--$9.3\times$ matched-dimension stream speedups ($21.9$--$27.2\times$ single-call vs.\ \texttt{gesvd}; $15$--$22.3\times$ vs.\ default SVD) with $3.3$--$15.2\times$ tighter orthogonality, wins all three benchmarks outright against oracle-free byte-matched AdamW reservoir replay, and beats drift-aware sliding-window replay by $+5.3$--$6.3\,$pp at every checkpoint under mid-stream sensor rotation via \textsc{CumNS-EMA}.
+\end{abstract}
+
+% --- Main Body (Technical Gold Layout: All 4 Core Figures in Main Body) ---
+\input{sections/01_intro}
+\input{sections/02_related}
+\InputIfFileExists{sections/03_method.tex}{}{\section{The \OrthoSphere{} Method}\label{sec:method}\textit{[Pending Section 3.]}}
+\InputIfFileExists{sections/04_theory.tex}{}{\section{Theoretical Analysis}\label{sec:theory}\textit{[Pending Section 4.]}}
+
+\IfFileExists{figures/fig_ns_stability.pdf}{%
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\linewidth]{figures/fig_ns_stability.pdf}
+  \caption{\textbf{Exact sharpness verification of \cref{prop:ns_basin} and \cref{prop:cum_ns}.}
+  \textbf{(a)} Adversarial antipodal trajectories ($\bmu_t = -R_0 x_0$): $a \le \tfrac{1}{9}$ remains strictly above $\tfrac{11}{16}$ for all $t$ ($s_{500}=0.6908$), whereas $a > \tfrac{1}{9}$ flips parity in finitely many steps ($94/62/42$ at $a=0.112/0.113/0.115$).
+  \textbf{(b)} \textsc{CumNS} ($9\text{q}+4\text{c}$) spectral contraction over $s_0 = \sigma_k/\|C\|_F$: snaps $[10^{-5}, 1]$ into the one-sided interval $[1 - 8.5{\times}10^{-6}, 1]$ in exact/\texttt{fp64} arithmetic (scalar \texttt{fp32} error $\le 8.6{\times}10^{-6}$; full-matrix \texttt{fp32} analysis in \cref{prop:cum_ns}) and drops to $0.335$ at $s_0 = 10^{-6}$.}
+  \label{fig:ns_stability}
+\end{figure}}{}
+
+\input{sections/06_experiments_public}
+\input{sections/05_experiments_synth}
+\input{sections/07_conclusion}
+
+% --- References ---
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% --- Appendices ---
+\clearpage
+\appendix
+\InputIfFileExists{sections/appendix_proofs.tex}{}{\section{Complete Theoretical Proofs}\label{app:proofs}\textit{[Pending Appendix A.]}}
+\input{sections/appendix_experiments}
+
+\end{document}

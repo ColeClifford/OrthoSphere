@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping</title>
+  <meta
+    name="description"
+    content="OrthoSphere aligns vision, audio, text, and 3D encoders by rotating each space rigidly onto one shared sphere—preserving every neighborhood, adding new sensors with zero drift, and learning online without backpropagation."
+  />
+  <meta property="og:title" content="OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping" />
+  <meta property="og:description" content="Aligning vision, audio, text, and 3D encoders by rotating rigid globes instead of warping soft clay—preserving 100% of neighborhoods with 0.0% hot-plug drift." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://coleclifford.github.io/OrthoSphere/" />
+  <meta property="og:image" content="https://coleclifford.github.io/OrthoSphere/social/orthosphere_social_card.png" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="900" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping" />
+  <meta name="twitter:description" content="Aligning vision, audio, text, and 3D encoders by rotating rigid globes instead of warping soft clay—preserving 100% of neighborhoods with 0.0% hot-plug drift." />
+  <meta name="twitter:image" content="https://coleclifford.github.io/OrthoSphere/social/orthosphere_social_card.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    crossorigin="anonymous"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    crossorigin="anonymous"
+    onload="renderMathInElement(document.body, { delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}] });"
+  ></script>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23EBF4FB' stroke='%230066A6' stroke-width='2.2'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='4.5' fill='none' stroke='%230066A6' stroke-width='1.3' opacity='.6'/%3E%3Cellipse cx='16' cy='16' rx='4.8' ry='13' fill='none' stroke='%230066A6' stroke-width='1.3' opacity='.6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Minimal Top Navigation -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#top">OrthoSphere</a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#why">When to Rotate</a>
+        <a href="#sphere-sandbox">3D Sphere</a>
+        <a href="#theorem1">Speed Limit</a>
+        <a href="#benchmarks">Benchmarks</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== MINIMAL ACADEMIC PAPER HEADER ==================== -->
+    <section class="paper-header">
+      <div class="prose-col">
+        <h1 class="paper-title">OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping</h1>
+
+        <p class="paper-subtitle">
+          Modern vision, audio, text, and 3D encoders already group similar concepts near one
+          another inside their own spaces&mdash;like landmarks plotted on separate globes. Instead
+          of stretching those spaces like soft clay, OrthoSphere aligns them by rotating each globe
+          rigidly onto one shared sphere, keeping every original neighborhood intact and letting
+          new sensors plug in with zero drift.
+        </p>
+
+        <div class="paper-byline">
+          Cole Clifford &nbsp;&middot;&nbsp; Research Preprint (2026)
+        </div>
+
+        <nav class="paper-links" aria-label="Paper resources">
+          <a class="link-primary" href="./orthosphere_paper.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+          <span class="sep">&middot;</span>
+          <a href="https://github.com/ColeClifford/OrthoSphere" target="_blank" rel="noopener">Code</a>
+          <span class="sep">&middot;</span>
+          <a href="#bibtex">BibTeX</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ==================== WHEN TO ROTATE VS. WHEN TO WARP ==================== -->
+    <section class="essay-section" id="why" style="padding-top: 1.4rem;">
+      <div class="prose-col">
+        <div class="section-kicker">Motivation</div>
+        <h2 class="section-heading">When to Rotate vs. When to Warp</h2>
+
+        <p>
+          If your goal is a static paired Image&ndash;Text search engine trained offline, standard
+          contrastive alignment (such as CLIP or SigLIP) is usually the right tool. Because it is
+          free to stretch and fold each encoder&rsquo;s space, it intentionally discards nuisance
+          details&mdash;lighting, camera angle, background clutter, or a speaker&rsquo;s voice
+          timbre&mdash;to pack matched pairs as tightly as possible.
+        </p>
+        <p>
+          That freedom comes with a clear geometric cost: on frozen vision, audio, text, and 3D
+          encoders, unconstrained contrastive projectors erase 32&ndash;64% of each encoder&rsquo;s
+          original local neighborhoods. <strong>OrthoSphere</strong> explores the complementary
+          regime&mdash;rigid rotation without warping&mdash;which directly solves five problems
+          where warping breaks down:
+        </p>
+
+        <ol class="usecase-list">
+          <li>
+            <div>
+              <strong>Looking up across sensors that never directly met.</strong>
+              When 3D point clouds only co-occur with depth maps and never appear with text or RGB
+              photos, rigid rotation bridges the unseen 3D-to-Text link at
+              <strong id="m-bridge-qr">90.1%</strong> (90.4% Wide GPA), compared to 83.0&ndash;85.3%
+              for converged contrastive baselines (CLIP / CentroBind) and 0.1% for MAXVAR-GCCA.
+              On natural-audio VGGSound (Video&harr;Audio bridged solely through Text), strict Stiefel
+              reaches <strong id="m-bridge-vgg">10.1%</strong>&ndash;10.4% vs. 7.4&ndash;7.9% for
+              contrastive baselines (0.1% MAXVAR-GCCA).
+            </div>
+          </li>
+          <li>
+            <div>
+              <strong>Plugging in a new sensor with zero drift to downstream policies.</strong>
+              Freezing RGB, depth, and text while rotating an unlabeled 3D scanner into their shared
+              sphere reaches <strong id="m-hotplug-qr">90.3%</strong> zero-shot 3D-to-Text accuracy
+              with full QR (<strong id="m-hotplug-wide">87.5%</strong> Wide-InfoNCE vs. 82.5% frozen
+              CLIP) with exact <strong id="m-hotplug-drift">0.0%</strong> drift on existing embeddings,
+              whereas fine-tuning CLIP or CentroBind forgets 11.6&ndash;19.9 percentage points on
+              ModelNet40 (and 11.3 pp on Flickr8k).
+            </div>
+          </li>
+          <li>
+            <div>
+              <strong>Keeping one representation useful for within-sense tasks&mdash;or dropping nuisance cleanly with Wide Stiefel ($d^* = 256$).</strong>
+              Tall/square rigid rotations preserve every within-modality angle identically
+              (<strong id="m-knn">1.000</strong> intra-modal <em>k</em>-NN@10 overlap). When frozen
+              encoders carry modality-specific nuisance (pitch, lighting, background), <strong>Wide Stiefel</strong>
+              row-orthonormal frames ($R_m R_m^\top = I_d$, single val-selected $d^*=256$, 5 seeds)
+              orthogonally discard nuisance while remaining an exact isometry inside the retained semantic
+              subspace&mdash;strictly beating converged CLIP, CentroBind, GPA, and MAXVAR-GCCA on
+              <strong>VGGSound 306-class</strong> zero-shot audio&ndash;video&ndash;text alignment
+              (<strong>42.2%</strong> vs. 39.3% CLIP, <strong>+3.0 pp</strong>; unseen V&harr;A bridge
+              <strong>10.1%</strong> vs. 7.4%), matching CLIP at <strong>89.0%</strong> on ModelNet40
+              while preserving <strong>+4.9 pp</strong> higher <em>k</em>-NN and <strong>88.2%</strong>
+              within-sense linear probe, and winning sole #1 <strong>Sem@5 (15.4%)</strong> and #1
+              unseen A&rarr;I bridge (<strong>9.0%</strong>) on Flickr8k with zero negative pairs.
+            </div>
+          </li>
+          <li>
+            <div>
+              <strong>Learning live without backpropagation, replay buffers, or SVDs.</strong>
+              Stateless 0-byte <strong>OrthoSphere-Online</strong> nudges a rotation per sample and
+              snaps it back with one matrix multiply (<strong id="m-ns-ms">0.050 ms</strong> at
+              <em>d</em> = 512, <strong id="m-ns-speedup">1,307&times;</strong> faster than SVD),
+              provably rigid forever below an exact speed limit ($a \le \tfrac{1}{9}$). Under
+              realistic 80%-unlabeled, 20%-distractor async streams, stateful persistent-ridge
+              zero-SVD <strong>OrthoSphere-CumNS</strong> sweeps all three benchmarks outright even
+              with <strong>zero oracle gating</strong> (<code>no-gt</code>): beating byte-matched
+              <code>no-gt</code> Reservoir=256 contrastive replay by <strong>+24.0 pp</strong> on
+              ModelNet40 (<strong>68.8%</strong> vs. 44.8%), <strong>+3.0 pp</strong> on Flickr8k
+              (<strong>11.0%</strong> vs. 8.0%), and <strong>+9.3 pp</strong> on VGGSound
+              (<strong>25.3%</strong> vs. 16.0%), running <strong>3.9&ndash;4.7&times; faster</strong>
+              than exact strict-FP32 <code>gesvd</code> at matched wide <em>d</em>=256
+              (<strong>8.3&ndash;9.3&times;</strong> at full <em>d</em>; <strong>21.9&ndash;27.2&times;</strong>
+              single-call) with <strong>3.3&ndash;15.2&times; tighter orthogonality</strong>&mdash;while
+              <code>CumNS-PR-EMA</code> beats drift-aware sliding-window replay (<code>SW-256</code>)
+              by <strong>+5.3&ndash;6.3 pp</strong> at every concept-drift checkpoint.
+            </div>
+          </li>
+          <li>
+            <div>
+              <strong>Scaling cleanly to dozens of partially missing sensors.</strong>
+              Every active sensor aligns to the shared average direction of whichever sensors appear
+              on that sample&mdash;scaling linearly in the number of modalities instead of comparing
+              all pairs (1.49 s vs. 80.87 s for 32 modalities on an RTX A6000).
+            </div>
+          </li>
+        </ol>
+
+        <table class="booktabs">
+          <caption>Methods compared in the paper</caption>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>How It Aligns</th>
+              <th>Best Suited For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-name">OrthoSphere-QR (Tall &amp; Wide)</td>
+              <td>Stiefel projection $z_m = R_m x_m$ ($d \ge d_m$ rigid or $d &lt; d_m$ wide row-orthonormal)</td>
+              <td>Offline workhorse: exact subspace isometry, unseen bridges, zero-drift hot-plugging, nuisance removal.</td>
+            </tr>
+            <tr>
+              <td class="mono-name teal">OrthoSphere-Online</td>
+              <td>Single-sample local delta + 1-step cubic Newton&ndash;Schulz snap</td>
+              <td>Stateless streaming: zero backprop, zero replay, zero SVD, exact $a \le \tfrac{1}{9}$ stability basin.</td>
+            </tr>
+            <tr>
+              <td class="mono-name teal">OrthoSphere-CumNS</td>
+              <td>Local Hebbian cross-covariance + periodic zero-SVD Newton&ndash;Schulz polar retraction</td>
+              <td>Asynchronous 80%-unlabeled streams: sweeps all 3 benchmarks oracle-free (+3.0&ndash;24.0 pp over no-gt replay) at 3.9&ndash;9.3&times; over exact strict-FP32 gesvd (21.9&ndash;27.2&times; single-call) with zero sample queue.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== FIGURE 1: INTERACTIVE 3D UNIT SPHERE ==================== -->
+    <section class="essay-section" id="sphere-sandbox">
+      <div class="prose-col">
+        <div class="section-kicker">Interactive Figure 1 &middot; 3D Unit Sphere</div>
+        <h2 class="section-heading">Rotating Rigid Globes vs. Warping Soft Clay</h2>
+
+        <div class="reading-guide">
+          <span class="guide-label">What you&rsquo;re seeing &amp; what to try</span>
+          Each dot is an object from ModelNet40 embedded by one of four frozen encoders:
+          <span class="swatch-inline" style="background:#0066A6"></span><strong>RGB photos</strong>,
+          <span class="swatch-inline" style="background:#D98A00"></span><strong>depth maps</strong>,
+          <span class="swatch-inline" style="background:#C94A1A"></span><strong>3D scans</strong>, and
+          <span class="swatch-inline" style="background:#0F8A6B"></span><strong>text labels</strong>.
+          Thin <em>arcs</em> between different colors link the same object across senses; lines
+          within one color connect an encoder&rsquo;s original nearest neighbors. Switch between
+          <strong>Rigid Rotation</strong> and <strong>Contrastive Warping</strong> to watch those
+          neighborhood lines stay calm versus stretch and turn red&mdash;or click
+          <strong>+ Add 3D Scanner</strong> to plug in the 4th sensor while the first three stay
+          completely frozen.
+        </div>
+      </div>
+
+      <div class="wide-col">
+        <div class="figure-frame" id="sphere-sandbox-root">
+          <div class="figure-bar">
+            <div class="tab-strip" role="group" aria-label="Alignment mode">
+              <button type="button" class="tab-btn" data-mode="unaligned">Initial Frames</button>
+              <button type="button" class="tab-btn active" data-mode="orthosphere_qr">Rigid Rotation (OrthoSphere)</button>
+              <button type="button" class="tab-btn" data-mode="clip_shared">Contrastive Warping (Clay)</button>
+            </div>
+
+            <button type="button" class="action-link-btn" id="btn-hotplug">+ Add 3D Scanner</button>
+          </div>
+
+          <div class="sphere-metric-strip" aria-live="polite">
+            <div class="metric-group">
+              <span class="metric-pair">
+                <span class="metric-k">Neighborhood k-NN</span>
+                <span class="metric-v good" id="hud-knn">1.000</span>
+              </span>
+              <span class="metric-pair">
+                <span class="metric-k">Max Angle Drift</span>
+                <span class="metric-v good" id="hud-drift">0.003&deg;</span>
+              </span>
+              <span class="metric-pair">
+                <span class="metric-k">Cross-Modal Cosine</span>
+                <span class="metric-v blue" id="hud-cos">0.553</span>
+              </span>
+              <span class="metric-pair">
+                <span class="metric-k" id="hud-extra-label">Zero-Shot Top-1</span>
+                <span class="metric-v" id="hud-extra-val">75.9%</span>
+              </span>
+            </div>
+            <span class="dataset-tag" id="sphere-dataset-label">Loading embeddings&hellip;</span>
+          </div>
+
+          <div class="sphere-workspace">
+            <div class="sphere-viewport" id="sphere-viewport">
+              <div class="sphere-callout" id="sphere-callout"></div>
+              <div class="sphere-legend-overlay" id="sphere-legend"></div>
+              <div class="sphere-hint">Drag to rotate &middot; Scroll to zoom &middot; Click any dot</div>
+              <div class="sphere-tooltip" id="sphere-tooltip"></div>
+            </div>
+
+            <aside class="sphere-inspector">
+              <div class="mode-explainer" id="sphere-mode-explainer">
+                <strong>Rigid Rotation (OrthoSphere):</strong> Each modality spins as a solid rigid
+                globe until matching objects meet. Every within-sensor neighborhood line stays calm
+                and exact.
+              </div>
+
+              <div class="inspector-block">
+                <h4>Online Step-by-Step Scrubber</h4>
+                <div class="scrubber-row">
+                  <button type="button" class="quiet-btn" id="btn-online-play">Play</button>
+                  <input type="range" id="online-scrubber" min="0" max="100" value="100" aria-label="Online alignment step" />
+                </div>
+                <div class="scrubber-caption">
+                  <span>t = 0%</span>
+                  <span id="online-step-label">Offline</span>
+                  <span>t = 100%</span>
+                </div>
+              </div>
+
+              <div class="inspector-block">
+                <h4>Isolate One Object Class</h4>
+                <div class="concept-pills-note" id="concept-pills-note">Click a class or dot to inspect across all 4 senses</div>
+                <div class="concept-pills" id="concept-pills"></div>
+              </div>
+
+              <div class="inspector-block">
+                <h4 id="concept-inspector-title">Mean Cross-Modal Cosines</h4>
+                <table class="cosine-table" id="concept-cosine-table"></table>
+              </div>
+
+              <div class="inspector-block">
+                <h4>Overlays</h4>
+                <div class="toggle-list">
+                  <label class="toggle-item">
+                    <input type="checkbox" id="chk-geodesics" checked />
+                    <span>Cross-sense matching arcs</span>
+                  </label>
+                  <label class="toggle-item">
+                    <input type="checkbox" id="chk-triangles" checked />
+                    <span>Within-sense neighbors (red = warped)</span>
+                  </label>
+                  <label class="toggle-item">
+                    <input type="checkbox" id="chk-orbit" checked />
+                    <span>Slow orbit</span>
+                  </label>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FIGURE 2: THEOREM 1 SPEED-LIMIT SIMULATOR ==================== -->
+    <section class="essay-section" id="theorem1">
+      <div class="prose-col">
+        <div class="section-kicker">Interactive Figure 2 &middot; Theorem 1 Stability</div>
+        <h2 class="section-heading">Why One Matrix Multiply Keeps Online Rotations Rigid Forever</h2>
+
+        <div class="reading-guide">
+          <span class="guide-label">What you&rsquo;re seeing &amp; what to try</span>
+          Online learning nudges the rotation slightly on each new sample, then applies one fast
+          cubic matrix snap to restore rigidity. Stay at or below the speed limit
+          (<strong>$a = \eta/(1+\phi) \le 1/9 \approx 0.111$</strong>) and the matrix stays inside
+          the shaded safe band forever; drag just past $1/9$ (or click
+          <strong>Past limit: 0.115</strong>) and watch worst-case opposing inputs tear it apart.
+        </div>
+
+        <div class="formula-line">
+          $$\widetilde{R}_t = R_t + \frac{\eta}{\|x_t\|_2^2 + \phi}\,(\bar{\mu}_t - R_t x_t)\,x_t^\top, \qquad R_{t+1} = (1+\beta)\widetilde{R}_t - \beta\,\widetilde{R}_t(\widetilde{R}_t^\top \widetilde{R}_t)$$
+        </div>
+      </div>
+
+      <div class="wide-col">
+        <div class="figure-frame" id="theorem1-root">
+          <div class="sim-controls-strip">
+            <div class="preset-row">
+              <div class="preset-group">
+                <span class="preset-label">Presets</span>
+                <button type="button" class="quiet-btn active" data-preset="safe">Safe (a = 0.08)</button>
+                <button type="button" class="quiet-btn" data-preset="boundary">Exact limit (a = 1/9)</button>
+                <button type="button" class="quiet-btn" data-preset="blowup">Past limit (a = 0.115)</button>
+                <button type="button" class="quiet-btn" data-preset="no_ortho">No snap (&beta; = 0)</button>
+              </div>
+              <div class="tab-strip" role="group" aria-label="Input stream">
+                <button type="button" class="tab-btn active" data-regime="adversarial">Worst-Case Opposing</button>
+                <button type="button" class="tab-btn" data-regime="random">Random Stream</button>
+              </div>
+            </div>
+
+            <div class="sliders-grid">
+              <div class="slider-control">
+                <div class="slider-top">
+                  <label for="sim-eta">Step size $\eta$</label>
+                  <span class="val" id="sim-eta-val">0.1200</span>
+                </div>
+                <input type="range" id="sim-eta" min="0.02" max="0.35" step="0.0025" value="0.12" />
+              </div>
+
+              <div class="slider-control">
+                <div class="slider-top">
+                  <label for="sim-phi">Stabilizing floor $\phi$</label>
+                  <span class="val" id="sim-phi-val">0.50</span>
+                </div>
+                <input type="range" id="sim-phi" min="0.10" max="1.00" step="0.05" value="0.50" />
+              </div>
+
+              <div class="slider-control">
+                <div class="slider-top">
+                  <label for="sim-beta">Snap strength $\beta$</label>
+                  <span class="val" id="sim-beta-val">0.50</span>
+                </div>
+                <input type="range" id="sim-beta" min="0.00" max="0.90" step="0.05" value="0.50" />
+              </div>
+
+              <div class="speed-meter">
+                <div class="speed-meter-top">
+                  <span>Effective step $a$</span>
+                  <strong id="sim-a-val">0.0800</strong>
+                </div>
+                <div class="meter-track" title="Vertical mark indicates exact speed limit a = 1/9">
+                  <div class="meter-fill" id="sim-meter-fill" style="width: 32%;"></div>
+                  <div class="meter-limit-tick"></div>
+                </div>
+                <div class="speed-meter-sub">
+                  <span class="status-tag safe" id="sim-status-pill">Safe basin (a &lt; 1/9)</span>
+                  <span id="sim-band-val">Band [0.9303, 1]</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-plots-grid">
+            <div class="sim-plot-panel">
+              <div class="plot-header">
+                <span class="plot-title">Singular Values of $R_t$</span>
+                <span class="plot-sub">vs. safe floor $11/16$</span>
+              </div>
+              <canvas class="sim-canvas" id="sim-canvas-sv"></canvas>
+            </div>
+
+            <div class="sim-plot-panel">
+              <div class="plot-header">
+                <span class="plot-title">Rigidity Error $\|R_t^\top R_t - I\|_F^2$</span>
+                <span class="plot-sub">log scale over 200 live steps</span>
+              </div>
+              <canvas class="sim-canvas" id="sim-canvas-err"></canvas>
+            </div>
+          </div>
+
+          <div class="sim-footer-note">
+            <span id="sim-hover-readout" style="font-family:var(--font-mono);color:var(--ink)">
+              Hover either plot to read exact values at any step t.
+            </span>
+            <span>Live $6\times 6$ matrix recursion + Jacobi singular values in browser.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FIGURE 3: BENCHMARKS EXPLORER ==================== -->
+    <section class="essay-section" id="benchmarks">
+      <div class="prose-col">
+        <div class="section-kicker">Interactive Figure 3 &middot; Empirical Results</div>
+        <h2 class="section-heading">Full-Split Benchmarks &amp; RTX A6000 Scaling</h2>
+        <p>
+          Every value below is synced directly from the paper&rsquo;s verified multi-seed logs
+          (mean &plusmn; SD, 5 seeds for converged <em>d*</em> = 256 &amp; byte-matched streaming) across
+          <strong>VGGSound</strong> (306 natural sound-event classes, DINOv2 + AST + BGE),
+          <strong>ModelNet40-4Mod</strong> (9,840/2,468 official split, 4 senses), and
+          <strong>Flickr8k-Audio</strong> (6,000/1,000, 3 senses), plus high-dimension and high-modality
+          RTX A6000 scaling. Hover any bar or point for exact metrics, or expand the table beneath each view.
+        </p>
+      </div>
+
+      <div class="wide-col">
+        <div class="figure-frame" id="benchmarks-root">
+          <div class="bench-tabs" role="tablist">
+            <button type="button" class="bench-tab active" data-tab="tradeoff" role="tab">1. Wide Stiefel</button>
+            <button type="button" class="bench-tab" data-tab="bridge" role="tab">2. Unseen 3D &rarr; Text</button>
+            <button type="button" class="bench-tab" data-tab="hotplug" role="tab">3. Zero-Drift Hot-Plug</button>
+            <button type="button" class="bench-tab" data-tab="streaming" role="tab">4. Async CumNS</button>
+            <button type="button" class="bench-tab" data-tab="scaling" role="tab">5. 32-Sensor Scaling</button>
+            <button type="button" class="bench-tab" data-tab="gpu_speed" role="tab">6. GPU Speed &amp; High-d</button>
+          </div>
+
+          <div class="bench-body">
+            <div class="bench-head">
+              <p class="bench-guide" id="bench-desc"></p>
+              <div id="bench-subcontrols"></div>
+            </div>
+
+            <div class="bench-chart-wrap" id="bench-chart-wrap"></div>
+            <div class="bench-diagnostic-note" id="bench-diagnostic-note"></div>
+            <div class="bench-legend" id="bench-legend"></div>
+
+            <details class="bench-table-toggle">
+              <summary>Show exact multi-seed table (mean &plusmn; SD)</summary>
+              <div class="data-table-wrap" id="bench-table-wrap"></div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CODE & BIBTEX ==================== -->
+    <section class="essay-section" id="quickstart">
+      <div class="prose-col">
+        <div class="section-kicker">Reproducibility</div>
+        <h2 class="section-heading">Minimal Usage &amp; Citation</h2>
+        <p>
+          Aligning frozen encoders, hot-plugging an extra sensor with zero drift on frozen anchors,
+          or running single-sample backprop-free streaming takes a few lines of Python:
+        </p>
+
+        <div class="code-stack">
+          <div class="code-block">
+            <div class="code-block-head">
+              <span>Python &middot; Align, Hot-Plug, and Stream</span>
+              <button type="button" class="copy-btn" data-copy-target="code-quickstart">Copy</button>
+            </div>
+            <pre><code id="code-quickstart">from orthosphere import (
+    SphericalAligner, OrthoSphereConfig, OnlineLocalConfig,
+)
+
+# 1. Align 3 frozen encoders onto S^{767} via rigid QR rotations
+dims = {"rgb": 768, "depth": 768, "text": 768}
+aligner = SphericalAligner(dims, sphere_dim=768, parameterization="qr")
+aligner.fit_offline(
+    {"rgb": X_rgb, "depth": X_depth, "text": X_text},
+    cfg=OrthoSphereConfig(steps=250),
+)
+
+# 2. Hot-plug 3D scan (384D) with exact 0.0 drift on frozen anchors
+aligner.add_modality("pointcloud", input_dim=384)
+aligner.fit_offline(
+    {"rgb": X_rgb_u, "depth": X_depth_u, "pointcloud": X_3d_u},
+    frozen_modalities=("rgb", "depth", "text"),
+)
+
+# 3. Or stream online: 0 backprop, 0 SVD (Thm 1: lr/(1+floor) <= 1/9)
+aligner.fit_online_local(
+    stream_batch,
+    cfg=OnlineLocalConfig(lr=0.12, delta_floor=0.5, ortho_lr=0.5),
+)</code></pre>
+          </div>
+
+          <div class="code-block" id="bibtex">
+            <div class="code-block-head">
+              <span>BibTeX</span>
+              <button type="button" class="copy-btn" data-copy-target="code-bibtex">Copy</button>
+            </div>
+            <pre><code id="code-bibtex">@article{orthosphere2026,
+  title   = {OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping},
+  author  = {Cole Clifford},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="prose-col footer-inner">
+      <span>OrthoSphere &mdash; Standalone static research companion (HTML, ES Modules, Three.js WebGL).</span>
+      <span>All metrics synced directly from multi-seed benchmark logs.</span>
+    </div>
+  </footer>
+
+  <div class="chart-tooltip" id="global-chart-tooltip"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

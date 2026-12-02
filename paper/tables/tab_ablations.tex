@@ -1,0 +1,37 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Orthogonality, uniformity (collapse-prone biased init), and anchor-choice ablations (5 seeds, $M=4, d=16$).} Bold marks strictly the best value(s) per column within each block.}
+\label{tab:ablations}
+\scriptsize
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Ablation / Variant} & \textbf{R@1} & \textbf{Margin} & \textbf{$k$-NN} & \textbf{\SUSReg{} $W_2^2$} & \textbf{Pair.\ Cos} & \textbf{Ortho Err} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{(a) Orthogonality Enforcement}} \\
+Unconstrained (no unif) & $0.998$ & $0.011$ & $0.797$ & $0.1045$ & $+0.950$ & $88.6650$ \\
+Unconstrained + SUSReg & $\mathbf{1.000}$ & $0.923$ & $0.909$ & $0.0055$ & $-0.091$ & $309.9942$ \\
+Row-Norm + SUSReg & $\mathbf{1.000}$ & $0.928$ & $0.913$ & $0.0055$ & $-0.091$ & $11.8991$ \\
+Soft-Ortho (gamma=0.05) & $\mathbf{1.000}$ & $0.945$ & $0.992$ & $0.0054$ & $-0.091$ & $0.0174$ \\
+Soft-Ortho (gamma=0.50) & $\mathbf{1.000}$ & $\mathbf{0.951}$ & $0.999$ & $0.0057$ & $-0.091$ & $0.0011$ \\
+Exact QR + SUSReg & $\mathbf{1.000}$ & $0.947$ & $\mathbf{1.000}$ & $0.0054$ & $-0.091$ & $6.8 \times 10^{-13}$ \\
+Exact Cayley + SUSReg & $\mathbf{1.000}$ & $0.940$ & $\mathbf{1.000}$ & $0.0054$ & $-0.091$ & $8.3 \times 10^{-13}$ \\
+Online 1-Step NS (beta=0.5) & $\mathbf{1.000}$ & $0.950$ & $\mathbf{1.000}$ & $0.0058$ & $-0.091$ & $1.3 \times 10^{-7}$ \\
+Online 2-Step NS (beta=0.5) & $\mathbf{1.000}$ & $0.950$ & $\mathbf{1.000}$ & $0.0058$ & $-0.091$ & $1.9 \times 10^{-13}$ \\
+Streaming Procrustes (SVD) & $\mathbf{1.000}$ & $0.877$ & $\mathbf{1.000}$ & $0.0054$ & $-0.091$ & $1.9 \times 10^{-13}$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{(b) Uniformity Regularization (Collapse-Prone Biased Initialization)}} \\
+None (collapse) & $0.085$ & $-7.0 \times 10^{-8}$ & $0.049$ & $0.1254$ & $+1.000$ & $11.7539$ \\
+Wang--Isola ($O(N^2)$) & $\mathbf{1.000}$ & $0.939$ & $0.902$ & $0.0055$ & $-0.091$ & $1748.8679$ \\
+SIGReg (Gaussian CF) & $\mathbf{1.000}$ & $0.923$ & $0.907$ & $0.0054$ & $-0.091$ & $2120.6461$ \\
+\SUSReg{} (Exact Beta $W_2^2$) & $\mathbf{1.000}$ & $0.927$ & $0.913$ & $0.0052$ & $-0.091$ & $2062.4473$ \\
+Online MUB-only ($0$ unif.) & $\mathbf{1.000}$ & $\mathbf{0.950}$ & $\mathbf{1.000}$ & $0.0058$ & $-0.091$ & $1.3 \times 10^{-7}$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{(c) Anchor-Choice Sensitivity (\OrthoSphereOnline{})}} \\
+Symmetric (no anchor, w=1) & $\mathbf{1.000 \pm 0.000}$ & $0.949$ & $\mathbf{1.000}$ & $0.0058$ & $-0.091$ & $2.5 \times 10^{-7}$ \\
+Soft Anchor m0 (16D, lr=0.02) & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{0.950}$ & $\mathbf{1.000}$ & $0.0056$ & $-0.091$ & $2.0 \times 10^{-7}$ \\
+Soft Anchor m2 (8D narrow, lr=0.02) & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{0.950}$ & $\mathbf{1.000}$ & $0.0054$ & $-0.091$ & $2.6 \times 10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

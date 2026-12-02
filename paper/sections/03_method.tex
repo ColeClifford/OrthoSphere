@@ -1,0 +1,136 @@
+\section{The \OrthoSphere{} Method}\label{sec:method}
+
+\paragraph{Unified Stiefel Setup (Tall/Square and Wide).}
+Consider $M \ge 2$ modalities producing unit-normalized features $x_{n,m} \in \Sphere[d_m - 1] \subset \R^{d_m}$ ($n \in \{1,\dots,N\}$).
+\OrthoSphere{} maps all $M$ modalities onto a shared hypersphere $\Sphere \subset \R^d$ ($d \ge 2$) via one Stiefel-constrained linear map $R_m \in \R^{d \times d_m}$:
+\begin{equation}\label{eq:stiefel_map}
+  z_{n,m} = \normop_\varepsilon(R_m x_{n,m}), \qquad
+  R_m \in \mathcal{S}(d_m, d) :=
+  \begin{cases}
+    \{R \in \R^{d \times d_m} : R^\top R = I_{d_m}\}, & d \ge d_m, \\
+    \{R \in \R^{d \times d_m} : R R^\top = I_d\}, & d < d_m,
+  \end{cases}
+\end{equation}
+where $\normop_\varepsilon(v) := v / \sqrt{\normtwo{v}^2 + \varepsilon^2}$ ($\varepsilon = 10^{-8}$).
+For tall/square maps ($d \ge d_m$), $R_m$ preserves $100\%$ of encoder angles globally~\citep{qiu2023controlling,liu2024parameter}.
+For wide maps ($d < d_m$)---extending the row-orthonormal subspace geometry of SRM~\citep{chen2015reduced} and MAXVAR-GCCA~\citep{carroll1968generalization,kettenring1971canonical} to normalized hyperspherical alignment of frozen foundation encoders---$P_m = R_m^\top R_m$ orthogonally discards $(d_m - d)$ nuisance directions (e.g., speaker pitch or lighting) while remaining an \emph{exact Euclidean isometry} inside $\operatorname{row}(R_m)$ (\cref{prop:isometry}).
+Missing modalities use binary masks $a_{n,m} \in \{0,1\}$ with active set $\Mset_n := \{m : a_{n,m} = 1\}$.
+
+\subsection{\texorpdfstring{$O(M)$}{O(M)} Shared-Centroid Invariance and Offline Stiefel Optimization}\label{sec:method:centroid}
+
+Rather than $O(M^2 N^2 d)$ pairwise negative matrices~\citep{radford2021learning} or a privileged hub anchor~\citep{girdhar2023imagebind,zhu2024languagebind}, we pull active modalities toward their spherical centroid $\bmu_n$ in $O(M N d)$ time:
+\begin{equation}\label{eq:centroid}
+  \bmu_n = \normop_\varepsilon\!\left(\sum_{m=1}^{M} a_{n,m} z_{n,m}\right),
+  \qquad
+  \LInv = \frac{1}{|\mathcal{N}_{\ge 2}|} \sum_{n \in \mathcal{N}_{\ge 2}}
+          \frac{1}{|\Mset_n|} \sum_{m \in \Mset_n} \normtwo{z_{n,m} - \bmu_n}^2,
+\end{equation}
+with $\mathcal{N}_{\ge 2} := \{n : |\Mset_n| \ge 2\}$.
+Using $\normop_\varepsilon$ avoids NaNs at exact antipodal cancellation ($S_n = 0 \Rightarrow \bmu_n = 0, \ell_{\mathrm{inv},\varepsilon} = 1$, with a localized $O(1/\varepsilon)$ gradient spike only within an $\varepsilon$-ball of exact cancellation; \cref{app:proof_prop4}).
+Arbitrary subsets $\Mset_n$ support indirect bridging ($A \leftrightarrow B, B \leftrightarrow C \Rightarrow A \leftrightarrow C$) and anchor-agnostic zero-drift hot-plugging (freezing $\{R_1,\dots,R_M\}$ and training $R_{M+1}$ against \emph{any} active subset).
+
+\paragraph{Offline Objectives and Unified QR Parameterization.}\label{sec:method:susreg}\label{sec:method:stiefel}
+Offline training pairs $\LInv$ with the dimension-scaled Cram\'er--Wold~\citep{cramer1936some} spherical uniformity regularizer \SUSReg{}~\citep{nicollier2026spherejepa} ($s_d = d$):
+\begin{equation}\label{eq:ltotal}
+  \LTotal = (1 - \lambda)\,\LInv + \lambda\, s_d\,\LSUS(Z),
+  \qquad
+  \LSUS(Z) = \frac{1}{K N} \sum_{k=1}^{K} \sum_{i=1}^{N} \bigl((Z u_k)_{(i)} - v_i^*\bigr)^2,
+\end{equation}
+where $u_1,\dots,u_K \sim \Unif(\Sphere)$, $(Z u_k)_{(i)}$ are sorted projections, and $v_i^* = 2 I^{-1}_{q_i}(\tfrac{d-1}{2},\tfrac{d-1}{2}) - 1$ at $q_i = (i - \tfrac{1}{2})/N$ are cached uniform-sphere quantiles (\cref{app:beta_deriv}).
+Explicitly, when all modalities train ($\Mset_{\mathrm{frozen}} = \emptyset$), $\LSUS$ is evaluated on the \emph{shared centroid matrix} $Z = \bar{M} := [\bmu_1,\dots,\bmu_N]^\top \in \R^{N \times d}$ (when hot-plugging onto $\Mset_{\mathrm{frozen}} \neq \emptyset$, we average $\LSUS(Z_m)$ over trainable $m \notin \Mset_{\mathrm{frozen}}$).
+By \cref{prop:collapse}, per-modality $\E_u[\LSUS(X_m R_m^\top)]$ is strictly constant for tall/square frozen inputs ($d \ge d_m$, so $\lambda$-sensitivity on tall/square QR in Diagnostic~1 comes from centroid regularization on $\bar{M}$, making $\lambda = 0$ cleaner there), whereas on wide maps ($d < d_m$) both centroid and per-modality $\LSUS$ are non-vacuous and prevent subspace collapse.
+
+We enforce $R_m \in \mathcal{S}(d_m, d)$ via a single differentiable QR retraction~\citep{edelman1998geometry,lezcano2019cheap} with positive-diagonal sign fix $\sign_+(u) = +1$ if $u \ge 0$ else $-1$: reduced QR on $A_m$ ($d \ge d_m$) and reduced QR on $A_m^\top$ transposed ($d < d_m$), avoiding Cayley's high-$d$ ill-conditioning (Appendix~\ref{app:experiments}).
+When direct retrieval is prioritized alongside wide subspace isometry, \textbf{\OrthoSphere{}-Wide-InfoNCE} keeps exact $R_m R_m^\top = I_d$ while replacing \eqref{eq:ltotal} with symmetric InfoNCE on $\Sphere$ (an optional residual pre-warp, \OrthoSphereRes{}, matched rigid QR across a 54-config GPU sweep; Appendix~\ref{app:experiments}).
+\Cref{tab:complexity} compares structural complexity.
+
+\begin{table}[t]
+\centering
+\caption{Complexity for $M$ modalities on batch $N$ ($r_m := \min(d,d_m)$; $K$ \SUSReg{} slices on $\bar{M}$; $S$ NS steps every $K_{\mathrm{per}}$ active ticks for \textsc{CumNS}; sums over $m \in \{1,\dots,M\}$). Online rows report per-active-tick cost.}
+\label{tab:complexity}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & Params & Loss / Step Cost & Anch. & Geometry & 0-BP \\
+\midrule
+CLIP (dual/sh.)~\citep{radford2021learning} & $O(M\!\sum dd_m)$/$O(\sum dd_m)$ & $O(M^2 N^2 d)$ & No & Free & No \\
+Image-/LangBind~\citep{girdhar2023imagebind,zhu2024languagebind} & $O(\sum dd_m)$ & $O(M N^2 d)$ & Fix & Free & No \\
+CentroBind/Symile~\citep{jeong2024centrobind,saporta2024symile} & $O(\sum dd_m)$ & $O(M N^2 d)$ & No & Free & No \\
+GRAM~\citep{cicchetti2025gram} & $O(\sum dd_m)$ & $O(N^2(M^2 d\!+\!M^3))$ & No & Free & No \\
+GPA/MAXVAR~\citep{gower1975generalized,kettenring1971canonical} & $O(\sum dd_m)$ & $O(\sum(Ndd_m\!+\!dd_m r_m))$/it & No & Exact & No \\
+\midrule
+\textbf{\OrthoSphere{} (QR)} & $\mathbf{O(\sum dd_m)}$ & $\mathbf{O(MNd\!+\!KN(d\!+\!\log N)\!+\!\sum dd_m r_m)}$ & \textbf{No} & \textbf{Stiefel} & No \\
+\textbf{\OrthoSphereOnline{} (1-NS)} & $\mathbf{O(\sum dd_m)}$ & $\mathbf{O(\sum dd_m r_m)}$/tick & \textbf{Opt.} & \textbf{$O(\eta^2)$} & \textbf{Yes} \\
+\textbf{\OrthoSphere{}-\textsc{CumNS}} & $\mathbf{O(\sum dd_m)}$ & $\mathbf{O(\sum dd_m\!+\!\tfrac{S}{K_{\mathrm{per}}}\!\sum dd_m r_m)}$/tick & \textbf{Opt.} & \textbf{Polar} & \textbf{Yes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zero-Backprop Online Stiefel Family (1-Step NS, Landing, and \textsc{CumNS})}\label{sec:method:online}
+
+For streaming single-sample alignment (zero backprop, zero replay buffer, zero SVDs), each eligible unfrozen modality $m \in \widetilde{\Mset}_t$ ($|\widetilde{\Mset}_t| \ge 2$) forms the leave-one-out (LOO) target $\bmu_{t,-m} = \normop_\varepsilon(\sum_{j \in \widetilde{\Mset}_t \setminus \{m\}} w_j z_{t,j})$ and updates via one of three backprop-free local rules, all gated by $\gamma_t := \ind[g_t > \tau_{\mathrm{act}}]$ so inactive ticks perform an exact zero update:
+\begin{enumerate}[leftmargin=1.2em,itemsep=1pt,topsep=1.5pt]
+  \item \textbf{Stateless 1-Step \OrthoSphereOnline{} (Local Delta + 1-Step Cubic NS):}
+  \begin{align}
+    \Rtilde_{t,m} &= R_{t,m} + \gamma_t\,\eta_m\, g_t\,\frac{(\bmu_{t,-m} - R_{t,m} x_{t,m})\,x_{t,m}^\top}{\normtwo{x_{t,m}}^2 + \phi},
+    \label{eq:online_delta} \\
+    R_{t+1,m} &= \Rtilde_{t,m} + \gamma_t\,\beta
+    \begin{cases}
+      \Rtilde_{t,m} - \Rtilde_{t,m}(\Rtilde_{t,m}^\top \Rtilde_{t,m}), & d \ge d_m, \\
+      \Rtilde_{t,m} - (\Rtilde_{t,m}\Rtilde_{t,m}^\top)\Rtilde_{t,m}, & d < d_m,
+    \end{cases}
+    \label{eq:online_ns}
+  \end{align}
+  with $\phi = 0.5$, $\tau_{\mathrm{act}} = 0.02$, $\beta = \tfrac{1}{2}$.
+  Cubic orthogonalization dates to~\citet{bjorck1971iterative,higham1986computing} and is used with \emph{backpropagated} gradients in Parseval~\citep{cisse2017parseval}, Bj\"orck layers~\citep{anil2019sorting}, Landing~\citep{ablin2022fast,ablin2024infeasible}, and Manifold/Stiefel Muon~\citep{bernstein2025modular,solonko2026muon} (distinct from gradient-orthogonalizing Muon~\citep{jordan2024muon,liu2025muon}); pairing \eqref{eq:online_ns} with the backprop-free rank-1 delta \eqref{eq:online_delta} yields the exact threshold $a_{\max} = \tfrac{1}{9}$ for all shapes (\cref{prop:ns_basin}).
+
+  \item \textbf{Backprop-Free \textsc{Online-Landing} (All Shapes, $O(d d_m \min(d, d_m))$):} Adapting~\citet{ablin2022fast,ablin2024infeasible} with $y_{t,m} := R_{t,m} x_{t,m}$ and $e_{t,m} := (y_{t,m} - \bmu_{t,-m})/(\normtwo{x_{t,m}}^2 + \phi)$ combines an $O(d d_m)$ skew-tangent descent step with an $O(d d_m \min(d, d_m))$ cubic restoring force for both tall/square and wide maps:
+  \begin{equation}\label{eq:online_landing}
+    R_{t+1,m} = R_{t,m} - \gamma_t
+    \begin{cases}
+      \eta_L g_t\,\Psi^{\mathrm{tall}}_{t,m} R_{t,m} + \lambda_L R_{t,m}(R_{t,m}^\top R_{t,m} - I_{d_m}), & d \ge d_m, \\
+      \eta_L g_t\,R_{t,m}\Psi^{\mathrm{wide}}_{t,m} + \lambda_L (R_{t,m} R_{t,m}^\top - I_d) R_{t,m}, & d < d_m,
+    \end{cases}
+  \end{equation}
+  where $\Psi^{\mathrm{tall}}_{t,m} R_{t,m} = \tfrac{1}{2}(e_{t,m}(y_{t,m}^\top R_{t,m}) - y_{t,m}(e_{t,m}^\top R_{t,m}))$ and transposed right-multiplied $R_{t,m}\Psi^{\mathrm{wide}}_{t,m} = \tfrac{1}{2}((R_{t,m} R_{t,m}^\top e_{t,m}) x_{t,m}^\top - y_{t,m}(e_{t,m}^\top R_{t,m}))$ ($\Psi^{\mathrm{wide}}_{t,m} \in \mathrm{Skew}(d_m)$, adapting $\operatorname{row}(R_{t,m})$ in $O(d d_m)$).
+
+  \item \textbf{\OrthoSphere{}-\textsc{CumNS} (Ridge Hebbian Covariance + Periodic Zero-SVD Polar):} Storing zero raw samples in a fixed $O(d d_m)$ state initialized with ridge $C_{0,m} = \gamma_0 R_{0,m}$ ($\gamma_0 = 10^{-2}$), each active eligible modality ($\gamma_t = 1$) updates $C_{t,m} = \gamma\,C_{t-1,m} + g_t\,\bmu_{t,-m} x_{t,m}^\top$ ($\gamma = 1$ stationary; $\gamma \in (0,1)$ as \textsc{CumNS-EMA} under drift; unchanged on inactive ticks). Every $K_{\mathrm{per}}$ active ticks, we form the scale-adaptive persistent-ridge covariance $\widehat{C}_{t,m} = C_{t,m} + \gamma_{\mathrm{rel}}\normF{C_{t,m}} R_{t,m}$ ($\gamma_{\mathrm{rel}} = 10^{-3}$) and extract its polar factor with \emph{zero SVDs}: scale $Y^{(0)} = \widehat{C}_{t,m}/(\normF{\widehat{C}_{t,m}} + \varepsilon)$, apply $9$ Muon-quintic steps~\citep{jordan2024muon} $p_5(Y) = 3.4445 Y - 4.7750 Y G_Y + 2.0315 Y G_Y^2$ ($G_Y = Y^\top Y$ if $d \ge d_m$; left-multiplied $Y Y^\top$ if $d < d_m$), and polish with $4$ cubic NS steps \eqref{eq:online_ns} ($\beta = \tfrac{1}{2}$), achieving exact/\texttt{fp64} polar error $\le 8.5 \times 10^{-6}$ on $[10^{-5}, 1]$ (\cref{prop:cum_ns}; an optional 2-pass persistent-ridge warmup on early ticks eliminates cold-start alignment transients).
+\end{enumerate}
+
+\subsection{Online Streaming Hygiene and Complete Reproducible Algorithm}\label{sec:method:hygiene}
+
+Rotations initialize via Haar-random QR (dyadic real MUBs for $d = 2^{2k}$ in \cref{app:mub_remark}).
+\Cref{alg:online} details all three streaming components:
+(1)~\textbf{Causal EMA centering} ($\alpha_{\mathrm{ema}} = 0.02$) removes narrow positive-orthant cones~\citep{liang2022mind} (centering plus $\normop_\varepsilon$ is mildly non-isometric on raw features, explaining $0.86\text{--}0.97$ streaming raw $k$-NN).
+(2)~\textbf{Reliability gating} decouples inference ($a_{t,m}=1$) from plasticity ($\rho_{t,m} \ge 0.5$)~\citep{stein2008multisensory}. By default, we use \textbf{oracle-free un-gated streaming (\texttt{no-gt}, $\rho_{t,m} \equiv 1$)} because Hebbian cross-covariance averaging in \textsc{CumNS} is already distractor-robust without external labels (\cref{sec:exp_public}). When available, optional stream metadata $\rho_{t,m} \in \{0, 1\}$ may be supplied, or $\rho_{t,m}$ may be computed mid-tick via causal \textbf{\texttt{self}-gating}: for $|\Mset_t| \ge 2$, score $s_{t,m} := \inner{z_{t,m}}{\normop_\varepsilon(\sum_{j \in \Mset_t \setminus \{m\}} z_{t,j})}$, track causal EMA $(\mu_s, \sigma_s^2)$ of $\bar{s}_t = |\Mset_t|^{-1}\sum_m s_{t,m}$ (80-tick warmup at $\alpha_s=0.05$ accepting all; then $\alpha_s=0.01$), and set $\rho_{t,m} := \ind[s_{t,m} \ge \max(0.05,\, \mu_s - 0.65\sqrt{\max(\sigma_s^2, 10^{-4})})]$.
+(3)~\textbf{Optional novelty-gated consolidation} (\texttt{use\_consol}, on for 1-step NS/Landing, optional for \textsc{CumNS}) maintains ART-style prototypes $\{p_c, o_c, e_c\}_{c=1}^C$~\citep{carpenter1987massively,tan2007intelligence} with hard-argmax $w_{t,c} := \ind[c = c^* \text{ and matched}]$ guarded by $\normtwo{\bmu_t} > 0$ (preventing dead zero-vector prototype allocation on tick $0$) and gate $g_t = \clip(\mathrm{new}_t, 0, 1)$ computed before plasticity (an optional 1-tick causal delay $\mathrm{new}_{t-1}$ is ablated in Appendix~\ref{app:experiments}) so saturated unmatched ticks ($w_{t,c}=0\;\forall c \Rightarrow \mathrm{new}_t=0$) incur zero churn.
+
+\begin{algorithm}[t]
+\caption{\OrthoSphereOnline{} / \textsc{CumNS}: Complete Reproducible Streaming Tick}
+\label{alg:online}
+\scriptsize
+\KwIn{Raw $\{s_{t,m}\}$, masks $\{a_{t,m}\}$, optional metadata $\{\rho_{t,m}\}$ (default $\rho_{t,m} \equiv 1$), maps $\{R_{t,m}\}$, frozen $\Mset_{\mathrm{frozen}}$, EMA $\{\bar{x}_{t-1,m}\}$, covs $\{C_{t-1,m}\}$ ($C_{0,m}=\gamma_0 R_{0,m}$), prototypes $\{p_c, o_c, e_c\}_{c=1}^C$, \texttt{use\_consol}, params $(\alpha_{\mathrm{ema}}, w_m, \tau_{\mathrm{vig}}, \alpha_p, T_{\mathrm{con}}, \eta_m, \phi, \beta, \tau_{\mathrm{act}}, \gamma, \gamma_{\mathrm{rel}}, K_{\mathrm{per}})$.}
+\KwOut{Consensus $\bmu_t$, updated $\{R_{t+1,m}, C_{t,m}, \bar{x}_{t,m}, p_c, o_c, e_c, \mathrm{new}_t\}$.}
+\For{$m \in \{1,\dots,M\}$ \textbf{with} $a_{t,m} = 1$}{
+  $\bar{x}_{t,m} \leftarrow s_{t,m}$ if first sighting, else $(1 - \alpha_{\mathrm{ema}})\bar{x}_{t-1,m} + \alpha_{\mathrm{ema}} s_{t,m}$\;
+  $x_{t,m} \leftarrow \normop_\varepsilon(s_{t,m} - \bar{x}_{t,m})$\;
+  $z_{t,m} \leftarrow \normop_\varepsilon(R_{t,m} x_{t,m})$\;
+}
+$\bmu_t \leftarrow \normop_\varepsilon\!\bigl(\sum_{m: a_{t,m}=1} w_m z_{t,m}\bigr)$ \tcp*{optional \texttt{self}-gating computes $\rho_{t,m}$ from $\{z_{t,m}\}$ here}
+\If{\texttt{use\_consol} \textbf{and} $\normtwo{\bmu_t} > 0$}{
+  $c^* \leftarrow \arg\max_{c : o_c = 1} \inner{p_c}{\bmu_t}$ ($-2$ if empty); \quad $w_{t,c} \leftarrow \ind[c = c^* \wedge \exists j:o_j=1 \wedge \inner{p_{c^*}}{\bmu_t} \ge \tau_{\mathrm{vig}}]$\;
+  \uIf{$\sum_c w_{t,c} = 1$}{$\mathrm{new}_t \leftarrow \max(0, 1 - e_{c^*})$\; $p_{c^*} \leftarrow \normop_\varepsilon(p_{c^*} + \alpha_p \mathrm{new}_t(\bmu_t - p_{c^*}))$\; $e_{c^*} \leftarrow \min(1, e_{c^*} + T_{\mathrm{con}}^{-1})$\;}
+  \uElseIf{$\exists c_{\mathrm{free}} : o_{c_{\mathrm{free}}} = 0$}{$p_{c_{\mathrm{free}}} \leftarrow \bmu_t$\; $o_{c_{\mathrm{free}}} \leftarrow 1$\; $e_{c_{\mathrm{free}}} \leftarrow T_{\mathrm{con}}^{-1}$\; $\mathrm{new}_t \leftarrow 1$\;}
+  \Else{$\mathrm{new}_t \leftarrow 0$ \tcp*{Saturated unmatched tick: exact zero churn}}
+}
+$g_t \leftarrow \clip(\mathrm{new}_t, 0, 1)\,\ind[\normtwo{\bmu_t} > 0]$ if \texttt{use\_consol} else $1$; \quad $\widetilde{\Mset}_t \leftarrow \{m : a_{t,m} = 1 \wedge \rho_{t,m} \ge 0.5\}$; \quad $\gamma_t \leftarrow \ind[|\widetilde{\Mset}_t| \ge 2 \wedge g_t > \tau_{\mathrm{act}}]$\;
+\If{$\gamma_t = 1$}{
+  $S_t \leftarrow \sum_{j \in \widetilde{\Mset}_t} w_j z_{t,j}$\;
+  \For{$m \in \widetilde{\Mset}_t \setminus \Mset_{\mathrm{frozen}}$}{
+    $\bmu_{t,-m} \leftarrow \normop_\varepsilon(S_t - w_m z_{t,m})$ \tcp*{skip if $\normtwo{S_t - w_m z_{t,m}} < 10^{-6}$}
+    Update $R_{t+1,m}$ via 1-step NS \eqref{eq:online_delta}--\eqref{eq:online_ns} or \textsc{Landing} \eqref{eq:online_landing}; \textbf{or} (\textsc{CumNS}) $C_{t,m} \leftarrow \gamma C_{t-1,m} + g_t \bmu_{t,-m} x_{t,m}^\top$, extracting $R_{t+1,m}$ every $K_{\mathrm{per}}$ active ticks via persistent ridge $\widehat{C}_{t,m} = C_{t,m} + \gamma_{\mathrm{rel}}\normF{C_{t,m}} R_{t,m}$, Frobenius scaling, 9 quintic + 4 cubic NS\;
+  }
+}
+Keep $R_{t+1,m} \leftarrow R_{t,m}$ and $C_{t,m} \leftarrow C_{t-1,m}$ for all other modalities\;
+\end{algorithm}

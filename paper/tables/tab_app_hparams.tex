@@ -1,0 +1,26 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Complete architecture, optimization, and hyperparameter specification across all offline and streaming benchmarks.} Every learned offline projector in \cref{tab:public_main} is a single bias-free linear map $R_m \in \R^{d \times d_m}$ with $\ell_2$-normalized output (matching parameter count across all methods; see \cref{tab:app_offline_audit}e for a $2.6\times$-parameter 2-layer MLP audit); all methods within each suite share identical train/val/test splits, batch sizes, step budgets, and seed schedules.}
+\label{tab:app_hparams}
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabularx}{\linewidth}{@{}l l l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Method Family} & \textbf{Optimizer} & \textbf{LR / $\eta$} & \textbf{Budget / $B$} & \textbf{Key Hyperparameters \& Architecture} \\
+\midrule
+\OrthoSphere{} (QR / Wide) & Adam + QR & Val-sel. & $1{,}500$, $B{=}128$ & Linear no-bias, $\lambda \in \{0, 0.35\}$, $K{=}64$, $s_d{=}d$, cosine LR \\
+\OrthoSphere{}-Wide-InfoNCE & Adam + QR & Val-sel. & $1{,}500$, $B{=}128$ & Linear no-bias, $R_m R_m^\top{=}I_d$, learn.\ $\tau$ ($\tau_0{=}0.07$), dedup.\ MN40/VGG \\
+CLIP / CentroBind / Symile & AdamW & Val-sel. & $1{,}500$, $B{=}128$ & Linear no-bias, $\mathrm{wd}{=}10^{-4}$, cosine LR, learn.\ $\tau$, dedup.\ MN40/VGG; Symile MIP scales $d^{(M-2)/2}$ \& $d^{(M-1)/2}$ \\
+GRAM / 2-Layer MLP Audit & AdamW & Val-sel. & $1{,}500$, $B{=}128$ & GRAM: linear Gramian volume loss; MLP: $\text{Linear}(d_m,512)\text{-ReLU-Linear}(512,256)$ \\
+Soft-Ortho + InfoNCE & AdamW & Val-sel. & $1{,}500$, $B{=}128$ & Linear no-bias, $\mathrm{wd}{=}10^{-4}$, penalty $\lambda_{\mathrm{orth}}\lVert R_m R_m^\top{-}I_d\rVert_F^2$ ($1/d^2$ \& $1/d$ sweep) \\
+GPA / MAXVAR-GCCA & Closed-form & Exact SVD & 15 sw.\ / 1-shot & Exact wide/full polar / regularized GCCA ($\mathrm{reg}{=}10^{-2}$) \\
+\midrule
+\OrthoSphereOnline{} (1-NS) & Local LOO + NS & $\eta{=}0.14$ & 1/tick & $\phi{=}0.5$, $\beta{=}0.5$, $\alpha_{\mathrm{ema}}{=}0.02$, $C{=}512$, $\tau_{\mathrm{vig}}{=}0.30$ \\
+Online-Landing (0-BP) & Skew-tan.+cub. & $\eta_L{=}0.14$ & 1/tick & Tall \& transposed wide \eqref{eq:online_landing}, $\lambda_L{=}0.5$, 0-BP \\
+\OrthoSphere{}-\textsc{CumNS} & Hebbian $C_m$ & 9q+4c NS & $K_{\mathrm{per}}{=}50$ & Default \texttt{no-gt} ($\rho_{t,m}{\equiv}1$); $C_{0,m}{=}\gamma_0 R_{0,m}$ ($\gamma_0{=}10^{-2}$), pers.\ ridge $\gamma_{\mathrm{rel}}{=}10^{-3}$, opt.\ 2-pass warmup ($t{=}50/100$) \\
+Online-GPA (CumCov+SVD) & Local $C_m$+SVD & Exact \texttt{gesvd} & $K_{\mathrm{per}}{=}50$ & Strict FP32 \texttt{driver=gesvd}, identical EMA centering \& $\rho_{t,m}$ gate \\
+Online-Contrastive & AdamW InfoNCE & $3{\times}10^{-3}$ & 1 step/tick & $\mathrm{wd}{=}10^{-4}$, $\tau{=}0.12$; FIFO $Q{=}64$, Res., or drift-aware \texttt{SW-256} (\texttt{Unif.} / \texttt{Exp-0.99}) \\
+\bottomrule
+\end{tabularx}
+\end{table}

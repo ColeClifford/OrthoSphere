@@ -1,0 +1,135 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Converged Wide Stiefel dimension sweep on Flickr8k-Large ($d \in \{128, 256, 384, 512, 1024\}$, $1{,}500$ steps, $n=5$ seeds, mean $\pm$ SD).} 100\% protocol-reconciled with \cref{tab:public_main} (raw Sem@5 $=0.091$). Bold marks tied top rows per $d$ block (paired-$t$ $p \ge 0.05$).}
+\label{tab:app_wide_full}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{$d$} & \textbf{Method} & \textbf{Direct R@1} & \textbf{Sem@5} & \textbf{Br.\ A$\to$I} & \textbf{Br.\ I$\to$A} & \textbf{Hot-Plug} & \textbf{$k$-NN} \\
+\midrule
+$128$ & Wide-QR ($\lambda{=}0.35$) & $0.232{\pm}.004$ & $\mathbf{0.154{\pm}.002}$ & $\mathbf{0.090{\pm}.006}$ & $\mathbf{0.091{\pm}.006}$ & $0.154{\pm}.003$ & $0.373{\pm}.004$ \\
+ & Wide-InfoNCE & $0.242{\pm}.006$ & $0.137{\pm}.002$ & $0.060{\pm}.004$ & $0.070{\pm}.005$ & $0.162{\pm}.002$ & $0.459{\pm}.024$ \\
+ & Wide GPA & $0.164{\pm}.002$ & $0.091{\pm}.000$ & $0.034{\pm}.002$ & $0.051{\pm}.001$ & $0.072{\pm}.001$ & $\mathbf{0.831{\pm}.002}$ \\
+ & CLIP-Shared & $\mathbf{0.257{\pm}.001}$ & $0.147{\pm}.002$ & $0.077{\pm}.007$ & $\mathbf{0.086{\pm}.007}$ & $\mathbf{0.169{\pm}.005}$ & $0.403{\pm}.011$ \\
+\midrule
+$256$ & Wide-QR ($\lambda{=}0.35$) & $0.234{\pm}.001$ & $\mathbf{0.154{\pm}.001}$ & $\mathbf{0.090{\pm}.003}$ & $0.085{\pm}.002$ & $0.150{\pm}.004$ & $0.413{\pm}.013$ \\
+ & Wide-InfoNCE & $0.262{\pm}.002$ & $0.141{\pm}.001$ & $0.065{\pm}.008$ & $0.077{\pm}.006$ & $\mathbf{0.171{\pm}.005}$ & $0.476{\pm}.010$ \\
+ & Wide GPA & $0.181{\pm}.001$ & $0.092{\pm}.000$ & $0.028{\pm}.001$ & $0.053{\pm}.002$ & $0.084{\pm}.001$ & $\mathbf{0.902{\pm}.001}$ \\
+ & CLIP-Shared & $\mathbf{0.274{\pm}.003}$ & $0.153{\pm}.001$ & $\mathbf{0.083{\pm}.005}$ & $\mathbf{0.090{\pm}.002}$ & $\mathbf{0.181{\pm}.004}$ & $0.416{\pm}.005$ \\
+\midrule
+$384$ & Wide-QR ($\lambda{=}0.35$) & $0.231{\pm}.003$ & $\mathbf{0.153{\pm}.001}$ & $\mathbf{0.084{\pm}.004}$ & $0.087{\pm}.005$ & $0.131{\pm}.003$ & $0.443{\pm}.017$ \\
+ & Wide-InfoNCE & $0.264{\pm}.005$ & $0.139{\pm}.001$ & $0.064{\pm}.007$ & $0.076{\pm}.003$ & $0.176{\pm}.004$ & $0.490{\pm}.029$ \\
+ & Wide GPA & $0.179{\pm}.001$ & $0.091{\pm}.000$ & $0.028{\pm}.000$ & $0.047{\pm}.001$ & $0.082{\pm}.001$ & $\mathbf{0.934{\pm}.001}$ \\
+ & CLIP-Shared & $\mathbf{0.281{\pm}.001}$ & $\mathbf{0.153{\pm}.001}$ & $\mathbf{0.092{\pm}.005}$ & $\mathbf{0.096{\pm}.004}$ & $\mathbf{0.191{\pm}.002}$ & $0.420{\pm}.003$ \\
+\midrule
+$512$ & Wide-QR ($\lambda{=}0.35$) & $0.232{\pm}.004$ & $0.150{\pm}.001$ & $0.079{\pm}.005$ & $0.076{\pm}.006$ & $0.095{\pm}.002$ & $0.469{\pm}.015$ \\
+ & Wide-InfoNCE & $0.267{\pm}.006$ & $0.137{\pm}.001$ & $0.062{\pm}.006$ & $0.070{\pm}.005$ & $0.177{\pm}.006$ & $0.487{\pm}.028$ \\
+ & Wide GPA & $0.180{\pm}.000$ & $0.092{\pm}.000$ & $0.031{\pm}.001$ & $0.044{\pm}.001$ & $0.085{\pm}.001$ & $\mathbf{0.954{\pm}.001}$ \\
+ & CLIP-Shared & $\mathbf{0.283{\pm}.002}$ & $\mathbf{0.155{\pm}.001}$ & $\mathbf{0.086{\pm}.003}$ & $\mathbf{0.100{\pm}.007}$ & $\mathbf{0.193{\pm}.007}$ & $0.427{\pm}.010$ \\
+\midrule
+$1024$ & Wide-QR ($\lambda{=}0.35$) & $0.172{\pm}.003$ & $0.091{\pm}.000$ & $0.029{\pm}.003$ & $0.045{\pm}.003$ & $0.083{\pm}.001$ & $\mathbf{1.000{\pm}.000}$ \\
+ & Wide-InfoNCE & $0.233{\pm}.002$ & $0.091{\pm}.000$ & $0.031{\pm}.003$ & $0.047{\pm}.006$ & $0.139{\pm}.003$ & $\mathbf{1.000{\pm}.000}$ \\
+ & Wide GPA & $0.176{\pm}.000$ & $0.091{\pm}.000$ & $0.030{\pm}.000$ & $0.040{\pm}.000$ & $0.086{\pm}.000$ & $\mathbf{1.000{\pm}.000}$ \\
+ & CLIP-Shared & $\mathbf{0.286{\pm}.005}$ & $\mathbf{0.155{\pm}.002}$ & $\mathbf{0.094{\pm}.005}$ & $\mathbf{0.104{\pm}.007}$ & $\mathbf{0.202{\pm}.005}$ & $0.429{\pm}.009$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Converged Wide Stiefel dimension sweep on ModelNet40-Full ($d \in \{128, 256, 384, 768\}$, $1{,}500$ steps, $n=5$ seeds, mean $\pm$ SD).} 100\% protocol-reconciled with \cref{tab:public_main} (raw Lin.\ Probe $=0.883$). Bold marks tied top rows per $d$ block (paired-$t$ $p \ge 0.05$).}
+\label{tab:app_wide_mn40}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{$d$} & \textbf{Method} & \textbf{Direct ZS@1} & \textbf{Lin.\ Probe} & \textbf{Br.\ 3D$\to$T} & \textbf{Hot-Plug 3D} & \textbf{Direct R@1} & \textbf{$k$-NN} \\
+\midrule
+$128$ & Wide-QR ($\lambda{=}0.35$) & $0.833{\pm}.002$ & $0.851{\pm}.001$ & $0.856{\pm}.002$ & $0.876{\pm}.004$ & $0.292{\pm}.004$ & $0.627{\pm}.005$ \\
+ & Wide-InfoNCE & $\mathbf{0.888{\pm}.002}$ & $\mathbf{0.869{\pm}.001}$ & $0.824{\pm}.009$ & $0.847{\pm}.004$ & $0.546{\pm}.004$ & $0.660{\pm}.008$ \\
+ & Wide GPA & $0.766{\pm}.000$ & $0.852{\pm}.000$ & $\mathbf{0.903{\pm}.001}$ & $\mathbf{0.904{\pm}.001}$ & $0.262{\pm}.000$ & $\mathbf{0.929{\pm}.002}$ \\
+ & CLIP-Shared & $\mathbf{0.887{\pm}.002}$ & $0.865{\pm}.001$ & $0.806{\pm}.014$ & $0.825{\pm}.004$ & $\mathbf{0.563{\pm}.002}$ & $0.629{\pm}.004$ \\
+\midrule
+$256$ & Wide-QR ($\lambda{=}0.35$) & $0.821{\pm}.002$ & $0.866{\pm}.002$ & $0.866{\pm}.004$ & $0.874{\pm}.002$ & $0.296{\pm}.003$ & $0.678{\pm}.007$ \\
+ & Wide-InfoNCE & $\mathbf{0.890{\pm}.001}$ & $\mathbf{0.882{\pm}.001}$ & $0.839{\pm}.017$ & $0.875{\pm}.009$ & $0.558{\pm}.004$ & $0.681{\pm}.007$ \\
+ & Wide GPA & $0.767{\pm}.000$ & $0.869{\pm}.000$ & $\mathbf{0.904{\pm}.000}$ & $\mathbf{0.904{\pm}.000}$ & $0.285{\pm}.000$ & $\mathbf{0.965{\pm}.001}$ \\
+ & CLIP-Shared & $\mathbf{0.887{\pm}.002}$ & $0.877{\pm}.002$ & $0.830{\pm}.013$ & $0.825{\pm}.005$ & $\mathbf{0.571{\pm}.004}$ & $0.632{\pm}.007$ \\
+\midrule
+$384$ & Wide-QR ($\lambda{=}0.35$) & $0.811{\pm}.002$ & $0.874{\pm}.001$ & $0.884{\pm}.003$ & $0.885{\pm}.002$ & $0.307{\pm}.002$ & $0.786{\pm}.002$ \\
+ & Wide-InfoNCE & $\mathbf{0.890{\pm}.002}$ & $\mathbf{0.886{\pm}.001}$ & $0.882{\pm}.006$ & $\mathbf{0.905{\pm}.003}$ & $0.539{\pm}.003$ & $0.756{\pm}.005$ \\
+ & Wide GPA & $0.767{\pm}.000$ & $0.876{\pm}.000$ & $\mathbf{0.902{\pm}.000}$ & $\mathbf{0.906{\pm}.000}$ & $0.290{\pm}.000$ & $\mathbf{0.986{\pm}.001}$ \\
+ & CLIP-Shared & $0.887{\pm}.002$ & $0.880{\pm}.001$ & $0.832{\pm}.016$ & $0.829{\pm}.002$ & $\mathbf{0.575{\pm}.005}$ & $0.632{\pm}.006$ \\
+\midrule
+$768$ & Wide-QR ($\lambda{=}0.35$) & $0.769{\pm}.005$ & $\mathbf{0.883{\pm}.000}$ & $\mathbf{0.901{\pm}.002}$ & $\mathbf{0.905{\pm}.002}$ & $0.278{\pm}.002$ & $\mathbf{1.000{\pm}.000}$ \\
+ & Wide-InfoNCE & $\mathbf{0.886{\pm}.001}$ & $\mathbf{0.883{\pm}.000}$ & $0.896{\pm}.005$ & $\mathbf{0.908{\pm}.002}$ & $0.482{\pm}.002$ & $\mathbf{1.000{\pm}.000}$ \\
+ & Wide GPA & $0.768{\pm}.000$ & $\mathbf{0.883{\pm}.000}$ & $\mathbf{0.903{\pm}.000}$ & $\mathbf{0.905{\pm}.000}$ & $0.289{\pm}.000$ & $\mathbf{1.000{\pm}.000}$ \\
+ & CLIP-Shared & $\mathbf{0.888{\pm}.001}$ & $0.882{\pm}.000$ & $0.827{\pm}.013$ & $0.824{\pm}.005$ & $\mathbf{0.579{\pm}.002}$ & $0.631{\pm}.006$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Converged Wide Stiefel dimension sweep on VGGSound ($d \in \{128, 256, 384, 768\}$, $3{,}044$ clips, $306$ classes, $1{,}500$ steps, $n=5$ seeds, mean $\pm$ SD).} Both strict Stiefel methods (\texttt{Wide-QR} and \texttt{Wide-InfoNCE}) beat \texttt{CLIP-Shared} on Direct ZS@1 at every $d$. Bold marks tied top rows per $d$ block (paired-$t$ $p \ge 0.05$).}
+\label{tab:app_wide_vgg}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{$d$} & \textbf{Method} & \textbf{Direct ZS@1} & \textbf{Lin.\ Probe} & \textbf{Br.\ A$\leftrightarrow$V} & \textbf{Hot-Plug A} & \textbf{Direct A$\leftrightarrow$V} & \textbf{$k$-NN} \\
+\midrule
+$128$ & Wide-QR ($\lambda{=}0.35$) & $\mathbf{0.407{\pm}.005}$ & $0.360{\pm}.002$ & $0.085{\pm}.007$ & $0.395{\pm}.010$ & $0.124{\pm}.008$ & $0.544{\pm}.010$ \\
+ & Wide-InfoNCE & $\mathbf{0.403{\pm}.008}$ & $\mathbf{0.394{\pm}.006}$ & $0.071{\pm}.004$ & $\mathbf{0.411{\pm}.007}$ & $0.135{\pm}.007$ & $0.480{\pm}.038$ \\
+ & Wide GPA & $0.388{\pm}.001$ & $0.375{\pm}.002$ & $\mathbf{0.100{\pm}.001}$ & $0.377{\pm}.001$ & $\mathbf{0.156{\pm}.001}$ & $\mathbf{0.811{\pm}.001}$ \\
+ & CLIP-Shared & $0.388{\pm}.008$ & $\mathbf{0.389{\pm}.002}$ & $0.069{\pm}.003$ & $0.385{\pm}.009$ & $0.124{\pm}.005$ & $0.500{\pm}.044$ \\
+\midrule
+$256$ & Wide-QR ($\lambda{=}0.35$) & $\mathbf{0.422{\pm}.007}$ & $0.403{\pm}.005$ & $\mathbf{0.101{\pm}.006}$ & $\mathbf{0.409{\pm}.009}$ & $0.141{\pm}.002$ & $0.604{\pm}.011$ \\
+ & Wide-InfoNCE & $\mathbf{0.422{\pm}.003}$ & $\mathbf{0.415{\pm}.005}$ & $0.083{\pm}.007$ & $\mathbf{0.426{\pm}.018}$ & $0.156{\pm}.010$ & $0.589{\pm}.057$ \\
+ & Wide GPA & $0.409{\pm}.002$ & $\mathbf{0.412{\pm}.002}$ & $\mathbf{0.103{\pm}.001}$ & $\mathbf{0.415{\pm}.001}$ & $\mathbf{0.177{\pm}.001}$ & $\mathbf{0.888{\pm}.001}$ \\
+ & CLIP-Shared & $0.393{\pm}.007$ & $\mathbf{0.410{\pm}.003}$ & $0.074{\pm}.003$ & $\mathbf{0.392{\pm}.013}$ & $0.133{\pm}.008$ & $0.486{\pm}.051$ \\
+\midrule
+$384$ & Wide-QR ($\lambda{=}0.35$) & $\mathbf{0.433{\pm}.005}$ & $0.416{\pm}.005$ & $0.093{\pm}.002$ & $0.418{\pm}.009$ & $0.149{\pm}.006$ & $0.646{\pm}.004$ \\
+ & Wide-InfoNCE & $\mathbf{0.428{\pm}.008}$ & $\mathbf{0.424{\pm}.005}$ & $0.086{\pm}.001$ & $\mathbf{0.444{\pm}.005}$ & $\mathbf{0.166{\pm}.008}$ & $0.669{\pm}.018$ \\
+ & Wide GPA & $0.411{\pm}.001$ & $\mathbf{0.423{\pm}.000}$ & $\mathbf{0.110{\pm}.001}$ & $0.419{\pm}.000$ & $\mathbf{0.171{\pm}.001}$ & $\mathbf{0.921{\pm}.001}$ \\
+ & CLIP-Shared & $0.394{\pm}.004$ & $\mathbf{0.421{\pm}.003}$ & $0.082{\pm}.005$ & $0.401{\pm}.013$ & $0.131{\pm}.009$ & $0.494{\pm}.054$ \\
+\midrule
+$768$ & Wide-QR ($\lambda{=}0.35$) & $0.417{\pm}.007$ & $\mathbf{0.428{\pm}.000}$ & $\mathbf{0.102{\pm}.007}$ & $\mathbf{0.408{\pm}.015}$ & $0.166{\pm}.005$ & $\mathbf{1.000{\pm}.000}$ \\
+ & Wide-InfoNCE & $\mathbf{0.432{\pm}.002}$ & $\mathbf{0.428{\pm}.000}$ & $0.091{\pm}.005$ & $\mathbf{0.418{\pm}.005}$ & $\mathbf{0.173{\pm}.003}$ & $\mathbf{1.000{\pm}.000}$ \\
+ & Wide GPA & $0.411{\pm}.000$ & $\mathbf{0.428{\pm}.000}$ & $\mathbf{0.104{\pm}.003}$ & $\mathbf{0.419{\pm}.000}$ & $0.168{\pm}.000$ & $\mathbf{1.000{\pm}.000}$ \\
+ & CLIP-Shared & $0.393{\pm}.003$ & $0.422{\pm}.004$ & $0.079{\pm}.005$ & $0.407{\pm}.003$ & $0.133{\pm}.002$ & $0.471{\pm}.014$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Controlled theory diagnostics on RTX A6000 (mean $\pm$ SD):} (a)~$\lambda$-sweep on tall/square frozen encoders confirms per-modality \SUSReg{} is rotation-invariant while $\lambda=0$ is cleanest for tall/square \texttt{QR}; (b)~$d$ vs.\ $d+1$ embedding rules out $\SO{d}$ orientation locking as the cause of high-$d$ Cayley lag; (c)~dyadic real MUB vs.\ Haar-QR initialization ($d=256$, 5 seeds) lowers cross-coherence $4.45\times$ and reduces seed variance.}
+\label{tab:app_diagnostics}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Diagnostic} & \textbf{Setting / Variant} & \textbf{Flickr8k R@1} & \textbf{MN40 R@1 / ZS@1} & \textbf{Note} \\
+\midrule
+Diag.\ 1 ($\lambda$) & Tall/Sq.\ QR ($\lambda{=}$0.00) & $0.156 \pm 0.004$ & $0.258$ / $0.753$ & GPA: $0.181$ / $0.289$ \\
+Diag.\ 1 ($\lambda$) & Tall/Sq.\ QR ($\lambda{=}$0.10) & $0.154 \pm 0.005$ & $0.256$ / $0.755$ & GPA: $0.181$ / $0.289$ \\
+Diag.\ 1 ($\lambda$) & Tall/Sq.\ QR ($\lambda{=}$0.35) & $0.157 \pm 0.004$ & $0.242$ / $0.756$ & GPA: $0.181$ / $0.289$ \\
+Diag.\ 1 ($\lambda$) & Tall/Sq.\ QR ($\lambda{=}$0.45) & $0.152 \pm 0.006$ & $0.229$ / $0.760$ & GPA: $0.181$ / $0.289$ \\
+\midrule
+Diag.\ 2 ($d+1$) & Cayley (square $d$) & $0.089 \pm 0.001$ & $0.162$ / $0.735$ & Null orientation gap \\
+Diag.\ 2 ($d+1$) & Cayley ($d+1$, connected) & $0.086 \pm 0.003$ & $0.164$ / $0.734$ & Null orientation gap \\
+Diag.\ 2 ($d+1$) & QR (square $d$) & $0.148 \pm 0.003$ & $0.254$ / $0.751$ & Null orientation gap \\
+Diag.\ 2 ($d+1$) & QR ($d+1$) & $0.147 \pm 0.001$ & $0.253$ / $0.750$ & Null orientation gap \\
+\midrule
+Diag.\ 3 (Init) & Online 4-ep (Real MUB) & $0.119 \pm 0.002$ (PCA256) & $0.984 \pm 0.000$ (Synth) & coh $= 0.0625$ \\
+Diag.\ 3 (Init) & Online 4-ep (Haar-QR) & $0.118 \pm 0.003$ (PCA256) & $0.967 \pm 0.018$ (Synth) & coh $= 0.2782$ \\
+Diag.\ 3 (Init) & Offline QR (Real MUB) & $0.138 \pm 0.003$ (PCA256) & $0.999 \pm 0.002$ (Synth) & coh $= 0.0625$ \\
+Diag.\ 3 (Init) & Offline QR (Haar-QR) & $0.140 \pm 0.004$ (PCA256) & $0.999 \pm 0.002$ (Synth) & coh $= 0.2782$ \\
+\bottomrule
+\end{tabular}
+\end{table}

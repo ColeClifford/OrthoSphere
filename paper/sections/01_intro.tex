@@ -1,0 +1,85 @@
+\section{Introduction}
+\label{sec:intro}
+
+Modern pretrained vision, audio, text, and 3D encoders already organize semantic concepts into structured neighborhoods within their individual embedding spaces~\citep{huh2024platonic,cheng2026platoskey}.
+Standard multimodal alignment, however, warps each frozen encoder through unconstrained linear or MLP projectors trained via $O(M^2)$ pairwise losses or large contrastive negative batches~\citep{radford2021learning,zhai2023siglip,girdhar2023imagebind,saporta2024symile,cicchetti2025gram,jeong2024centrobind}.
+While unconstrained warping excels on static paired retrieval at scale, it poses structural challenges when a system must learn \emph{continually} from asynchronous, distractor-laden streams without backpropagation, raw-sample replay buffers, or $O(d^3)$ SVDs; when new unlabeled sensors must be hot-plugged onto frozen coordinates; or when preserving clean subspace geometry and downstream within-modality probes matters alongside cross-modal lookup.
+
+We introduce \textbf{\OrthoSphere{}} (\cref{fig:hero}), a unified geometric framework that aligns $M$ heterogeneous frozen encoders onto a shared unit hypersphere $\Sphere$ using Stiefel-constrained linear maps: tall/square rigid rotations ($R_m^\top R_m = I_{d_m}$, $d \ge d_m$) preserve $100\%$ of within-encoder angles globally, whereas \emph{wide} row-orthonormal Stiefel projections ($R_m R_m^\top = I_d$, $d < d_m$) orthogonally project out $(d_m - d)$ nuisance directions (e.g., speaker pitch or lighting) while remaining exact Euclidean isometries inside the retained $d$-dimensional semantic subspace.
+Crucially, we separate two distinct regimes of backprop-free, zero-SVD streaming alignment---a \emph{stateless} ($0\,$MB) 1-step Newton--Schulz delta rule with an exact contraction boundary and sub-millisecond per-tick speed, and a \emph{stateful} Hebbian cross-covariance rule (\textsc{CumNS} / \textsc{CumNS-EMA}) that extracts periodic zero-SVD polar factors at $3.9$--$9.3\times$ matched-dimension stream speedups over exact strict-FP32 bidiagonal \texttt{gesvd} SVD ($21.9$--$27.2\times$ per call) while winning all three benchmarks outright without oracle distractor metadata.
+
+\begin{figure}[t]
+  \centering
+  \resizebox{0.94\linewidth}{!}{%
+  \begin{tikzpicture}[
+    font=\footnotesize,
+    >=Stealth,
+    modnode/.style={circle, draw=#1, fill=#1!14, thick, minimum size=0.52cm, inner sep=1pt, font=\scriptsize\bfseries},
+    stagebox/.style={rectangle, rounded corners=3.5pt, draw=#1, fill=#1!10, thick, align=center, inner sep=3pt, minimum width=2.95cm, minimum height=0.76cm, font=\scriptsize},
+  ]
+    \node[font=\footnotesize\bfseries, text=oiGray] at (6.80, 2.74) {(a) $O(M^2)$ Pairwise Warping vs.\ $O(M)$ Stiefel Alignment (Rigid $R_m^\top R_m\!=\!I_{d_m}$ or Wide $R_m R_m^\top\!=\!I_d$)};
+    \node[font=\scriptsize\bfseries, text=oiVermilion] at (1.85, 2.34) {Pairwise Web: $O(M^2)$};
+    \node[modnode=oiVermilion] (p1) at (0.95, 1.78) {$m_1$};
+    \node[modnode=oiVermilion] (p2) at (2.75, 1.78) {$m_2$};
+    \node[modnode=oiVermilion] (p3) at (2.75, 0.74) {$m_3$};
+    \node[modnode=oiVermilion] (p4) at (0.95, 0.74) {$m_4$};
+    \draw[oiVermilion!75, thick, <->] (p1) -- (p2);
+    \draw[oiVermilion!75, thick, <->] (p2) -- (p3);
+    \draw[oiVermilion!75, thick, <->] (p3) -- (p4);
+    \draw[oiVermilion!75, thick, <->] (p4) -- (p1);
+    \draw[oiVermilion!75, thick, <->] (p1) -- (p3);
+    \draw[oiVermilion!75, thick, <->] (p2) -- (p4);
+    \node[font=\scriptsize, text=oiGray, align=center] at (1.85, 0.14) {$\binom{M}{2}$ pairs, $O(N^2)$ negatives\\[-1pt]warped geometry, anchor drift};
+
+    \draw[->, very thick, oiGray] (3.75, 1.26) -- node[above, font=\scriptsize\bfseries, text=oiGray] {vs.} (4.70, 1.26);
+
+    \node[font=\scriptsize\bfseries, text=oiBlue] at (9.35, 2.34) {\OrthoSphere{}: $O(M)$ Stiefel Maps onto $\Sphere$};
+    \shade[ball color=oiSky!25, opacity=0.88] (9.35, 1.36) circle (0.54cm);
+    \draw[oiBlue, very thick] (9.35, 1.36) circle (0.54cm);
+    \draw[oiBlue!60, dashed, thin] (8.81, 1.36) arc (180:360:0.54cm and 0.16cm);
+    \draw[oiBlue!35, dotted, thin] (9.89, 1.36) arc (0:180:0.54cm and 0.16cm);
+    \node[font=\scriptsize\bfseries, text=oiBlue] at (9.35, 1.60) {$\Sphere$};
+    \node[font=\scriptsize, text=oiBlue!90] at (9.35, 1.04) {$\bmu_n$};
+
+    \node[modnode=oiBlue] (o1) at (6.20, 1.94) {$m_1$};
+    \node[modnode=oiBlue] (o2) at (12.50, 1.94) {$m_2$};
+    \node[modnode=oiBlue] (o3) at (6.20, 0.78) {$m_3$};
+    \node[modnode=oiBlue] (o4) at (12.50, 0.78) {$m_4$};
+    \draw[->, very thick, oiBlue] (o1) -- node[above, sloped, font=\scriptsize, inner sep=1pt] {$R_1$ (Stiefel)} (8.82, 1.58);
+    \draw[->, very thick, oiBlue] (o2) -- node[above, sloped, font=\scriptsize, inner sep=1pt] {$R_2$ (Stiefel)} (9.88, 1.58);
+    \draw[->, very thick, oiBlue] (o3) -- node[above, sloped, font=\scriptsize, inner sep=1pt] {$R_3$ (Stiefel)} (8.82, 1.14);
+    \draw[->, very thick, oiBlue] (o4) -- node[above, sloped, font=\scriptsize, inner sep=1pt] {$R_4$ (Stiefel)} (9.88, 1.14);
+
+    \node[modnode=oiGreen, dashed, line width=1.0pt] (o5) at (9.35, 0.14) {\tiny $M\!+\!1$};
+    \draw[->, very thick, oiGreen, dashed] (o5.north) -- node[right, font=\scriptsize\bfseries, text=oiGreen, inner sep=3pt] {$R_{M+1}$ ($0.0$ drift)} (9.35, 0.82);
+
+    \draw[oiGray!45, dashed, thick] (0.0, -0.28) -- (13.6, -0.28);
+    \node[font=\footnotesize\bfseries, text=oiGray] at (6.80, -0.56) {(b) Two Backprop-Free, Zero-SVD Online Regimes (0 Backprop, 0 Raw-Sample Replay, 0 SVD)};
+
+    \node[stagebox=oiSky] (s1) at (1.58, -1.22) {\textbf{1.\ Active Stream}\\[1pt]Causal EMA Center};
+    \node[stagebox=oiBlue] (s2) at (5.06, -1.22) {\textbf{2.\ Local Hebbian}\\[1pt]LOO Delta or Cum.\ $C_m$};
+    \node[stagebox=oiOrange] (s3) at (8.54, -1.22) {\textbf{3.\ Zero-SVD NS}\\[1pt]1-Step Cubic / 9q+4c};
+    \node[stagebox=oiGreen] (s4) at (12.02, -1.22) {\textbf{4.\ Opt.\ Nov.\ Gate}\\[1pt]Saturation-Safe $\mathrm{new}_t$};
+
+    \draw[->, very thick, oiGray] (s1.east) -- (s2.west);
+    \draw[->, very thick, oiGray] (s2.east) -- (s3.west);
+    \draw[->, very thick, oiGray] (s3.east) -- (s4.west);
+
+    \node[rectangle, rounded corners=3.5pt, draw=oiPurple, fill=oiPurple!10, thick, minimum width=13.40cm, minimum height=0.44cm, font=\scriptsize] (proto) at (6.80, -1.96)
+      {\textbf{Stateless 1-NS ($0\,$MB):} $a \le \tfrac{1}{9}$ (\cref{prop:ns_basin}), $0.050\,$ms ($1{,}307\times$ vs.\ SVD) $\;\bullet\;$ \textbf{Stateful \textsc{CumNS}:} $10^{-5}$ cutoff (\cref{prop:cum_ns}), $3.9$--$9.3\times$ stream / $22$--$27\times$ call (\texttt{gesvd})};
+    \draw[->, thick, oiPurple] (s3.south) -- (8.54, -1.74);
+    \draw[->, thick, oiPurple] (12.02, -1.74) -- (s4.south);
+  \end{tikzpicture}}
+  \caption{\textbf{Overview of \OrthoSphere{}.} \textbf{(a)} $O(M)$ tall/square or wide Stiefel maps onto $\Sphere$ replace $O(M^2)$ warps, supporting arbitrary subsets and anchor-agnostic frozen hot-plugging. \textbf{(b)} Two backprop-free, replay-free, zero-SVD streaming regimes: stateless 1-step cubic NS ($0\,$MB state, sub-millisecond per step) and stateful persistent-ridge Hebbian \textsc{CumNS} (matching exact \texttt{gesvd} SVD at $3.9$--$9.3\times$ matched-dimension stream speedups).}
+  \label{fig:hero}
+\end{figure}
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item \textbf{Exact Geometric Contraction \& Uniformity Theory (\cref{sec:theory}, \cref{fig:ns_stability}).}
+  We establish five formal guarantees: \cref{prop:ns_basin} proves the exact infinite-horizon contraction threshold $a \le \tfrac{1}{9}$ (with antipodal necessity and $\phi \ge \tfrac{8}{19}$ attenuated-input extension) for stateless 1-step \OrthoSphereOnline{} across all matrix shapes; \cref{cor:online_descent} proves first-order tall/square/wide Riemannian descent; \cref{prop:cum_ns} proves \textsc{CumNS}'s $10^{-5}$ spectral cutoff (explicitly separating exact/\texttt{fp64} matrix polar error from \texttt{fp32} orthogonality and subspace roundoff), scale-adaptive persistent-ridge conditioning, and fixed-anchor SLLN consistency; \cref{prop:isometry} derives a sharp near-isometry bound; and \cref{prop:collapse} proves a finite-$N$ tall--wide dichotomy for dimension-scaled \SUSReg{} ($s_d = d$).
+  \item \textbf{Zero-Backprop, Zero-SVD Streaming Alignment (\cref{sec:method:online,sec:public_streaming}, \cref{tab:async_streaming}, \cref{fig:drift_gpu}).}
+  We unify stateless 1-step cubic NS, transposed wide backprop-free \textsc{Online-Landing} (Eq.~\ref{eq:online_landing}), and stateful persistent-ridge Hebbian \textsc{CumNS} / \textsc{CumNS-EMA}. Under realistic oracle-free (\texttt{no-gt}) streaming with identical EMA centering, \textsc{CumNS} wins all three benchmarks outright against byte-matched AdamW reservoir replay, matches exact strict-FP32 \texttt{gesvd} periodic SVD at $3.9$--$9.3\times$ matched-dimension stream speedups ($21.9$--$27.2\times$ per call; $3.3$--$15.2\times$ tighter orthogonality), and beats drift-aware sliding-window replay (\texttt{SW-256}) by $+5.3$--$6.3\,$pp at every checkpoint under mid-stream sensor rotation via \textsc{CumNS-EMA}.
+  \item \textbf{Converged Offline Wide-Stiefel Benchmarks \& Transparent Audits (\cref{sec:public_wide}, \cref{tab:public_main}, \cref{fig:wide_phase}).}
+  At one validation-selected $(d^*{=}256, \lambda^*{=}0.35)$ across Flickr8k-Large ($M{=}3$), ModelNet40-Full ($M{=}4$), and natural environmental audio--video--text VGGSound ($M{=}3$, 306 classes; $n{=}5$ converged baselines, linear and 2-layer MLP audits, complete $1/d$-scaled \texttt{Soft-Ortho}, native \texttt{GRAM} volume and rescaled \texttt{Symile} MIP audits), we candidly delineate where negative-free \texttt{Wide-QR} and contrastive \texttt{Wide-InfoNCE} win and where unconstrained warping or joint multi-view scoring is preferable.
+\end{enumerate}

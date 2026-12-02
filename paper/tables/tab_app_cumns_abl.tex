@@ -1,0 +1,54 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{\textsc{CumNS} cadence/NS schedule, persistent-ridge + 2-pass warmup orthogonality, concept drift, structured distractors, and novelty-gate lag ablations (ModelNet40-Full, RTX A6000, $n=5$, mean $\pm$ SD).} (a)~$(5\text{q}+2\text{c})$ fails orthogonality ($58.1$), while $(9\text{q}+4\text{c})$ holds $3.3{\times}10^{-10}$ across all cadences. (b)~Persistent ridge ($\gamma_{\mathrm{rel}}{=}10^{-3}$) cuts Full $d{=}768$ final Stiefel error by ${\sim}10^9\times$ vs.\ init-ridge-only \textsc{CumNS} ($3.88 \to 6.1{\times}10^{-10}$); adding a 2-pass warmup at $t \in \{50, 100\}$ eliminates cold-start transients across all 3 benchmarks ($3.7{\times}10^{-10}$--$5.9{\times}10^{-9}$, ${<}0.1\,$s overhead). (c)~Under abrupt 384D rotation at $t{=}2{,}000$, \textsc{CumNS-EMA} ($\gamma{=}0.995$) beats stationary reservoir AND drift-aware sliding-window \texttt{SW-256} (\texttt{Uniform} \& \texttt{Exp-0.99}) by $+5.3$--$6.3\,$pp at every checkpoint (bold = monotone paired-$t$ $p \ge 0.05$). (d)~Structured $35\%$ coherent wrong-class distractors and interleaved novelty-gate lag ($\mathrm{new}_{t-1}$ vs.\ same-tick $\mathrm{new}_t$, \cref{alg:online}).}
+\label{tab:app_cumns_abl}
+\scriptsize
+\renewcommand{\arraystretch}{1.02}
+\setlength{\tabcolsep}{1.45pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textit{(a) CumNS-Wide ($d=256$) Cadence $K_{\mathrm{per}}$ and NS Polynomial Schedule Ablations}} \\
+\textbf{Setting} & \textbf{ZS@1} & \textbf{3D$\to$T@1} & \textbf{Fgt $\downarrow$} & \textbf{Ortho Err} & \textbf{Time} \\
+\midrule
+\textsc{CumNS}-Wide ($K_{\mathrm{per}}{=}10$, 9q+4c) & $0.694{\pm}.028$ & $0.879{\pm}.014$ & $+0.178{\pm}.044$ & $3.3 \times 10^{-10}$ & $4.1$s \\
+\textsc{CumNS}-Wide ($K_{\mathrm{per}}{=}50$, 9q+4c, default) & $0.693{\pm}.027$ & $0.879{\pm}.015$ & $+0.181{\pm}.043$ & $3.3 \times 10^{-10}$ & $2.6$s \\
+\textsc{CumNS}-Wide ($K_{\mathrm{per}}{=}200$, 9q+4c) & $0.688{\pm}.028$ & $0.875{\pm}.019$ & $+0.188{\pm}.045$ & $3.3 \times 10^{-10}$ & $2.2$s \\
+\textsc{CumNS}-Wide ($K_{\mathrm{per}}{=}500$, 9q+4c) & $0.681{\pm}.030$ & $0.869{\pm}.020$ & $+0.193{\pm}.047$ & $3.4 \times 10^{-10}$ & $2.1$s \\
+\textsc{CumNS}-Wide ($K_{\mathrm{per}}{=}50$, 5q+2c) & $0.694{\pm}.025$ & $0.878{\pm}.015$ & $+0.173{\pm}.042$ & $58.07$ & $2.3$s \\
+\textsc{CumNS}-Wide ($K_{\mathrm{per}}{=}50$, 12q+4c) & $0.693{\pm}.027$ & $0.879{\pm}.015$ & $+0.181{\pm}.043$ & $3.9 \times 10^{-10}$ & $2.7$s \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{(b) Early-Stream Orthogonality Error $\lVert R^\top R - I \rVert_F^2$ Across Ticks (Init-Ridge vs.\ Persistent Ridge vs.\ 2-Pass Warmup)}} \\
+\textbf{Variant} & \textbf{$t=50$} & \textbf{$t=100$} & \textbf{$t=250$} & \textbf{$t=500$} & \textbf{Final} \\
+\midrule
+MN40 Init-Ridge Only (Full $d{=}768$, rank-40) & $0.12$ & $0.17$ & $0.42$ & $1.26$ & $3.88$ \\
+MN40 Pers.-Ridge (Wide $d{=}256, 10^{-3}$) & $7.6 \times 10^{-11}$ & $3.0 \times 10^{-10}$ & $2.2 \times 10^{-10}$ & $2.7 \times 10^{-10}$ & $3.4 \times 10^{-10}$ \\
+MN40 Pers.-Ridge (Full $d{=}768, 10^{-3}$) & $0.02$ & $0.12$ & $1.1 \times 10^{-4}$ & $5.5 \times 10^{-10}$ & $6.1 \times 10^{-10}$ \\
+MN40 Pers.-Ridge (Full $d{=}768, 5{\times}10^{-3}$) & $0.05$ & $1.1 \times 10^{-6}$ & $4.1 \times 10^{-10}$ & $5.2 \times 10^{-10}$ & $4.0 \times 10^{-10}$ \\
+MN40 2-Pass Warmup (Full $d{=}768, t{=}50/100$) & $3.7 \times 10^{-10}$ & $8.2 \times 10^{-10}$ & $1.2 \times 10^{-4}$ & $5.5 \times 10^{-10}$ & $6.1 \times 10^{-10}$ \\
+FL8k 2-Pass Warmup (Full $d{=}1024, t{=}50/100$) & $5.9 \times 10^{-9}$ & $4.3 \times 10^{-10}$ & $0.07$ & $0.06$ & $1.5 \times 10^{-9}$ \\
+VGG 2-Pass Warmup (Full $d{=}768, t{=}50/100$) & $1.3 \times 10^{-9}$ & $2.7 \times 10^{-10}$ & $0.05$ & $0.07$ & $1.1 \times 10^{-9}$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{(c) Non-Stationary Sensor-Rotation Concept Drift ($t_{\mathrm{shift}}=2{,}000$; 3D$\to$Text Top-1 Recovery)}} \\
+\textbf{Streaming Method} & \textbf{Pre ($t{=}2\text{k}$)} & \textbf{$+250$ ticks} & \textbf{$+500$ ticks} & \textbf{$+1{,}000$ ticks} & \textbf{$+2{,}000$ ticks} \\
+\midrule
+Contr.-AdamW (FIFO $Q{=}64$) & $0.690{\pm}.027$ & $0.614{\pm}.031$ & $0.699{\pm}.032$ & $0.742{\pm}.021$ & $0.760{\pm}.025$ \\
+Contr.-AdamW (Res.$256$, $2.62\,$MB) & $0.732{\pm}.019$ & $0.660{\pm}.036$ & $0.717{\pm}.017$ & $0.772{\pm}.027$ & $0.784{\pm}.016$ \\
+Contr.-AdamW (SW-$256$ Unif., $2.62\,$MB) & $0.724{\pm}.023$ & $0.692{\pm}.028$ & $0.743{\pm}.012$ & $0.766{\pm}.013$ & $0.777{\pm}.019$ \\
+Contr.-AdamW (SW-$256$ Exp-$0.99$, $2.62\,$MB) & $0.726{\pm}.020$ & $0.693{\pm}.025$ & $0.736{\pm}.012$ & $0.768{\pm}.004$ & $0.780{\pm}.018$ \\
+\textsc{CumNS} (undecayed, $\gamma{=}1.0$) & $0.866{\pm}.008$ & $0.365{\pm}.042$ & $0.611{\pm}.031$ & $0.798{\pm}.016$ & $\mathbf{0.872{\pm}.013}$ \\
+\textsc{CumNS-EMA} ($\gamma{=}0.995$, $2.62\,$MB) & $0.812{\pm}.017$ & $\mathbf{0.755{\pm}.016}$ & $\mathbf{0.796{\pm}.006}$ & $\mathbf{0.830{\pm}.015}$ & $0.838{\pm}.019$ \\
+\textsc{CumNS-EMA} ($\gamma{=}0.990$, $2.62\,$MB) & $0.737{\pm}.024$ & $0.718{\pm}.023$ & $0.738{\pm}.020$ & $0.775{\pm}.019$ & $0.781{\pm}.027$ \\
+Online-Landing (Wide, $0\,$MB) & $0.597{\pm}.035$ & $0.417{\pm}.029$ & $0.513{\pm}.022$ & $0.604{\pm}.013$ & $0.688{\pm}.031$ \\
+\OrthoSphereOnline{} (1-NS, $0\,$MB) & $0.563{\pm}.035$ & $0.365{\pm}.021$ & $0.459{\pm}.026$ & $0.559{\pm}.020$ & $0.654{\pm}.028$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{(d) Structured 35\% Coherent Wrong-Class Distractors \& Interleaved Novelty-Gate Lag ($\mathrm{new}_{t-1}$ vs.\ $\mathrm{new}_t$)}} \\
+\textbf{Condition} & \textbf{Primary Acc.} & \textbf{Secondary Acc.} & \textbf{Novel / $\Delta$meta} & \textbf{Metric Note} & \textbf{State} \\
+\midrule
+35\% Coherent Distractors: \texttt{no-gt} & $0.672{\pm}.032$ & $0.862{\pm}.019$ & $-0.52\,$pp & ZS / 3D$\to$T / $\Delta$ & $2.62\,$MB \\
+35\% Coherent Distractors: \texttt{self}-gate & $0.607{\pm}.035$ & $0.775{\pm}.051$ & $-7.07\,$pp & ZS / 3D$\to$T / $\Delta$ & $2.62\,$MB \\
+35\% Coherent Distractors: \texttt{meta}-gate & $0.677{\pm}.031$ & $0.862{\pm}.020$ & $0.00\,$pp & ZS / 3D$\to$T / $\Delta$ & $2.62\,$MB \\
+Interleaved Stream: 1-tick lag ($\mathrm{new}_{t-1}$) & $0.272{\pm}.022$ & $0.540{\pm}.052$ & $0.016{\pm}.013$ & All / Fam / Novel & $0.00\,$MB \\
+Interleaved Stream: same-tick ($\mathrm{new}_t$, Alg.\ 1) & $0.329{\pm}.031$ & $0.545{\pm}.066$ & $0.123{\pm}.025$ & All / Fam / Novel & $0.00\,$MB \\
+\bottomrule
+\end{tabular}
+\end{table}

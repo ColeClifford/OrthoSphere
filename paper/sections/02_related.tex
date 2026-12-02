@@ -1,0 +1,17 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{$M$-Modal Representation Binding (\cref{tab:complexity}).}
+Pairwise contrastive methods~\citep{radford2021learning,zhai2023siglip} scale as $O(M^2 N^2 d)$ and exhibit the modality gap~\citep{liang2022mind}.
+Hub binders---ImageBind~\citep{girdhar2023imagebind}, LanguageBind~\citep{zhu2024languagebind}, PointBind~\citep{guo2023pointbind}, FreeBind~\citep{wang2024freebind}---keep parameter counts $O(M)$ via a privileged anchor, while C-MCR~\citep{wang2023connecting}, UniBind~\citep{lyu2024unibind}, OmniBind~\citep{wang2025omnibind}, and ONE-PEACE~\citep{wang2023onepeace} rely on overlapping bridges.
+Anchor-free losses avoid hubs: Symile~\citep{saporta2024symile} maximizes multilinear total correlation, GRAM~\citep{cicchetti2025gram} and TRIANGLE~\citep{cicchetti2025triangle} minimize Gramian volume or area, and CentroBind~\citep{jeong2024centrobind} aligns modalities to a dynamic centroid.
+Unlike these unconstrained projectors, \OrthoSphere{} constrains every head to the Stiefel manifold and extends directly to backprop-free, zero-SVD continual streaming.
+
+\paragraph{Multi-Way Orthogonal Alignment and Hyperspherical Uniformity.}
+Independent encoders exhibit approximately rotational latent alignment~\citep{huh2024platonic,moschella2023relative,maiorca2023latent,cheng2026platoskey}.
+Multi-view orthogonal alignment ($M \ge 3$) builds on Generalized Procrustes Analysis~\citep[GPA;][]{gower1975generalized}, MAXVAR-GCCA~\citep{carroll1968generalization,kettenring1971canonical}, Hyperalignment~\citep{haxby2011common}, the Shared Response Model~\citep[SRM;][]{chen2015reduced} (row-orthonormal $d < d_m$ fMRI projections), and GCPA~\citep{achara2026multiway}.
+\OrthoSphere{} adapts wide row-orthonormal Stiefel projections onto $\Sphere$ for masked frozen foundation encoders, pairs centroid invariance with dimension-scaled spherical sliced-Wasserstein uniformity~\citep[\SUSReg{};][]{cramer1936some,bonet2023spherical,fang2024rethinking,tran2025spherical,balestriero2025lejepa,nicollier2026spherejepa,nicollier2026expanding} (avoiding $O(N^2)$ repulsion~\citep{wang2020understanding}), connects to orthogonal fine-tuning~\citep{qiu2023controlling,liu2024parameter}, and adds zero-SVD streaming polar solvers.
+
+\paragraph{Stiefel Optimization, Cubic Retractions, and Local Streaming.}
+In Stiefel optimization~\citep{edelman1998geometry,absil2008optimization,bonnabel2013stochastic,lezcano2019cheap,li2020efficient}, Newton--Schulz orthogonalization~\citep{bjorck1971iterative,higham1986computing} underpins Parseval Networks~\citep{cisse2017parseval}, Bj\"orck layers~\citep{anil2019sorting}, the Landing flow~\citep{ablin2022fast,ablin2024infeasible}, and Muon / Manifold Muon~\citep{jordan2024muon,bernstein2025deriving,liu2025muon,bernstein2025modular,solonko2026muon}---all offline backprop methods.
+\OrthoSphereOnline{} instead pairs a 1-step cubic snap with a local rank-1 LOO delta rule ($a \le \tfrac{1}{9}$), alongside backprop-free transposed Landing and periodic zero-SVD polar extraction on Hebbian cross-covariances (\textsc{CumNS}), drawing on Hebbian subspaces~\citep{oja1982simplified,sanger1989optimal,pehlevan2018why}, ART consolidation~\citep{carpenter1987massively,tan2007intelligence}, multisensory gating~\citep{stein2008multisensory,knudsen2002instructed,solvi2020bumble}, and real MUBs~\citep{welch1974lower,calderbank1997z4,boykin2005real,boykin2007mutually}.

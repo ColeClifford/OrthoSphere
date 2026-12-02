@@ -1,0 +1,2862 @@
+{
+  "hardware": {
+    "gpu_name": "NVIDIA RTX A6000",
+    "jax_backend": "gpu"
+  },
+  "modelnet40_async_streaming": {
+    "protocol": {
+      "dataset": "modelnet40_full_768",
+      "n_train": 9840,
+      "n_test": 2468,
+      "n_classes": 40,
+      "n_tasks": 8,
+      "classes_per_task": 5,
+      "sensory_active_per_tick": "2_of_3_async",
+      "text_arrival_prob": 0.2,
+      "distractor_prob": 0.2,
+      "raw_uncentered_inputs": true,
+      "replay_buffer": 0,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "raw_frozen_1nn_uncentered": {
+      "ws_rgb_1nn": 0.833063209076175,
+      "ws_depth_1nn": 0.7888978930307942,
+      "ws_pointcloud_1nn": 0.9128849270664505,
+      "ws_mean_1nn": 0.84494867639114
+    },
+    "raw_frozen_1nn_centered": {
+      "ws_rgb_1nn": 0.8354943273905997,
+      "ws_depth_1nn": 0.7844408427876823,
+      "ws_pointcloud_1nn": 0.9128849270664505,
+      "ws_mean_1nn": 0.8442733657482441
+    },
+    "hyperparams": {
+      "OrthoSphere-Online (Full, d=768)": {
+        "rule": "orthosphere",
+        "sphere_dim": 768,
+        "align_lr": 0.08,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 512,
+        "vigilance": 0.3,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "use_ortho": true,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": true,
+        "buffer_samples": 0
+      },
+      "OrthoSphere-Online (Wide, d=256)": {
+        "rule": "orthosphere",
+        "sphere_dim": 256,
+        "align_lr": 0.08,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 512,
+        "vigilance": 0.3,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "use_ortho": true,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": true,
+        "buffer_samples": 0
+      },
+      "Online-Landing (Backprop-Free, d=768)": {
+        "rule": "landing",
+        "sphere_dim": 768,
+        "align_lr": 0.08,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 512,
+        "vigilance": 0.3,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "landing_lr": 0.16,
+        "landing_lambda": 0.5,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": true,
+        "buffer_samples": 0
+      },
+      "Online-GPA (CumCov + Periodic SVD, K=50)": {
+        "rule": "gpa_accum",
+        "sphere_dim": 768,
+        "align_lr": 0.08,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 512,
+        "vigilance": 0.3,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "svd_period": 50,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 0
+      },
+      "Online-GPA (Novelty-Gated + CumCov + SVD, K=50)": {
+        "rule": "gpa_accum",
+        "sphere_dim": 768,
+        "align_lr": 0.08,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 512,
+        "vigilance": 0.3,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "svd_period": 50,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": true,
+        "buffer_samples": 0
+      },
+      "Online-Contrastive (1-Sample, Zero Queue)": {
+        "rule": "contrastive_0",
+        "sphere_dim": 768,
+        "contrastive_lr": 0.04,
+        "loss": "1_minus_cosine_positive_only",
+        "centering_ema": 0.02,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 0
+      },
+      "Online-Contrastive (Queue=64)": {
+        "rule": "contrastive_q",
+        "sphere_dim": 768,
+        "contrastive_lr": 0.04,
+        "temperature": 0.15,
+        "queue_size": 64,
+        "centering_ema": 0.02,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 64
+      },
+      "OrthoSphere-Online (No-CoLoc)": {
+        "rule": "orthosphere",
+        "sphere_dim": 768,
+        "align_lr": 0.08,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 512,
+        "vigilance": 0.3,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "use_ortho": true,
+        "use_centering": true,
+        "use_coloc_gating": false,
+        "use_novelty_consolidation": true,
+        "buffer_samples": 0
+      },
+      "OrthoSphere-Online (No-Consolidation)": {
+        "rule": "orthosphere",
+        "sphere_dim": 768,
+        "align_lr": 0.08,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 512,
+        "vigilance": 0.3,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "use_ortho": true,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 0
+      },
+      "OrthoSphere-Online (No-Centering)": {
+        "rule": "orthosphere",
+        "sphere_dim": 768,
+        "align_lr": 0.08,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 512,
+        "vigilance": 0.3,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "use_ortho": true,
+        "use_centering": false,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": true,
+        "buffer_samples": 0
+      },
+      "OrthoSphere-Online (No-ORTHO)": {
+        "rule": "orthosphere",
+        "sphere_dim": 768,
+        "align_lr": 0.08,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 512,
+        "vigilance": 0.3,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "use_ortho": false,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": true,
+        "buffer_samples": 0
+      }
+    },
+    "per_seed": {
+      "OrthoSphere-Online (Full, d=768)": [
+        {
+          "final_avg_zs_Top@1": 0.43571042679632627,
+          "pc_to_text_Top@1": 0.6474878444084279,
+          "rgb_to_text_Top@1": 0.36628849270664504,
+          "depth_to_text_Top@1": 0.293354943273906,
+          "forgetting_Top@1": 0.21589933644511028,
+          "mean_intra_knn10": 0.8995555555555557,
+          "ortho_err": 0.0001591973528825572,
+          "total_l1_updates": 121698.984375,
+          "active_tick_frac": 0.4195121951219512,
+          "occupied_prototypes": 323.0,
+          "stream_wall_sec": 7.124566696002148,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8387358184764991,
+          "ws_depth_1nn": 0.7884927066450568,
+          "ws_pointcloud_1nn": 0.9124797406807131,
+          "ws_mean_1nn": 0.8465694219340897
+        },
+        {
+          "final_avg_zs_Top@1": 0.41828741220961635,
+          "pc_to_text_Top@1": 0.6179092382495948,
+          "rgb_to_text_Top@1": 0.3079416531604538,
+          "depth_to_text_Top@1": 0.32901134521880065,
+          "forgetting_Top@1": 0.2280084016095494,
+          "mean_intra_knn10": 0.8973333333333334,
+          "ortho_err": 0.00015761985305313302,
+          "total_l1_updates": 123701.84375,
+          "active_tick_frac": 0.432520325203252,
+          "occupied_prototypes": 300.0,
+          "stream_wall_sec": 7.105527322972193,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.7828200972447326,
+          "ws_pointcloud_1nn": 0.9145056726094003,
+          "ws_mean_1nn": 0.8437331172339276
+        },
+        {
+          "final_avg_zs_Top@1": 0.4119394921663965,
+          "pc_to_text_Top@1": 0.5879254457050244,
+          "rgb_to_text_Top@1": 0.31685575364667745,
+          "depth_to_text_Top@1": 0.3310372771474878,
+          "forgetting_Top@1": 0.32498320870749603,
+          "mean_intra_knn10": 0.9315000000000001,
+          "ortho_err": 0.00013776862183437582,
+          "total_l1_updates": 138949.390625,
+          "active_tick_frac": 0.4768292682926829,
+          "occupied_prototypes": 333.0,
+          "stream_wall_sec": 7.080795463058166,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.786871961102107,
+          "ws_pointcloud_1nn": 0.9149108589951378,
+          "ws_mean_1nn": 0.8452188006482982
+        }
+      ],
+      "OrthoSphere-Online (Wide, d=256)": [
+        {
+          "final_avg_zs_Top@1": 0.4490815775256618,
+          "pc_to_text_Top@1": 0.6061588330632091,
+          "rgb_to_text_Top@1": 0.3881685575364668,
+          "depth_to_text_Top@1": 0.35291734197730956,
+          "forgetting_Top@1": 0.2233301352920311,
+          "mean_intra_knn10": 0.7591666666666667,
+          "ortho_err": 3.120060863781157e-05,
+          "total_l1_updates": 56033.4296875,
+          "active_tick_frac": 0.3405487804878049,
+          "occupied_prototypes": 217.0,
+          "stream_wall_sec": 4.306424497044645,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8253646677471637,
+          "ws_depth_1nn": 0.7925445705024311,
+          "ws_pointcloud_1nn": 0.9136952998379254,
+          "ws_mean_1nn": 0.8438681793625067
+        },
+        {
+          "final_avg_zs_Top@1": 0.41923284710967046,
+          "pc_to_text_Top@1": 0.5506482982171799,
+          "rgb_to_text_Top@1": 0.3675040518638574,
+          "depth_to_text_Top@1": 0.3395461912479741,
+          "forgetting_Top@1": 0.2366708719444936,
+          "mean_intra_knn10": 0.7677222222222223,
+          "ortho_err": 3.458404759006286e-05,
+          "total_l1_updates": 54285.0390625,
+          "active_tick_frac": 0.32134146341463415,
+          "occupied_prototypes": 214.0,
+          "stream_wall_sec": 4.1938956109806895,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8269854132901134,
+          "ws_depth_1nn": 0.7852512155591572,
+          "ws_pointcloud_1nn": 0.9149108589951378,
+          "ws_mean_1nn": 0.8423824959481362
+        },
+        {
+          "final_avg_zs_Top@1": 0.43503511615343066,
+          "pc_to_text_Top@1": 0.5907617504051864,
+          "rgb_to_text_Top@1": 0.3675040518638574,
+          "depth_to_text_Top@1": 0.34683954619124796,
+          "forgetting_Top@1": 0.2410920023334314,
+          "mean_intra_knn10": 0.7755000000000001,
+          "ortho_err": 3.1803684433025426e-05,
+          "total_l1_updates": 57702.296875,
+          "active_tick_frac": 0.3428861788617886,
+          "occupied_prototypes": 232.0,
+          "stream_wall_sec": 4.233883252949454,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8213128038897893,
+          "ws_depth_1nn": 0.7856564019448946,
+          "ws_pointcloud_1nn": 0.9157212317666127,
+          "ws_mean_1nn": 0.8408968125337655
+        }
+      ],
+      "Online-Landing (Backprop-Free, d=768)": [
+        {
+          "final_avg_zs_Top@1": 0.4473257698541329,
+          "pc_to_text_Top@1": 0.6458670988654781,
+          "rgb_to_text_Top@1": 0.36507293354943277,
+          "depth_to_text_Top@1": 0.3310372771474878,
+          "forgetting_Top@1": 0.26968027983589765,
+          "mean_intra_knn10": 0.8996111111111113,
+          "ortho_err": 0.00016404699754868864,
+          "total_l1_updates": 189978.375,
+          "active_tick_frac": 0.396239837398374,
+          "occupied_prototypes": 302.0,
+          "stream_wall_sec": 6.90150081505999,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8387358184764991,
+          "ws_depth_1nn": 0.7884927066450568,
+          "ws_pointcloud_1nn": 0.9124797406807131,
+          "ws_mean_1nn": 0.8465694219340897
+        },
+        {
+          "final_avg_zs_Top@1": 0.4359805510534846,
+          "pc_to_text_Top@1": 0.6503241491085899,
+          "rgb_to_text_Top@1": 0.326580226904376,
+          "depth_to_text_Top@1": 0.3310372771474878,
+          "forgetting_Top@1": 0.30398786539389117,
+          "mean_intra_knn10": 0.8975,
+          "ortho_err": 0.00016532751431788976,
+          "total_l1_updates": 193224.9375,
+          "active_tick_frac": 0.4060975609756098,
+          "occupied_prototypes": 279.0,
+          "stream_wall_sec": 6.939636657945812,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.7828200972447326,
+          "ws_pointcloud_1nn": 0.9145056726094003,
+          "ws_mean_1nn": 0.8437331172339276
+        },
+        {
+          "final_avg_zs_Top@1": 0.4823068611561318,
+          "pc_to_text_Top@1": 0.6794975688816856,
+          "rgb_to_text_Top@1": 0.3889789303079417,
+          "depth_to_text_Top@1": 0.37844408427876824,
+          "forgetting_Top@1": 0.3030735235534947,
+          "mean_intra_knn10": 0.9315555555555556,
+          "ortho_err": 0.00017307564765346365,
+          "total_l1_updates": 202215.4375,
+          "active_tick_frac": 0.421849593495935,
+          "occupied_prototypes": 277.0,
+          "stream_wall_sec": 6.981302195927128,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.786871961102107,
+          "ws_pointcloud_1nn": 0.9149108589951378,
+          "ws_mean_1nn": 0.8452188006482982
+        }
+      ],
+      "Online-GPA (CumCov + Periodic SVD, K=50)": [
+        {
+          "final_avg_zs_Top@1": 0.7062398703403566,
+          "pc_to_text_Top@1": 0.8816855753646677,
+          "rgb_to_text_Top@1": 0.6547811993517018,
+          "depth_to_text_Top@1": 0.5822528363047001,
+          "forgetting_Top@1": 0.12773728086631028,
+          "mean_intra_knn10": 0.8996111111111113,
+          "ortho_err": 0.0001634940028143993,
+          "total_l1_updates": 433814.53125,
+          "active_tick_frac": 0.8382113821138212,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 45.2382600188721,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8387358184764991,
+          "ws_depth_1nn": 0.7884927066450568,
+          "ws_pointcloud_1nn": 0.9124797406807131,
+          "ws_mean_1nn": 0.8465694219340897
+        },
+        {
+          "final_avg_zs_Top@1": 0.6730145867098866,
+          "pc_to_text_Top@1": 0.8517017828200972,
+          "rgb_to_text_Top@1": 0.606969205834684,
+          "depth_to_text_Top@1": 0.5603727714748784,
+          "forgetting_Top@1": 0.22551640119789326,
+          "mean_intra_knn10": 0.8975,
+          "ortho_err": 0.0001662026657069754,
+          "total_l1_updates": 432445.4375,
+          "active_tick_frac": 0.8403455284552845,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 44.25123543094378,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.7828200972447326,
+          "ws_pointcloud_1nn": 0.9145056726094003,
+          "ws_mean_1nn": 0.8437331172339276
+        },
+        {
+          "final_avg_zs_Top@1": 0.7104267963263101,
+          "pc_to_text_Top@1": 0.8885737439222042,
+          "rgb_to_text_Top@1": 0.6195299837925445,
+          "depth_to_text_Top@1": 0.6231766612641815,
+          "forgetting_Top@1": 0.17747937002718667,
+          "mean_intra_knn10": 0.9315000000000001,
+          "ortho_err": 0.00016417719353543355,
+          "total_l1_updates": 440863.71875,
+          "active_tick_frac": 0.8429878048780488,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 44.024894530070014,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8342787682333873,
+          "ws_depth_1nn": 0.786871961102107,
+          "ws_pointcloud_1nn": 0.9149108589951378,
+          "ws_mean_1nn": 0.8453538627768774
+        }
+      ],
+      "Online-GPA (Novelty-Gated + CumCov + SVD, K=50)": [
+        {
+          "final_avg_zs_Top@1": 0.6557266342517557,
+          "pc_to_text_Top@1": 0.8435980551053485,
+          "rgb_to_text_Top@1": 0.5919773095623987,
+          "depth_to_text_Top@1": 0.5316045380875203,
+          "forgetting_Top@1": 0.14940926680444708,
+          "mean_intra_knn10": 0.8996111111111113,
+          "ortho_err": 0.00017861005058456095,
+          "total_l1_updates": 263854.21875,
+          "active_tick_frac": 0.40752032520325204,
+          "occupied_prototypes": 216.0,
+          "stream_wall_sec": 46.80211848707404,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8387358184764991,
+          "ws_depth_1nn": 0.7884927066450568,
+          "ws_pointcloud_1nn": 0.9124797406807131,
+          "ws_mean_1nn": 0.8465694219340897
+        },
+        {
+          "final_avg_zs_Top@1": 0.6395191788222582,
+          "pc_to_text_Top@1": 0.8148298217179902,
+          "rgb_to_text_Top@1": 0.5737439222042139,
+          "depth_to_text_Top@1": 0.5299837925445705,
+          "forgetting_Top@1": 0.19125978017144238,
+          "mean_intra_knn10": 0.8975,
+          "ortho_err": 0.00017695015122574226,
+          "total_l1_updates": 248825.734375,
+          "active_tick_frac": 0.37073170731707317,
+          "occupied_prototypes": 190.0,
+          "stream_wall_sec": 46.76975690713152,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.7828200972447326,
+          "ws_pointcloud_1nn": 0.9145056726094003,
+          "ws_mean_1nn": 0.8437331172339276
+        },
+        {
+          "final_avg_zs_Top@1": 0.7028633171258779,
+          "pc_to_text_Top@1": 0.8760129659643436,
+          "rgb_to_text_Top@1": 0.6308752025931929,
+          "depth_to_text_Top@1": 0.6017017828200972,
+          "forgetting_Top@1": 0.1639413813899559,
+          "mean_intra_knn10": 0.9316111111111112,
+          "ortho_err": 0.00016352232759663562,
+          "total_l1_updates": 270238.5,
+          "active_tick_frac": 0.46473577235772356,
+          "occupied_prototypes": 203.0,
+          "stream_wall_sec": 46.05947479989845,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.786871961102107,
+          "ws_pointcloud_1nn": 0.9149108589951378,
+          "ws_mean_1nn": 0.8452188006482982
+        }
+      ],
+      "Online-Contrastive (1-Sample, Zero Queue)": [
+        {
+          "final_avg_zs_Top@1": 0.32820097244732577,
+          "pc_to_text_Top@1": 0.4051863857374392,
+          "rgb_to_text_Top@1": 0.2913290113452188,
+          "depth_to_text_Top@1": 0.2880875202593193,
+          "forgetting_Top@1": 0.3245094649807646,
+          "mean_intra_knn10": 0.5835555555555556,
+          "ortho_err": 628.1354225494094,
+          "total_l1_updates": 165862.875,
+          "active_tick_frac": 0.8382113821138212,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 3.178757698973641,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.7990275526742301,
+          "ws_depth_1nn": 0.7495948136142626,
+          "ws_pointcloud_1nn": 0.8938411669367909,
+          "ws_mean_1nn": 0.8141545110750945
+        },
+        {
+          "final_avg_zs_Top@1": 0.3184764991896272,
+          "pc_to_text_Top@1": 0.37439222042139386,
+          "rgb_to_text_Top@1": 0.2945705024311183,
+          "depth_to_text_Top@1": 0.28646677471636955,
+          "forgetting_Top@1": 0.4024874606243739,
+          "mean_intra_knn10": 0.5991666666666667,
+          "ortho_err": 656.9440885305934,
+          "total_l1_updates": 162293.796875,
+          "active_tick_frac": 0.8403455284552845,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 3.1609117010375485,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.7953808752025932,
+          "ws_depth_1nn": 0.7451377633711507,
+          "ws_pointcloud_1nn": 0.8938411669367909,
+          "ws_mean_1nn": 0.8114532685035115
+        },
+        {
+          "final_avg_zs_Top@1": 0.3340086439762291,
+          "pc_to_text_Top@1": 0.3950567260940032,
+          "rgb_to_text_Top@1": 0.2994327390599676,
+          "depth_to_text_Top@1": 0.30753646677471635,
+          "forgetting_Top@1": 0.4314132135315823,
+          "mean_intra_knn10": 0.6084444444444445,
+          "ortho_err": 633.9095063713048,
+          "total_l1_updates": 167784.703125,
+          "active_tick_frac": 0.8429878048780488,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 3.186120444908738,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.7986223662884927,
+          "ws_depth_1nn": 0.7427066450567261,
+          "ws_pointcloud_1nn": 0.8974878444084279,
+          "ws_mean_1nn": 0.8129389519178822
+        }
+      ],
+      "Online-Contrastive (Queue=64)": [
+        {
+          "final_avg_zs_Top@1": 0.49257158292814696,
+          "pc_to_text_Top@1": 0.6292544570502431,
+          "rgb_to_text_Top@1": 0.43719611021069693,
+          "depth_to_text_Top@1": 0.4112641815235008,
+          "forgetting_Top@1": 0.320628973698646,
+          "mean_intra_knn10": 0.6671666666666667,
+          "ortho_err": 816.8844213949401,
+          "total_l1_updates": 830783.0,
+          "active_tick_frac": 0.8382113821138212,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 4.549873954965733,
+          "buffer_samples": 64.0,
+          "ws_rgb_1nn": 0.8221231766612642,
+          "ws_depth_1nn": 0.7743111831442464,
+          "ws_pointcloud_1nn": 0.8970826580226904,
+          "ws_mean_1nn": 0.8311723392760669
+        },
+        {
+          "final_avg_zs_Top@1": 0.518503511615343,
+          "pc_to_text_Top@1": 0.5891410048622366,
+          "rgb_to_text_Top@1": 0.4967585089141005,
+          "depth_to_text_Top@1": 0.46961102106969205,
+          "forgetting_Top@1": 0.374071488654395,
+          "mean_intra_knn10": 0.666,
+          "ortho_err": 851.318797292683,
+          "total_l1_updates": 832505.8125,
+          "active_tick_frac": 0.8403455284552845,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 4.431538899894804,
+          "buffer_samples": 64.0,
+          "ws_rgb_1nn": 0.8176661264181524,
+          "ws_depth_1nn": 0.7747163695299838,
+          "ws_pointcloud_1nn": 0.8910048622366289,
+          "ws_mean_1nn": 0.8277957860615883
+        },
+        {
+          "final_avg_zs_Top@1": 0.4590761750405186,
+          "pc_to_text_Top@1": 0.6146677471636953,
+          "rgb_to_text_Top@1": 0.38695299837925445,
+          "depth_to_text_Top@1": 0.37560777957860614,
+          "forgetting_Top@1": 0.4170315593808917,
+          "mean_intra_knn10": 0.6858333333333334,
+          "ortho_err": 858.5596204240779,
+          "total_l1_updates": 842857.5,
+          "active_tick_frac": 0.8429878048780488,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 4.3869193501304835,
+          "buffer_samples": 64.0,
+          "ws_rgb_1nn": 0.8148298217179902,
+          "ws_depth_1nn": 0.7726904376012966,
+          "ws_pointcloud_1nn": 0.8922204213938412,
+          "ws_mean_1nn": 0.826580226904376
+        }
+      ],
+      "OrthoSphere-Online (No-CoLoc)": [
+        {
+          "final_avg_zs_Top@1": 0.40991356023770936,
+          "pc_to_text_Top@1": 0.6146677471636953,
+          "rgb_to_text_Top@1": 0.33914100486223664,
+          "depth_to_text_Top@1": 0.2759319286871961,
+          "forgetting_Top@1": 0.2200432242720269,
+          "mean_intra_knn10": 0.8996111111111113,
+          "ortho_err": 0.0001404451036434833,
+          "total_l1_updates": 148090.390625,
+          "active_tick_frac": 0.5122967479674797,
+          "occupied_prototypes": 321.0,
+          "stream_wall_sec": 6.930088637163863,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8387358184764991,
+          "ws_depth_1nn": 0.7884927066450568,
+          "ws_pointcloud_1nn": 0.9124797406807131,
+          "ws_mean_1nn": 0.8465694219340897
+        },
+        {
+          "final_avg_zs_Top@1": 0.4108589951377633,
+          "pc_to_text_Top@1": 0.5992706645056726,
+          "rgb_to_text_Top@1": 0.30834683954619124,
+          "depth_to_text_Top@1": 0.3249594813614263,
+          "forgetting_Top@1": 0.21848061650275216,
+          "mean_intra_knn10": 0.8972777777777777,
+          "ortho_err": 0.00016203279561637237,
+          "total_l1_updates": 146604.046875,
+          "active_tick_frac": 0.5075203252032521,
+          "occupied_prototypes": 289.0,
+          "stream_wall_sec": 6.837421922944486,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.7828200972447326,
+          "ws_pointcloud_1nn": 0.9145056726094003,
+          "ws_mean_1nn": 0.8437331172339276
+        },
+        {
+          "final_avg_zs_Top@1": 0.4159913560237709,
+          "pc_to_text_Top@1": 0.61709886547812,
+          "rgb_to_text_Top@1": 0.31361426256077796,
+          "depth_to_text_Top@1": 0.3172609400324149,
+          "forgetting_Top@1": 0.31097029687791145,
+          "mean_intra_knn10": 0.9315555555555556,
+          "ortho_err": 0.0001517077215693771,
+          "total_l1_updates": 167421.78125,
+          "active_tick_frac": 0.5778455284552846,
+          "occupied_prototypes": 328.0,
+          "stream_wall_sec": 6.774864925886504,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.786871961102107,
+          "ws_pointcloud_1nn": 0.9149108589951378,
+          "ws_mean_1nn": 0.8452188006482982
+        }
+      ],
+      "OrthoSphere-Online (No-Consolidation)": [
+        {
+          "final_avg_zs_Top@1": 0.5182333873581847,
+          "pc_to_text_Top@1": 0.7751215559157212,
+          "rgb_to_text_Top@1": 0.3881685575364668,
+          "depth_to_text_Top@1": 0.3914100486223663,
+          "forgetting_Top@1": 0.3156879836907404,
+          "mean_intra_knn10": 0.8995555555555557,
+          "ortho_err": 0.00016934555207367472,
+          "total_l1_updates": 335036.9375,
+          "active_tick_frac": 0.8382113821138212,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 6.1224212179658934,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8387358184764991,
+          "ws_depth_1nn": 0.7884927066450568,
+          "ws_pointcloud_1nn": 0.9124797406807131,
+          "ws_mean_1nn": 0.8465694219340897
+        },
+        {
+          "final_avg_zs_Top@1": 0.46623446785521344,
+          "pc_to_text_Top@1": 0.6896272285251216,
+          "rgb_to_text_Top@1": 0.35899513776337116,
+          "depth_to_text_Top@1": 0.3500810372771475,
+          "forgetting_Top@1": 0.4290583571686256,
+          "mean_intra_knn10": 0.8974444444444445,
+          "ortho_err": 0.0001829226867966615,
+          "total_l1_updates": 334702.84375,
+          "active_tick_frac": 0.8403455284552845,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 6.118372646044008,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.7828200972447326,
+          "ws_pointcloud_1nn": 0.9145056726094003,
+          "ws_mean_1nn": 0.8437331172339276
+        },
+        {
+          "final_avg_zs_Top@1": 0.4823068611561318,
+          "pc_to_text_Top@1": 0.7119124797406807,
+          "rgb_to_text_Top@1": 0.38290113452188007,
+          "depth_to_text_Top@1": 0.3521069692058347,
+          "forgetting_Top@1": 0.4426495639956483,
+          "mean_intra_knn10": 0.9316111111111113,
+          "ortho_err": 0.00018597470553547286,
+          "total_l1_updates": 337825.28125,
+          "active_tick_frac": 0.8429878048780488,
+          "occupied_prototypes": 0.0,
+          "stream_wall_sec": 6.19989524804987,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8338735818476499,
+          "ws_depth_1nn": 0.786871961102107,
+          "ws_pointcloud_1nn": 0.9149108589951378,
+          "ws_mean_1nn": 0.8452188006482982
+        }
+      ],
+      "OrthoSphere-Online (No-Centering)": [
+        {
+          "final_avg_zs_Top@1": 0.0675310642895732,
+          "pc_to_text_Top@1": 0.09805510534846029,
+          "rgb_to_text_Top@1": 0.04294975688816856,
+          "depth_to_text_Top@1": 0.06158833063209076,
+          "forgetting_Top@1": 0.001633760726286624,
+          "mean_intra_knn10": 0.8322777777777778,
+          "ortho_err": 0.00013850384809728893,
+          "total_l1_updates": 7934.58203125,
+          "active_tick_frac": 0.03384146341463415,
+          "occupied_prototypes": 5.0,
+          "stream_wall_sec": 6.781795987742953,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.833063209076175,
+          "ws_depth_1nn": 0.7888978930307942,
+          "ws_pointcloud_1nn": 0.9128849270664505,
+          "ws_mean_1nn": 0.84494867639114
+        },
+        {
+          "final_avg_zs_Top@1": 0.04997298757428417,
+          "pc_to_text_Top@1": 0.05713128038897893,
+          "rgb_to_text_Top@1": 0.051053484602917344,
+          "depth_to_text_Top@1": 0.04173419773095624,
+          "forgetting_Top@1": 0.004258614014711575,
+          "mean_intra_knn10": 0.8421111111111111,
+          "ortho_err": 0.00013838041418515166,
+          "total_l1_updates": 7798.9130859375,
+          "active_tick_frac": 0.03201219512195122,
+          "occupied_prototypes": 5.0,
+          "stream_wall_sec": 6.78968873701524,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.833063209076175,
+          "ws_depth_1nn": 0.7888978930307942,
+          "ws_pointcloud_1nn": 0.9128849270664505,
+          "ws_mean_1nn": 0.84494867639114
+        },
+        {
+          "final_avg_zs_Top@1": 0.05037817396002161,
+          "pc_to_text_Top@1": 0.05145867098865478,
+          "rgb_to_text_Top@1": 0.06969205834683954,
+          "depth_to_text_Top@1": 0.029983792544570502,
+          "forgetting_Top@1": 0.01305528346307849,
+          "mean_intra_knn10": 0.8424444444444444,
+          "ortho_err": 0.0001382784706315004,
+          "total_l1_updates": 8931.88671875,
+          "active_tick_frac": 0.036585365853658534,
+          "occupied_prototypes": 6.0,
+          "stream_wall_sec": 6.757684513926506,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.833063209076175,
+          "ws_depth_1nn": 0.7888978930307942,
+          "ws_pointcloud_1nn": 0.9128849270664505,
+          "ws_mean_1nn": 0.84494867639114
+        }
+      ],
+      "OrthoSphere-Online (No-ORTHO)": [
+        {
+          "final_avg_zs_Top@1": 0.3981631550513236,
+          "pc_to_text_Top@1": 0.5364667747163695,
+          "rgb_to_text_Top@1": 0.3427876823338736,
+          "depth_to_text_Top@1": 0.31523500810372773,
+          "forgetting_Top@1": 0.33072658313087816,
+          "mean_intra_knn10": 0.7195,
+          "ortho_err": 33.227696180178526,
+          "total_l1_updates": 139893.21875,
+          "active_tick_frac": 0.39695121951219514,
+          "occupied_prototypes": 426.0,
+          "stream_wall_sec": 3.436165375984274,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.839546191247974,
+          "ws_depth_1nn": 0.8156401944894651,
+          "ws_pointcloud_1nn": 0.9120745542949756,
+          "ws_mean_1nn": 0.8557536466774716
+        },
+        {
+          "final_avg_zs_Top@1": 0.41383036196650463,
+          "pc_to_text_Top@1": 0.5271474878444085,
+          "rgb_to_text_Top@1": 0.3719611021069692,
+          "depth_to_text_Top@1": 0.34238249594813613,
+          "forgetting_Top@1": 0.33756473567910333,
+          "mean_intra_knn10": 0.7248333333333333,
+          "ortho_err": 34.48123645795263,
+          "total_l1_updates": 141830.6875,
+          "active_tick_frac": 0.42103658536585364,
+          "occupied_prototypes": 397.0,
+          "stream_wall_sec": 3.3463424110086635,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.8403565640194489,
+          "ws_depth_1nn": 0.8014586709886548,
+          "ws_pointcloud_1nn": 0.9153160453808752,
+          "ws_mean_1nn": 0.852377093462993
+        },
+        {
+          "final_avg_zs_Top@1": 0.38263101026472174,
+          "pc_to_text_Top@1": 0.5024311183144247,
+          "rgb_to_text_Top@1": 0.30753646677471635,
+          "depth_to_text_Top@1": 0.3379254457050243,
+          "forgetting_Top@1": 0.40623305262424714,
+          "mean_intra_knn10": 0.7366666666666667,
+          "ortho_err": 35.70107442272078,
+          "total_l1_updates": 144301.375,
+          "active_tick_frac": 0.4065040650406504,
+          "occupied_prototypes": 478.0,
+          "stream_wall_sec": 3.419919328065589,
+          "buffer_samples": 0.0,
+          "ws_rgb_1nn": 0.843192868719611,
+          "ws_depth_1nn": 0.8006482982171799,
+          "ws_pointcloud_1nn": 0.910453808752026,
+          "ws_mean_1nn": 0.8514316585629388
+        }
+      ]
+    },
+    "summary": {
+      "OrthoSphere-Online (Full, d=768)": {
+        "active_tick_frac": {
+          "mean": 0.4429539295392954,
+          "std": 0.030049239487807012,
+          "se": 0.01734893650722891,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.3178011885467315,
+          "std": 0.021195289122804526,
+          "se": 0.01223710588060314,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.42197911039077973,
+          "std": 0.012307957177805825,
+          "se": 0.00710600238978058,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.2562969822540519,
+          "std": 0.05979135090545717,
+          "se": 0.03452055254047707,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.9094629629629631,
+          "std": 0.019116951088759975,
+          "se": 0.011037176857180482,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 318.6666666666667,
+          "std": 16.921386861996073,
+          "se": 9.76956725983523,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.00015152860925668867,
+          "std": 1.1942573710244134e-05,
+          "se": 6.895048146426399e-06,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.6177741761210157,
+          "std": 0.029781429048313542,
+          "se": 0.017194316077895566,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.3303619665045921,
+          "std": 0.03143090454599932,
+          "se": 0.01814664120050614,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 7.103629827344169,
+          "std": 0.02194722250315195,
+          "se": 0.012671234820159392,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 128116.73958333333,
+          "std": 9434.649323737358,
+          "se": 5447.097326769484,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.786061588330632,
+          "std": 0.0029218405797925688,
+          "se": 0.001686925445272412,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.8451737799387719,
+          "std": 0.0014186882096694222,
+          "se": 0.0008190800197487892,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.9139654240950836,
+          "std": 0.0013024919990536168,
+          "se": 0.0007519941062709395,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.8354943273905997,
+          "std": 0.0028072136265297524,
+          "se": 0.0016207455429497382,
+          "n": 3
+        }
+      },
+      "OrthoSphere-Online (Wide, d=256)": {
+        "active_tick_frac": {
+          "mean": 0.33492547425474256,
+          "std": 0.011822007894931066,
+          "se": 0.006825439440500332,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.34643435980551057,
+          "std": 0.006694777812746469,
+          "se": 0.003865231772353908,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.43444984692958766,
+          "std": 0.014932969627971358,
+          "se": 0.00862155403450977,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.23369766985665205,
+          "std": 0.009246671195108785,
+          "se": 0.005338568103604016,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.7674629629629631,
+          "std": 0.008169752503416424,
+          "se": 0.004716808807060092,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 221.0,
+          "std": 9.643650760992955,
+          "se": 5.567764362830022,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 3.252944688696662e-05,
+          "std": 1.8047058321415928e-06,
+          "se": 1.0419473979950363e-06,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.5825229605618585,
+          "std": 0.028657688554469082,
+          "se": 0.016545524201275183,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.37439222042139386,
+          "std": 0.011930657912751592,
+          "se": 0.006888168557536471,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 4.244734453658263,
+          "std": 0.0570438337361351,
+          "se": 0.03293427276316586,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 56006.921875,
+          "std": 1708.783115952906,
+          "se": 986.5663919820978,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.7878173960021609,
+          "std": 0.004098863021473125,
+          "se": 0.0023664796688189116,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.8423824959481361,
+          "std": 0.0014856834143706088,
+          "se": 0.0008577597192174334,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.9147757968665586,
+          "std": 0.001019696709247846,
+          "se": 0.0005887221695760195,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.8245542949756888,
+          "std": 0.0029218405797925076,
+          "se": 0.0016869254452723766,
+          "n": 3
+        }
+      },
+      "Online-Landing (Backprop-Free, d=768)": {
+        "active_tick_frac": {
+          "mean": 0.4080623306233062,
+          "std": 0.012917435568661555,
+          "se": 0.007457884902806396,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.34683954619124796,
+          "std": 0.027370332858665424,
+          "se": 0.015802269043760142,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.4552043940212498,
+          "std": 0.024147179773353792,
+          "se": 0.013941380742316099,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.2922472229277612,
+          "std": 0.01954889244008033,
+          "se": 0.01128655831263942,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.9095555555555556,
+          "std": 0.019081776582144123,
+          "se": 0.011016868846317206,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 286.0,
+          "std": 13.892443989449804,
+          "se": 8.020806277010644,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.0001674833865066807,
+          "std": 4.885178538130931e-06,
+          "se": 2.8204591440292755e-06,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.6585629389519179,
+          "std": 0.01826637270887818,
+          "se": 0.010546095200588853,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.36021069692058344,
+          "std": 0.031482226023388696,
+          "se": 0.018176271669292105,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 6.940813222977643,
+          "std": 0.0399136984759759,
+          "se": 0.023044184559458242,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 195139.58333333334,
+          "std": 6339.229145373441,
+          "se": 3659.9556535360775,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.786061588330632,
+          "std": 0.0029218405797925688,
+          "se": 0.001686925445272412,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.8451737799387719,
+          "std": 0.0014186882096694222,
+          "se": 0.0008190800197487892,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.9139654240950836,
+          "std": 0.0013024919990536168,
+          "se": 0.0007519941062709395,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.8354943273905997,
+          "std": 0.0028072136265297524,
+          "se": 0.0016207455429497382,
+          "n": 3
+        }
+      },
+      "Online-GPA (CumCov + Periodic SVD, K=50)": {
+        "active_tick_frac": {
+          "mean": 0.8405149051490515,
+          "std": 0.0023927118409770003,
+          "se": 0.0013814328254812764,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.58860075634792,
+          "std": 0.03187952649935482,
+          "se": 0.018405653206040314,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.6965604177921844,
+          "std": 0.020498468438399038,
+          "se": 0.011834796270884733,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.17691101736379675,
+          "std": 0.04889203781565085,
+          "se": 0.028227831194095384,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.9095370370370371,
+          "std": 0.019049750762548775,
+          "se": 0.010998378730752814,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.00016462462068560276,
+          "std": 1.408672054608902e-06,
+          "se": 8.132971899283527e-07,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.8739870340356565,
+          "std": 0.019604490118967508,
+          "se": 0.01131865764751125,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.6270934629929767,
+          "std": 0.02478712053122279,
+          "se": 0.014310850711137179,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 44.50479665996196,
+          "std": 0.645200685833399,
+          "se": 0.3725067896472441,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 435707.8958333333,
+          "std": 4517.24328380608,
+          "se": 2608.03162590047,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.786061588330632,
+          "std": 0.0029218405797925688,
+          "se": 0.001686925445272412,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.8452188006482982,
+          "std": 0.0014229678218331528,
+          "se": 0.0008215508549835462,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.9139654240950836,
+          "std": 0.0013024919990536168,
+          "se": 0.0007519941062709395,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.8356293895191788,
+          "std": 0.0026978639053806095,
+          "se": 0.00155761245200847,
+          "n": 3
+        }
+      },
+      "Online-GPA (Novelty-Gated + CumCov + SVD, K=50)": {
+        "active_tick_frac": {
+          "mean": 0.41432926829268296,
+          "std": 0.047370479631707756,
+          "se": 0.027349359167008157,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.554430037817396,
+          "std": 0.04094655187838231,
+          "se": 0.023640502749371003,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.6660363767332972,
+          "std": 0.03290650478072388,
+          "se": 0.01899857939324064,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.16820347612194844,
+          "std": 0.02124830477705509,
+          "se": 0.012267714482855968,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.9095740740740741,
+          "std": 0.019113802566723112,
+          "se": 0.01103535905713495,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 203.0,
+          "std": 13.0,
+          "se": 7.505553499465135,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.00017302750980231294,
+          "std": 8.273462578793434e-06,
+          "se": 4.776685846996685e-06,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.8448136142625607,
+          "std": 0.030609679400739137,
+          "se": 0.017672506641824886,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.5988654781199352,
+          "std": 0.029181859935220177,
+          "se": 0.016848154689053325,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 46.54378339803467,
+          "std": 0.4197355496447688,
+          "se": 0.2423344325758628,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 260972.81770833334,
+          "std": 10993.338296440428,
+          "se": 6347.006824742503,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.786061588330632,
+          "std": 0.0029218405797925688,
+          "se": 0.001686925445272412,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.8451737799387719,
+          "std": 0.0014186882096694222,
+          "se": 0.0008190800197487892,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.9139654240950836,
+          "std": 0.0013024919990536168,
+          "se": 0.0007519941062709395,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.8354943273905997,
+          "std": 0.0028072136265297524,
+          "se": 0.0016207455429497382,
+          "n": 3
+        }
+      },
+      "Online-Contrastive (1-Sample, Zero Queue)": {
+        "active_tick_frac": {
+          "mean": 0.8405149051490515,
+          "std": 0.0023927118409770003,
+          "se": 0.0013814328254812764,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.2940302539168017,
+          "std": 0.011724761974181892,
+          "se": 0.006769294481978203,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.3268953718710607,
+          "std": 0.007847950373603838,
+          "se": 0.004531016260787,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.38613671304557357,
+          "std": 0.055295687655940645,
+          "se": 0.0319249801531828,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.5970555555555556,
+          "std": 0.012578028069751489,
+          "se": 0.007261927891945691,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 639.6630058171025,
+          "std": 15.24178059835701,
+          "se": 8.799846131390636,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.3915451107509454,
+          "std": 0.015694544788434663,
+          "se": 0.009061249658411392,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.29511075094543493,
+          "std": 0.004078786836991212,
+          "se": 0.0023548886783039784,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 3.175263281639976,
+          "std": 0.012962577146045236,
+          "se": 0.007483947404660509,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 165313.79166666666,
+          "std": 2786.329528569907,
+          "se": 1608.688103370839,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.7458130740140465,
+          "std": 0.003493386590053387,
+          "se": 0.0020169076881507517,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.8128489104988295,
+          "std": 0.0013528704485248626,
+          "se": 0.0007810801176345192,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.8950567260940033,
+          "std": 0.0021054102198973306,
+          "se": 0.001215559157212313,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.7976769313884388,
+          "std": 0.001998736978248078,
+          "se": 0.001153971332430787,
+          "n": 3
+        }
+      },
+      "Online-Contrastive (Queue=64)": {
+        "active_tick_frac": {
+          "mean": 0.8405149051490515,
+          "std": 0.0023927118409770003,
+          "se": 0.0013814328254812764,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 64.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.418827660723933,
+          "std": 0.04745584280064344,
+          "se": 0.027398643615572055,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.49005042319466946,
+          "std": 0.02979377901333845,
+          "se": 0.01720144633352718,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.3705773405779776,
+          "std": 0.04829618447290251,
+          "se": 0.02788381510626209,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.673,
+          "std": 0.011129290683197724,
+          "se": 0.0064254989718338,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 842.2542797039004,
+          "std": 22.267232941422602,
+          "se": 12.855992932838442,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.6110210696920584,
+          "std": 0.020303840869315297,
+          "se": 0.011722427991482513,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.4403025391680173,
+          "std": 0.054968627066761505,
+          "se": 0.03173615163397891,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 4.456110734997007,
+          "std": 0.08421034449205436,
+          "se": 0.048618865061038706,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 835382.1041666666,
+          "std": 6530.940045376476,
+          "se": 3770.639993259415,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.773905996758509,
+          "std": 0.001072022411290344,
+          "se": 0.0006189324277357919,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.8285161174140104,
+          "std": 0.002379292321578165,
+          "se": 0.0013736850623439632,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.8934359805510534,
+          "std": 0.0032160672338710106,
+          "se": 0.0018567972832073633,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.818206374932469,
+          "std": 0.0036765687706148942,
+          "se": 0.002122667969408681,
+          "n": 3
+        }
+      },
+      "OrthoSphere-Online (No-CoLoc)": {
+        "active_tick_frac": {
+          "mean": 0.5325542005420055,
+          "std": 0.039296079215575576,
+          "se": 0.02268760191320942,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.3060507833603458,
+          "std": 0.02636618932961976,
+          "se": 0.015222526506960607,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.41225463713308114,
+          "std": 0.0032704377136077733,
+          "se": 0.0018881880943193523,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.2498313792175635,
+          "std": 0.05295362003932548,
+          "se": 0.03057278678426973,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.9094814814814814,
+          "std": 0.01915227586429072,
+          "se": 0.011057571625842219,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 312.6666666666667,
+          "std": 20.79262689833426,
+          "se": 12.00462873691274,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.0001513952069430776,
+          "std": 1.079723854616647e-05,
+          "se": 6.2337885811338154e-06,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.6103457590491627,
+          "std": 0.009668033586263298,
+          "se": 0.005581841793563459,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.3203673689897353,
+          "std": 0.016470382181619277,
+          "se": 0.009509179586213907,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 6.847458495331618,
+          "std": 0.07809705323916367,
+          "se": 0.04508935471054769,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 154038.73958333334,
+          "std": 11613.856277076668,
+          "se": 6705.263047899839,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.786061588330632,
+          "std": 0.0029218405797925688,
+          "se": 0.001686925445272412,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.8451737799387719,
+          "std": 0.0014186882096694222,
+          "se": 0.0008190800197487892,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.9139654240950836,
+          "std": 0.0013024919990536168,
+          "se": 0.0007519941062709395,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.8354943273905997,
+          "std": 0.0028072136265297524,
+          "se": 0.0016207455429497382,
+          "n": 3
+        }
+      },
+      "OrthoSphere-Online (No-Consolidation)": {
+        "active_tick_frac": {
+          "mean": 0.8405149051490515,
+          "std": 0.0023927118409770003,
+          "se": 0.0013814328254812764,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.3645326850351162,
+          "std": 0.02329851079137565,
+          "se": 0.013451401477118133,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.48892490545650996,
+          "std": 0.026623688514938102,
+          "se": 0.015371193730920262,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.3957986349516714,
+          "std": 0.06970988136442072,
+          "se": 0.04024701877092518,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.9095370370370371,
+          "std": 0.01914582871545779,
+          "se": 0.011053849362728022,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.0001794143148019364,
+          "std": 8.852326911837191e-06,
+          "se": 5.110893325503771e-06,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.7255537547271745,
+          "std": 0.04434955796212192,
+          "se": 0.025605229227872003,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.3766882766072393,
+          "std": 0.015547405182696794,
+          "se": 0.008976298567430176,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 6.146896370686591,
+          "std": 0.045942991685104934,
+          "se": 0.026525198616772074,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 335855.0208333333,
+          "std": 1714.4530441397035,
+          "se": 989.8399265470312,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.786061588330632,
+          "std": 0.0029218405797925688,
+          "se": 0.001686925445272412,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.8451737799387719,
+          "std": 0.0014186882096694222,
+          "se": 0.0008190800197487892,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.9139654240950836,
+          "std": 0.0013024919990536168,
+          "se": 0.0007519941062709395,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.8354943273905997,
+          "std": 0.0028072136265297524,
+          "se": 0.0016207455429497382,
+          "n": 3
+        }
+      },
+      "OrthoSphere-Online (No-Centering)": {
+        "active_tick_frac": {
+          "mean": 0.03414634146341464,
+          "std": 0.0023017787912410805,
+          "se": 0.0013289326047380094,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.044435440302539174,
+          "std": 0.015974487175001224,
+          "se": 0.009222874470653182,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.055960741941292996,
+          "std": 0.010022240938738752,
+          "se": 0.005786343503864106,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.006315886068025563,
+          "std": 0.0059822296539646025,
+          "se": 0.0034538419010706253,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.8389444444444445,
+          "std": 0.00577590781705449,
+          "se": 0.003334721932990874,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 5.333333333333333,
+          "std": 0.5773502691896258,
+          "se": 0.33333333333333337,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.00013838757763798032,
+          "std": 1.1285936741642235e-07,
+          "se": 6.515938615844232e-08,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.06888168557536467,
+          "std": 0.02542362956572284,
+          "se": 0.01467833937354741,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.05456509994597516,
+          "std": 0.013712631168554354,
+          "se": 0.00791699129646291,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 6.776389746228233,
+          "std": 0.01667297691970372,
+          "se": 0.00962614771278336,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 8221.7939453125,
+          "std": 618.6883915564216,
+          "se": 357.1999094095966,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.7888978930307942,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.84494867639114,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.9128849270664506,
+          "std": 1.3597399555105182e-16,
+          "se": 7.850462293418875e-17,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.833063209076175,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        }
+      },
+      "OrthoSphere-Online (No-ORTHO)": {
+        "active_tick_frac": {
+          "mean": 0.40816395663956645,
+          "std": 0.012128175549779062,
+          "se": 0.007002205418443979,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "depth_to_text_Top@1": {
+          "mean": 0.3318476499189627,
+          "std": 0.01455854475139519,
+          "se": 0.008405379731227227,
+          "n": 3
+        },
+        "final_avg_zs_Top@1": {
+          "mean": 0.39820817576085,
+          "std": 0.015599724574526965,
+          "se": 0.009006505182387164,
+          "n": 3
+        },
+        "forgetting_Top@1": {
+          "mean": 0.35817479047807615,
+          "std": 0.041759879106036256,
+          "se": 0.02411007744319626,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.727,
+          "std": 0.008786036902064804,
+          "se": 0.0050726207705171006,
+          "n": 3
+        },
+        "occupied_prototypes": {
+          "mean": 433.6666666666667,
+          "std": 41.04063027456247,
+          "se": 23.694818936730545,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 34.47000235361731,
+          "std": 1.2367273897247986,
+          "se": 0.7140248913717957,
+          "n": 3
+        },
+        "pc_to_text_Top@1": {
+          "mean": 0.5220151269584008,
+          "std": 0.01758869872605639,
+          "se": 0.010154839944183884,
+          "n": 3
+        },
+        "rgb_to_text_Top@1": {
+          "mean": 0.34076175040518636,
+          "std": 0.032260063694267496,
+          "se": 0.01862535645795981,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 3.400809038352842,
+          "std": 0.047863803013668625,
+          "se": 0.027634179554380803,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 142008.42708333334,
+          "std": 2209.4465145633526,
+          "se": 1275.624539943232,
+          "n": 3
+        },
+        "ws_depth_1nn": {
+          "mean": 0.8059157212317665,
+          "std": 0.008431382514864185,
+          "se": 0.0048678609645975415,
+          "n": 3
+        },
+        "ws_mean_1nn": {
+          "mean": 0.8531874662344677,
+          "std": 0.0022720966830444213,
+          "se": 0.0013117956315805525,
+          "n": 3
+        },
+        "ws_pointcloud_1nn": {
+          "mean": 0.9126148028092923,
+          "std": 0.002475729710943167,
+          "se": 0.001429363215053792,
+          "n": 3
+        },
+        "ws_rgb_1nn": {
+          "mean": 0.8410318746623447,
+          "std": 0.0019148361532627977,
+          "se": 0.0011055311685403038,
+          "n": 3
+        }
+      }
+    }
+  },
+  "flickr8k_async_streaming": {
+    "protocol": {
+      "dataset": "flickr8k_large",
+      "n_train": 6000,
+      "n_test": 1000,
+      "text_arrival_prob": 0.2,
+      "distractor_prob": 0.2,
+      "raw_uncentered_inputs": true,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "hyperparams": {
+      "OrthoSphere-Online (Full, d=1024)": {
+        "rule": "orthosphere",
+        "sphere_dim": 1024,
+        "align_lr": 0.06,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 256,
+        "vigilance": 0.55,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "use_ortho": true,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 0
+      },
+      "OrthoSphere-Online (Wide, d=256)": {
+        "rule": "orthosphere",
+        "sphere_dim": 256,
+        "align_lr": 0.06,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 256,
+        "vigilance": 0.55,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "use_ortho": true,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 0
+      },
+      "Online-Landing (Backprop-Free, d=1024)": {
+        "rule": "landing",
+        "sphere_dim": 1024,
+        "align_lr": 0.06,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 256,
+        "vigilance": 0.55,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "landing_lr": 0.12,
+        "landing_lambda": 0.5,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 0
+      },
+      "Online-GPA (CumCov + Periodic SVD, K=50)": {
+        "rule": "gpa_accum",
+        "sphere_dim": 1024,
+        "align_lr": 0.06,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 256,
+        "vigilance": 0.55,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "svd_period": 50,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 0
+      },
+      "Online-Contrastive (1-Sample, Zero Queue)": {
+        "rule": "contrastive_0",
+        "sphere_dim": 1024,
+        "contrastive_lr": 0.04,
+        "centering_ema": 0.02,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 0
+      },
+      "Online-Contrastive (Queue=64)": {
+        "rule": "contrastive_q",
+        "sphere_dim": 1024,
+        "contrastive_lr": 0.04,
+        "temperature": 0.15,
+        "queue_size": 64,
+        "centering_ema": 0.02,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 64
+      },
+      "OrthoSphere-Online (No-CoLoc)": {
+        "rule": "orthosphere",
+        "sphere_dim": 1024,
+        "align_lr": 0.06,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 256,
+        "vigilance": 0.55,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "use_ortho": true,
+        "use_centering": true,
+        "use_coloc_gating": false,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 0
+      },
+      "OrthoSphere-Online (No-ORTHO)": {
+        "rule": "orthosphere",
+        "sphere_dim": 1024,
+        "align_lr": 0.06,
+        "ortho_lr": 0.5,
+        "delta_floor": 0.5,
+        "centering_ema": 0.02,
+        "num_prototypes": 256,
+        "vigilance": 0.55,
+        "proto_lr": 0.05,
+        "consolidation_ticks": 80.0,
+        "use_ortho": false,
+        "use_centering": true,
+        "use_coloc_gating": true,
+        "use_novelty_consolidation": false,
+        "buffer_samples": 0
+      }
+    },
+    "per_seed": {
+      "OrthoSphere-Online (Full, d=1024)": [
+        {
+          "mean_R@1": 0.021833333333333333,
+          "mean_R@5": 0.08216666666666665,
+          "image->audio_R@1": 0.024,
+          "audio->image_R@1": 0.013,
+          "mean_intra_knn10": 0.9487777777777779,
+          "ortho_err": 0.00022784959869482017,
+          "total_l1_updates": 235709.25,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 2.940793866990134,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.022500000000000003,
+          "mean_R@5": 0.08,
+          "image->audio_R@1": 0.025,
+          "audio->image_R@1": 0.009,
+          "mean_intra_knn10": 0.9461666666666667,
+          "ortho_err": 0.00022591080277846722,
+          "total_l1_updates": 235096.59375,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 2.501503331004642,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.025333333333333333,
+          "mean_R@5": 0.09366666666666666,
+          "image->audio_R@1": 0.024,
+          "audio->image_R@1": 0.013,
+          "mean_intra_knn10": 0.9457777777777778,
+          "ortho_err": 0.00021864244421078587,
+          "total_l1_updates": 236122.703125,
+          "active_tick_frac": 0.8426666666666667,
+          "stream_wall_sec": 2.4825962350005284,
+          "buffer_samples": 0.0
+        }
+      ],
+      "OrthoSphere-Online (Wide, d=256)": [
+        {
+          "mean_R@1": 0.04083333333333333,
+          "mean_R@5": 0.14033333333333334,
+          "image->audio_R@1": 0.033,
+          "audio->image_R@1": 0.041,
+          "mean_intra_knn10": 0.4663333333333333,
+          "ortho_err": 2.3657999296406654e-05,
+          "total_l1_updates": 127476.421875,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 0.9040200199233368,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.0405,
+          "mean_R@5": 0.14733333333333334,
+          "image->audio_R@1": 0.035,
+          "audio->image_R@1": 0.032,
+          "mean_intra_knn10": 0.4706666666666666,
+          "ortho_err": 2.4625186439400755e-05,
+          "total_l1_updates": 127305.390625,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 0.5931893830420449,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.0395,
+          "mean_R@5": 0.14083333333333334,
+          "image->audio_R@1": 0.03,
+          "audio->image_R@1": 0.038,
+          "mean_intra_knn10": 0.4737777777777778,
+          "ortho_err": 2.4876191600116385e-05,
+          "total_l1_updates": 127898.671875,
+          "active_tick_frac": 0.8426666666666667,
+          "stream_wall_sec": 0.5942429599817842,
+          "buffer_samples": 0.0
+        }
+      ],
+      "Online-Landing (Backprop-Free, d=1024)": [
+        {
+          "mean_R@1": 0.038,
+          "mean_R@5": 0.13266666666666665,
+          "image->audio_R@1": 0.031,
+          "audio->image_R@1": 0.017,
+          "mean_intra_knn10": 0.9487777777777779,
+          "ortho_err": 0.0002411090588277431,
+          "total_l1_updates": 411180.59375,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 2.8539343999000266,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.033999999999999996,
+          "mean_R@5": 0.12183333333333334,
+          "image->audio_R@1": 0.024,
+          "audio->image_R@1": 0.017,
+          "mean_intra_knn10": 0.9461666666666667,
+          "ortho_err": 0.00024320208936831175,
+          "total_l1_updates": 410159.3125,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 2.364730995032005,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.044000000000000004,
+          "mean_R@5": 0.13616666666666666,
+          "image->audio_R@1": 0.033,
+          "audio->image_R@1": 0.023,
+          "mean_intra_knn10": 0.9457777777777777,
+          "ortho_err": 0.00024173589550479836,
+          "total_l1_updates": 411777.5,
+          "active_tick_frac": 0.8426666666666667,
+          "stream_wall_sec": 2.359363091061823,
+          "buffer_samples": 0.0
+        }
+      ],
+      "Online-GPA (CumCov + Periodic SVD, K=50)": [
+        {
+          "mean_R@1": 0.109,
+          "mean_R@5": 0.27116666666666667,
+          "image->audio_R@1": 0.054,
+          "audio->image_R@1": 0.047,
+          "mean_intra_knn10": 0.9488333333333333,
+          "ortho_err": 0.00025909574254730857,
+          "total_l1_updates": 549398.1875,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 31.906316324020736,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.11083333333333334,
+          "mean_R@5": 0.27216666666666667,
+          "image->audio_R@1": 0.065,
+          "audio->image_R@1": 0.04,
+          "mean_intra_knn10": 0.9462222222222222,
+          "ortho_err": 0.00026418277291606287,
+          "total_l1_updates": 550174.9375,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 30.683793334988877,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.112,
+          "mean_R@5": 0.272,
+          "image->audio_R@1": 0.056,
+          "audio->image_R@1": 0.047,
+          "mean_intra_knn10": 0.9456666666666665,
+          "ortho_err": 0.00026671957812923107,
+          "total_l1_updates": 543231.375,
+          "active_tick_frac": 0.8426666666666667,
+          "stream_wall_sec": 30.67864074697718,
+          "buffer_samples": 0.0
+        }
+      ],
+      "Online-Contrastive (1-Sample, Zero Queue)": [
+        {
+          "mean_R@1": 0.022999999999999996,
+          "mean_R@5": 0.07716666666666668,
+          "image->audio_R@1": 0.03,
+          "audio->image_R@1": 0.021,
+          "mean_intra_knn10": 0.5825,
+          "ortho_err": 279.34862784213254,
+          "total_l1_updates": 204690.59375,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 0.795764620997943,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.024166666666666666,
+          "mean_R@5": 0.082,
+          "image->audio_R@1": 0.029,
+          "audio->image_R@1": 0.026,
+          "mean_intra_knn10": 0.5772222222222222,
+          "ortho_err": 312.02196829111773,
+          "total_l1_updates": 203479.859375,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 0.5538922640262172,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.024333333333333332,
+          "mean_R@5": 0.08366666666666667,
+          "image->audio_R@1": 0.027,
+          "audio->image_R@1": 0.029,
+          "mean_intra_knn10": 0.5817222222222221,
+          "ortho_err": 283.5011020700379,
+          "total_l1_updates": 204957.140625,
+          "active_tick_frac": 0.8426666666666667,
+          "stream_wall_sec": 0.5533139749895781,
+          "buffer_samples": 0.0
+        }
+      ],
+      "Online-Contrastive (Queue=64)": [
+        {
+          "mean_R@1": 0.09116666666666666,
+          "mean_R@5": 0.2673333333333333,
+          "image->audio_R@1": 0.058,
+          "audio->image_R@1": 0.057,
+          "mean_intra_knn10": 0.5289444444444444,
+          "ortho_err": 1602.4537367645996,
+          "total_l1_updates": 988872.875,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 1.1590555089060217,
+          "buffer_samples": 64.0
+        },
+        {
+          "mean_R@1": 0.08683333333333332,
+          "mean_R@5": 0.25333333333333335,
+          "image->audio_R@1": 0.061,
+          "audio->image_R@1": 0.061,
+          "mean_intra_knn10": 0.5251666666666667,
+          "ortho_err": 1582.5558491541003,
+          "total_l1_updates": 990031.6875,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 0.8501717409817502,
+          "buffer_samples": 64.0
+        },
+        {
+          "mean_R@1": 0.09099999999999998,
+          "mean_R@5": 0.26649999999999996,
+          "image->audio_R@1": 0.061,
+          "audio->image_R@1": 0.061,
+          "mean_intra_knn10": 0.5273888888888888,
+          "ortho_err": 1639.233074864036,
+          "total_l1_updates": 992531.875,
+          "active_tick_frac": 0.8426666666666667,
+          "stream_wall_sec": 0.8502591329161078,
+          "buffer_samples": 64.0
+        }
+      ],
+      "OrthoSphere-Online (No-CoLoc)": [
+        {
+          "mean_R@1": 0.02016666666666667,
+          "mean_R@5": 0.08333333333333333,
+          "image->audio_R@1": 0.022,
+          "audio->image_R@1": 0.016,
+          "mean_intra_knn10": 0.9487222222222224,
+          "ortho_err": 0.00023111597453067564,
+          "total_l1_updates": 281528.21875,
+          "active_tick_frac": 0.9998333333333334,
+          "stream_wall_sec": 2.820137079921551,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.020166666666666666,
+          "mean_R@5": 0.0785,
+          "image->audio_R@1": 0.022,
+          "audio->image_R@1": 0.009,
+          "mean_intra_knn10": 0.9461666666666667,
+          "ortho_err": 0.0002281959399253247,
+          "total_l1_updates": 280749.28125,
+          "active_tick_frac": 0.9998333333333334,
+          "stream_wall_sec": 2.44671643699985,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.024000000000000004,
+          "mean_R@5": 0.08916666666666666,
+          "image->audio_R@1": 0.025,
+          "audio->image_R@1": 0.013,
+          "mean_intra_knn10": 0.9458333333333333,
+          "ortho_err": 0.00021867863202895625,
+          "total_l1_updates": 280899.5,
+          "active_tick_frac": 0.9998333333333334,
+          "stream_wall_sec": 2.449265528935939,
+          "buffer_samples": 0.0
+        }
+      ],
+      "OrthoSphere-Online (No-ORTHO)": [
+        {
+          "mean_R@1": 0.03333333333333333,
+          "mean_R@5": 0.1205,
+          "image->audio_R@1": 0.038,
+          "audio->image_R@1": 0.027,
+          "mean_intra_knn10": 0.5071111111111111,
+          "ortho_err": 70.81161623710271,
+          "total_l1_updates": 299044.40625,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 0.7863374809967354,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.03366666666666667,
+          "mean_R@5": 0.11683333333333333,
+          "image->audio_R@1": 0.036,
+          "audio->image_R@1": 0.028,
+          "mean_intra_knn10": 0.4948888888888889,
+          "ortho_err": 71.47963101213925,
+          "total_l1_updates": 298055.71875,
+          "active_tick_frac": 0.8395,
+          "stream_wall_sec": 0.5657698960276321,
+          "buffer_samples": 0.0
+        },
+        {
+          "mean_R@1": 0.041666666666666664,
+          "mean_R@5": 0.12883333333333333,
+          "image->audio_R@1": 0.043,
+          "audio->image_R@1": 0.041,
+          "mean_intra_knn10": 0.5016666666666666,
+          "ortho_err": 71.2938321814034,
+          "total_l1_updates": 299415.90625,
+          "active_tick_frac": 0.8426666666666667,
+          "stream_wall_sec": 0.5672963940305635,
+          "buffer_samples": 0.0
+        }
+      ]
+    },
+    "summary": {
+      "OrthoSphere-Online (Full, d=1024)": {
+        "active_tick_frac": {
+          "mean": 0.8405555555555555,
+          "std": 0.0018282758524338057,
+          "se": 0.0010555555555555503,
+          "n": 3
+        },
+        "audio->image_R@1": {
+          "mean": 0.011666666666666665,
+          "std": 0.002309401076758503,
+          "se": 0.0013333333333333335,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "image->audio_R@1": {
+          "mean": 0.024333333333333335,
+          "std": 0.0005773502691896262,
+          "se": 0.00033333333333333365,
+          "n": 3
+        },
+        "mean_R@1": {
+          "mean": 0.023222222222222224,
+          "std": 0.0018584142981864138,
+          "se": 0.0010729559953237754,
+          "n": 3
+        },
+        "mean_R@5": {
+          "mean": 0.08527777777777777,
+          "std": 0.007345318488922295,
+          "se": 0.004240821606862823,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.9469074074074074,
+          "std": 0.0016314173695731796,
+          "se": 0.0009418992574837065,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.00022413428189469107,
+          "std": 4.853858595085746e-06,
+          "se": 2.8023765664811346e-06,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 2.641631144331768,
+          "std": 0.25925493349423845,
+          "se": 0.1496809056416371,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 235642.84895833334,
+          "std": 516.2673107185235,
+          "se": 298.0670708171437,
+          "n": 3
+        }
+      },
+      "OrthoSphere-Online (Wide, d=256)": {
+        "active_tick_frac": {
+          "mean": 0.8405555555555555,
+          "std": 0.0018282758524338057,
+          "se": 0.0010555555555555503,
+          "n": 3
+        },
+        "audio->image_R@1": {
+          "mean": 0.037000000000000005,
+          "std": 0.0045825756949558405,
+          "se": 0.002645751311064591,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "image->audio_R@1": {
+          "mean": 0.03266666666666667,
+          "std": 0.0025166114784235852,
+          "se": 0.001452966314513559,
+          "n": 3
+        },
+        "mean_R@1": {
+          "mean": 0.04027777777777778,
+          "std": 0.0006938886664887106,
+          "se": 0.00040061680838488753,
+          "n": 3
+        },
+        "mean_R@5": {
+          "mean": 0.14283333333333334,
+          "std": 0.0039051248379533307,
+          "se": 0.0022546248764114493,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.4702592592592592,
+          "std": 0.0037389067744880793,
+          "se": 0.002158658832725608,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 2.4386459111974597e-05,
+          "std": 6.432271564925037e-07,
+          "se": 3.713673719510246e-07,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 0.6971507876490554,
+          "std": 0.17915478489955258,
+          "se": 0.10343506328836619,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 127560.16145833333,
+          "std": 305.3766506513241,
+          "se": 176.3092914577683,
+          "n": 3
+        }
+      },
+      "Online-Landing (Backprop-Free, d=1024)": {
+        "active_tick_frac": {
+          "mean": 0.8405555555555555,
+          "std": 0.0018282758524338057,
+          "se": 0.0010555555555555503,
+          "n": 3
+        },
+        "audio->image_R@1": {
+          "mean": 0.019,
+          "std": 0.0034641016151377535,
+          "se": 0.0019999999999999996,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "image->audio_R@1": {
+          "mean": 0.029333333333333333,
+          "std": 0.004725815626252608,
+          "se": 0.0027284509239574833,
+          "n": 3
+        },
+        "mean_R@1": {
+          "mean": 0.03866666666666666,
+          "std": 0.0050332229568471705,
+          "se": 0.002905932629027118,
+          "n": 3
+        },
+        "mean_R@5": {
+          "mean": 0.1302222222222222,
+          "std": 0.007472790147768938,
+          "se": 0.00431441740341198,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.9469074074074074,
+          "std": 0.0016314173695732182,
+          "se": 0.0009418992574837287,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.00024201568123361774,
+          "std": 1.0741993536939617e-06,
+          "se": 6.201892860185309e-07,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 2.526009495331285,
+          "std": 0.28400398038684604,
+          "se": 0.16396977452727077,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 411039.1354166667,
+          "std": 818.3156734055299,
+          "se": 472.4547743227726,
+          "n": 3
+        }
+      },
+      "Online-GPA (CumCov + Periodic SVD, K=50)": {
+        "active_tick_frac": {
+          "mean": 0.8405555555555555,
+          "std": 0.0018282758524338057,
+          "se": 0.0010555555555555503,
+          "n": 3
+        },
+        "audio->image_R@1": {
+          "mean": 0.04466666666666667,
+          "std": 0.00404145188432738,
+          "se": 0.0023333333333333335,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "image->audio_R@1": {
+          "mean": 0.05833333333333333,
+          "std": 0.005859465277082317,
+          "se": 0.0033829638550307408,
+          "n": 3
+        },
+        "mean_R@1": {
+          "mean": 0.1106111111111111,
+          "std": 0.001512295287646246,
+          "se": 0.0008731240914167628,
+          "n": 3
+        },
+        "mean_R@5": {
+          "mean": 0.2717777777777778,
+          "std": 0.0005357583756107241,
+          "se": 0.0003093202423794482,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.9469074074074073,
+          "std": 0.0016908735901724028,
+          "se": 0.0009762263224516657,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.00026333269786420085,
+          "std": 3.882355978062239e-06,
+          "se": 2.2414792690241863e-06,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 31.089583468662266,
+          "std": 0.7073160927458855,
+          "se": 0.4083691365489913,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 547601.5,
+          "std": 3804.5143615636084,
+          "se": 2196.5373907845465,
+          "n": 3
+        }
+      },
+      "Online-Contrastive (1-Sample, Zero Queue)": {
+        "active_tick_frac": {
+          "mean": 0.8405555555555555,
+          "std": 0.0018282758524338057,
+          "se": 0.0010555555555555503,
+          "n": 3
+        },
+        "audio->image_R@1": {
+          "mean": 0.025333333333333333,
+          "std": 0.00404145188432738,
+          "se": 0.0023333333333333335,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "image->audio_R@1": {
+          "mean": 0.028666666666666663,
+          "std": 0.0015275252316519464,
+          "se": 0.0008819171036881968,
+          "n": 3
+        },
+        "mean_R@1": {
+          "mean": 0.02383333333333333,
+          "std": 0.0007264831572567805,
+          "se": 0.00041943524640393145,
+          "n": 3
+        },
+        "mean_R@5": {
+          "mean": 0.08094444444444444,
+          "std": 0.0033761143564974396,
+          "se": 0.0019492005325387571,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.5804814814814815,
+          "std": 0.002849265301301667,
+          "se": 0.0016450240886991777,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 291.623899401096,
+          "std": 17.786839836938626,
+          "se": 10.269236767889275,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 0.6343236200045794,
+          "std": 0.13981230706149186,
+          "se": 0.08072067311797494,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 204375.86458333334,
+          "std": 787.3250975063678,
+          "se": 454.5623569850498,
+          "n": 3
+        }
+      },
+      "Online-Contrastive (Queue=64)": {
+        "active_tick_frac": {
+          "mean": 0.8405555555555555,
+          "std": 0.0018282758524338057,
+          "se": 0.0010555555555555503,
+          "n": 3
+        },
+        "audio->image_R@1": {
+          "mean": 0.059666666666666666,
+          "std": 0.002309401076758501,
+          "se": 0.0013333333333333322,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 64.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "image->audio_R@1": {
+          "mean": 0.06,
+          "std": 0.0017320508075688748,
+          "se": 0.0009999999999999987,
+          "n": 3
+        },
+        "mean_R@1": {
+          "mean": 0.08966666666666666,
+          "std": 0.0024551533104427083,
+          "se": 0.0014174834246858986,
+          "n": 3
+        },
+        "mean_R@5": {
+          "mean": 0.26238888888888884,
+          "std": 0.007853402187964492,
+          "se": 0.004534163867275696,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.5271666666666667,
+          "std": 0.0018986674989594416,
+          "se": 0.0010961961916258272,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 1608.0808869275788,
+          "std": 28.754575162246578,
+          "se": 16.60146171035639,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 0.9531621276012933,
+          "std": 0.17830890403498723,
+          "se": 0.10294669374350703,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 990478.8125,
+          "std": 1870.0296319092781,
+          "se": 1079.6621113753986,
+          "n": 3
+        }
+      },
+      "OrthoSphere-Online (No-CoLoc)": {
+        "active_tick_frac": {
+          "mean": 0.9998333333333335,
+          "std": 1.3597399555105182e-16,
+          "se": 7.850462293418875e-17,
+          "n": 3
+        },
+        "audio->image_R@1": {
+          "mean": 0.012666666666666666,
+          "std": 0.003511884584284247,
+          "se": 0.002027587510099407,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "image->audio_R@1": {
+          "mean": 0.023000000000000003,
+          "std": 0.0017320508075688787,
+          "se": 0.0010000000000000009,
+          "n": 3
+        },
+        "mean_R@1": {
+          "mean": 0.021444444444444447,
+          "std": 0.002213176031893567,
+          "se": 0.0012777777777777787,
+          "n": 3
+        },
+        "mean_R@5": {
+          "mean": 0.08366666666666667,
+          "std": 0.005341140119654017,
+          "se": 0.003083708685861757,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.9469074074074074,
+          "std": 0.0015804880217298442,
+          "se": 0.0009124951847967047,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 0.00022599684882831887,
+          "std": 6.503758403105595e-06,
+          "se": 3.754946664777306e-06,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 2.5720396819524467,
+          "std": 0.21486242953737808,
+          "se": 0.12405088153214223,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 281059.0,
+          "std": 413.23854457995867,
+          "se": 238.5833849527683,
+          "n": 3
+        }
+      },
+      "OrthoSphere-Online (No-ORTHO)": {
+        "active_tick_frac": {
+          "mean": 0.8405555555555555,
+          "std": 0.0018282758524338057,
+          "se": 0.0010555555555555503,
+          "n": 3
+        },
+        "audio->image_R@1": {
+          "mean": 0.032,
+          "std": 0.007810249675906655,
+          "se": 0.004509249752822895,
+          "n": 3
+        },
+        "buffer_samples": {
+          "mean": 0.0,
+          "std": 0.0,
+          "se": 0.0,
+          "n": 3
+        },
+        "image->audio_R@1": {
+          "mean": 0.039,
+          "std": 0.0036055512754639887,
+          "se": 0.0020816659994661326,
+          "n": 3
+        },
+        "mean_R@1": {
+          "mean": 0.03622222222222222,
+          "std": 0.004717971943458252,
+          "se": 0.0027239223715847236,
+          "n": 3
+        },
+        "mean_R@5": {
+          "mean": 0.12205555555555554,
+          "std": 0.006149375156454093,
+          "se": 0.003550343401926768,
+          "n": 3
+        },
+        "mean_intra_knn10": {
+          "mean": 0.5012222222222222,
+          "std": 0.006123220325979917,
+          "se": 0.0035352429035118934,
+          "n": 3
+        },
+        "ortho_err": {
+          "mean": 71.19502647688178,
+          "std": 0.34479393897121935,
+          "se": 0.1990668734799849,
+          "n": 3
+        },
+        "stream_wall_sec": {
+          "mean": 0.6398012570183104,
+          "std": 0.12690638775266438,
+          "se": 0.07326943713088381,
+          "n": 3
+        },
+        "total_l1_updates": {
+          "mean": 298838.6770833333,
+          "std": 703.0440073722863,
+          "se": 405.90264690854275,
+          "n": 3
+        }
+      }
+    }
+  },
+  "total_wall_sec": 624.84
+}

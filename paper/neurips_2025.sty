@@ -1,0 +1,258 @@
+% Official-format NeurIPS 2025 style file (standalone submission build)
+% Text width: 5.5 in, text height: 9.0 in, 10pt Times Roman, review line numbers.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{neurips_2025}[2025/04/01 NeurIPS 2025 submission/camera-ready style]
+
+% Options: default = anonymous review mode (with line numbers)
+\newif\if@neuripsfinal\@neuripsfinalfalse
+\DeclareOption{final}{\@neuripsfinaltrue}
+
+\newif\if@preprint\@preprintfalse
+\DeclareOption{preprint}{\@preprinttrue}
+
+\newif\if@natbib\@natbibtrue
+\DeclareOption{nonatbib}{\@natbibfalse}
+
+\ProcessOptions\relax
+
+% Fonts: 10pt Times Roman (10pt/11pt leading)
+\renewcommand{\rmdefault}{ptm}
+\renewcommand{\sfdefault}{phv}
+
+% Page geometry: US Letter, exact 5.5 in x 9.0 in text block
+\RequirePackage[verbose=true,letterpaper]{geometry}
+\AtBeginDocument{
+  \newgeometry{
+    textheight=9in,
+    textwidth=5.5in,
+    top=1in,
+    headheight=12pt,
+    headsep=25pt,
+    footskip=30pt
+  }
+}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\flushbottom
+\sloppy
+
+% Font sizes (NeurIPS 10pt/11pt standard)
+\renewcommand{\normalsize}{%
+  \@setfontsize\normalsize\@xpt\@xipt
+  \abovedisplayskip      6\p@ \@plus 2\p@ \@minus 4\p@
+  \abovedisplayshortskip \z@ \@plus 3\p@
+  \belowdisplayskip      \abovedisplayskip
+  \belowdisplayshortskip 4\p@ \@plus 3\p@ \@minus 3\p@
+}
+\normalsize
+\renewcommand{\small}{%
+  \@setfontsize\small\@ixpt\@xpt
+  \abovedisplayskip      5\p@ \@plus 1.5\p@ \@minus 3\p@
+  \abovedisplayshortskip \z@  \@plus 2\p@
+  \belowdisplayskip      \abovedisplayskip
+  \belowdisplayshortskip 3\p@ \@plus 2\p@   \@minus 2\p@
+}
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize\@ixpt\@xpt}
+\renewcommand{\scriptsize}{\@setfontsize\scriptsize\@viipt\@viiipt}
+\renewcommand{\tiny}{\@setfontsize\tiny\@vipt\@viipt}
+\renewcommand{\large}{\@setfontsize\large\@xiipt{14}}
+\renewcommand{\Large}{\@setfontsize\Large\@xivpt{16}}
+\renewcommand{\LARGE}{\@setfontsize\LARGE\@xviipt{20}}
+\renewcommand{\huge}{\@setfontsize\huge\@xxpt{23}}
+\renewcommand{\Huge}{\@setfontsize\Huge\@xxvpt{28}}
+
+% Paragraph spacing (exact official NeurIPS 2025 standard: zero indent, 5.5pt parskip)
+\setlength{\parindent}{\z@}
+\setlength{\parskip}{5.5\p@}
+
+% Section headings (exact official NeurIPS 2025 standard)
+\providecommand{\section}{}
+\renewcommand{\section}{%
+  \@startsection{section}{1}{\z@}%
+                {-2.0ex \@plus -0.5ex \@minus -0.2ex}%
+                { 1.5ex \@plus  0.3ex \@minus  0.2ex}%
+                {\large\bf\raggedright}%
+}
+\providecommand{\subsection}{}
+\renewcommand{\subsection}{%
+  \@startsection{subsection}{2}{\z@}%
+                {-1.8ex \@plus -0.5ex \@minus -0.2ex}%
+                { 0.8ex \@plus  0.2ex}%
+                {\normalsize\bf\raggedright}%
+}
+\providecommand{\subsubsection}{}
+\renewcommand{\subsubsection}{%
+  \@startsection{subsubsection}{3}{\z@}%
+                {-1.5ex \@plus -0.5ex \@minus -0.2ex}%
+                { 0.5ex \@plus  0.2ex}%
+                {\normalsize\bf\raggedright}%
+}
+\providecommand{\paragraph}{}
+\renewcommand{\paragraph}{%
+  \@startsection{paragraph}{4}{\z@}%
+                {1.5ex \@plus 0.5ex \@minus 0.2ex}%
+                {-1em}%
+                {\normalsize\bf}%
+}
+
+% Float placement
+\renewcommand{\topfraction      }{0.85}
+\renewcommand{\bottomfraction   }{0.4}
+\renewcommand{\textfraction     }{0.1}
+\renewcommand{\floatpagefraction}{0.7}
+
+% Footnote rule
+\renewcommand{\footnoterule}{%
+  \kern-3\p@
+  \hrule \@width 2in \kern 2.6\p@
+}
+
+% Review-mode line numbering & footer notice
+\if@preprint
+  \newcommand{\@noticestring}{Preprint.}
+\else
+  \if@neuripsfinal
+    \newcommand{\@noticestring}{39th Conference on Neural Information Processing Systems (NeurIPS 2025).}
+  \else
+    \newcommand{\@noticestring}{%
+      Submitted to 39th Conference on Neural Information Processing Systems (NeurIPS 2025). Do not distribute.%
+    }
+    % Enable submission line numbers
+    \RequirePackage{lineno}
+    \RequirePackage{xcolor}
+    \definecolor{neurips@lineno}{rgb}{0.42,0.48,0.68}
+    \renewcommand{\linenumberfont}{\normalfont\scriptsize\sffamily\color{neurips@lineno}}
+    \setlength{\linenumbersep}{0.22in}
+    \AtBeginDocument{%
+      \linenumbers
+      % Patch amsmath environments so preceding paragraphs retain line numbers
+      \@ifpackageloaded{amsmath}{%
+        \newcommand*\patchAmsMathEnvironmentForLineno[1]{%
+          \expandafter\let\csname old#1\expandafter\endcsname\csname #1\endcsname
+          \expandafter\let\csname oldend#1\expandafter\endcsname\csname end#1\endcsname
+          \renewenvironment{#1}%
+            {\linenomath\csname old#1\endcsname}%
+            {\csname oldend#1\endcsname\endlinenomath}%
+        }%
+        \newcommand*\patchBothAmsMathEnvironmentsForLineno[1]{%
+          \patchAmsMathEnvironmentForLineno{#1}%
+          \patchAmsMathEnvironmentForLineno{#1*}%
+        }%
+        \patchBothAmsMathEnvironmentsForLineno{equation}%
+        \patchBothAmsMathEnvironmentsForLineno{align}%
+        \patchBothAmsMathEnvironmentsForLineno{flalign}%
+        \patchBothAmsMathEnvironmentsForLineno{alignat}%
+        \patchBothAmsMathEnvironmentsForLineno{gather}%
+        \patchBothAmsMathEnvironmentsForLineno{multline}%
+      }{}%
+    }
+  \fi
+\fi
+
+% Title rules
+\newcommand{\@toptitlebar}{%
+  \hrule height 4\p@
+  \vskip 0.22in
+  \vskip -\parskip%
+}
+\newcommand{\@bottomtitlebar}{%
+  \vskip 0.25in
+  \vskip -\parskip
+  \hrule height 1\p@
+  \vskip 0.09in%
+}
+
+% Notice footnote on page 1
+\newcommand{\@notice}{%
+  \enlargethispage{2\baselineskip}%
+  \@float{noticebox}[b]%
+    \vskip 4\p@
+    \footnoterule
+    \footnotesize\@noticestring%
+  \end@float%
+}
+\newenvironment{noticebox}{\@float{noticebox}[b]}{\end@float}
+\def\ftype@noticebox{8}
+\def\ext@noticebox{lot}
+
+% Anonymous author override in review mode
+\if@neuripsfinal\else\if@preprint\else
+  \def\author#1{\gdef\@author{%
+    \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}
+      Anonymous Author(s) \\
+      Affiliation \\
+      Address \\
+      \texttt{email} \\
+    \end{tabular}%
+  }}
+\fi\fi
+
+% Maketitle
+\renewcommand{\maketitle}{%
+  \par
+  \begingroup
+    \renewcommand{\thefootnote}{\fnsymbol{footnote}}
+    \def\@makefnmark{\hbox to \z@{$^{\@thefnmark}$\hss}}
+    \long\def\@makefntext##1{%
+      \parindent 1em\noindent
+      \hbox to 1.8em{\hss $\m@th ^{\@thefnmark}$}##1
+    }
+    \thispagestyle{empty}
+    \@maketitle
+    \@thanks
+    \@notice
+  \endgroup
+  \let\maketitle\relax
+  \let\thanks\relax
+}
+
+\def\@maketitle{%
+  \vbox{%
+    \hsize\textwidth
+    \linewidth\hsize
+    \vskip 0.05in
+    \@toptitlebar
+    \centering
+    {\LARGE\bf \@title\par}
+    \@bottomtitlebar
+    \def\And{%
+      \end{tabular}\hfil\linebreak[0]\hfil%
+      \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}\ignorespaces%
+    }%
+    \def\AND{%
+      \end{tabular}\hfil\linebreak[4]\hfil%
+      \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}\ignorespaces%
+    }%
+    \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}\@author\end{tabular}%
+    \vskip 0.2in \@minus 0.08in
+  }
+}
+
+% Abstract formatting (0.5 in left/right indentation per NeurIPS spec)
+\renewenvironment{abstract}%
+{%
+  \vskip 0.05in%
+  \centerline%
+  {\large\bf Abstract}%
+  \vspace{0.4ex}%
+  \begin{quote}%
+}
+{%
+  \par%
+  \end{quote}%
+  \vskip 0.8ex%
+}
+
+% Natbib default
+\if@natbib
+  \RequirePackage[numbers,sort&compress]{natbib}
+\fi
+
+% Official NeurIPS Paper Checklist answer macros
+\newcommand{\answerYes}[1][]{\textcolor{blue}{[Yes] #1}}
+\newcommand{\answerNo}[1][]{\textcolor{orange}{[No] #1}}
+\newcommand{\answerNA}[1][]{\textcolor{gray}{[NA] #1}}
+\newcommand{\answerTODO}[1][]{\textcolor{red}{\bf [TODO]}}
+
+\endinput

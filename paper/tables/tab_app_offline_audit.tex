@@ -1,0 +1,61 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Offline completeness, soft-penalty, rescaled \texttt{Symile}, and 2-layer MLP audits (RTX A6000, $1{,}500$ steps, $n{=}5$, mean $\pm$ SD, matched $d{=}256$).} (a)~Full-dimension closed-form baselines and exact Stiefel $\text{oErr}=\lVert R_m R_m^\top - I_d\rVert_F^2$. (b)~Joint fine-tuning (\texttt{FT}) during hot-plugging induces backward drift vs.\ exact $0.000$ drift for frozen heads. (c)~Complete $1/d$-scaled \texttt{Soft-Ortho+InfoNCE} audit (direct, bridge, hot-plug) across all 3 datasets vs.\ matched $d{=}256$ strict \texttt{Wide-InfoNCE}: even at $10/d$, residual error stays $0.06$--$0.24$ ($10^9\times$ looser than strict Stiefel). (d)~Properly rescaled \texttt{Symile} MIP ($d^{(M-2)/2}$) rescues joint $M$-way MIP ($0.903 / 0.441 / 0.109$) while pairwise cosine remains near-random ($0.002$--$0.055$). (e)~Unconstrained 2-layer MLP ($2.55$--$2.77\times$ parameters) overfits Flickr8k ($-5.3\,$pp) and VGGSound ($-4.3\,$pp vs.\ matched $d{=}256$ \texttt{Wide-InfoNCE}) and drops $k$-NN by $13.6$--$18.4\,$pp across all 3 suites.}
+\label{tab:app_offline_audit}
+\scriptsize
+\renewcommand{\arraystretch}{1.02}
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{(a) Omitted Full-Dimension Baselines \& Exact Stiefel Orthogonality Error (\texttt{oErr}) in \cref{tab:public_main}}} \\
+\textbf{Method} & \textbf{FL R@1} & \textbf{FL oErr} & \textbf{MN ZS/Br/HP} & \textbf{MN oErr} & \textbf{VGG ZS} & \textbf{VGG oErr} \\
+\midrule
+Symile ($d{=}256$) & $0.010{\pm}.003$ & $3.0 \times 10^{7}$ & $0.294/0.309/0.728$ & $5.7 \times 10^{3}$ & $0.080{\pm}.015$ & $9.0 \times 10^{7}$ \\
+GRAM ($d{=}256$) & $0.099{\pm}.017$ & $1.9 \times 10^{4}$ & $0.506/0.021/0.551$ & $6.5 \times 10^{7}$ & $0.341{\pm}.012$ & $1.4 \times 10^{4}$ \\
+GPA (Full SVD) & $0.176{\pm}.000$ & $1.1 \times 10^{-12}$ & $0.768/0.903/0.905$ & $8.1 \times 10^{-13}$ & $0.411{\pm}.000$ & $9.9 \times 10^{-13}$ \\
+MAXVAR (Full) & $0.178{\pm}.000$ & $9.4 \times 10^{2}$ & $0.792/0.001/0.764$ & $6.7 \times 10^{2}$ & $0.385{\pm}.000$ & $7.6 \times 10^{2}$ \\
+CLIP ($d{=}256$) & $0.274{\pm}.003$ & $4.3 \times 10^{2}$ & $0.887/0.830/0.825$ & $1.2 \times 10^{4}$ & $0.393{\pm}.007$ & $1.8 \times 10^{3}$ \\
+Soft-Ortho ($0.5/d^2$) & $0.274{\pm}.003$ & $4.1 \times 10^{2}$ & $0.887/0.839/0.833$ & $2.7 \times 10^{3}$ & $0.410{\pm}.004$ & $2.2 \times 10^{2}$ \\
+Wide-QR ($d{=}256$) & $0.234{\pm}.001$ & $1.4 \times 10^{-11}$ & $0.821/0.866/0.874$ & $1.9 \times 10^{-11}$ & $0.422{\pm}.007$ & $1.6 \times 10^{-11}$ \\
+Wide-NCE ($d{=}256$) & $0.262{\pm}.002$ & $1.4 \times 10^{-11}$ & $0.890/0.839/0.875$ & $2.0 \times 10^{-11}$ & $0.422{\pm}.003$ & $1.6 \times 10^{-11}$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{(b) Fine-Tuned (\texttt{FT}) Hot-Plug Backward Drift vs.\ Frozen Heads ($d{=}256$)}} \\
+\textbf{Dataset / Method} & \textbf{Before} & \textbf{After} & \textbf{Base $\Delta$} & \textbf{Max $|\Delta z|$} & \textbf{New} & \textbf{Mode} \\
+\midrule
+FL: CLIP (FT) & $0.379{\pm}.005$ & $0.266{\pm}.007$ & $-0.113{\pm}.009$ & $0.263{\pm}.018$ & $0.175{\pm}.006$ & FT \\
+FL: CentroBind (FT) & $0.379{\pm}.005$ & $0.266{\pm}.007$ & $-0.113{\pm}.009$ & $0.263{\pm}.018$ & $0.175{\pm}.006$ & FT \\
+MN40: CLIP (FT) & $0.873{\pm}.002$ & $0.674{\pm}.006$ & $-0.199{\pm}.006$ & $0.231{\pm}.013$ & $0.736{\pm}.005$ & FT \\
+MN40: CentroBind (FT) & $0.869{\pm}.000$ & $0.753{\pm}.009$ & $-0.116{\pm}.009$ & $0.220{\pm}.006$ & $0.827{\pm}.006$ & FT \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{(c) Complete $1/d$-Scaled \texttt{Soft-Ortho+InfoNCE} Audit vs.\ Matched $d{=}256$ Strict \texttt{Wide-InfoNCE}}} \\
+\textbf{Dataset / Penalty} & \textbf{Direct} & \textbf{$k$-NN} & \textbf{Bridge} & \textbf{Hot-Plug} & \textbf{oErr} & \textbf{Note} \\
+\midrule
+FL: Soft-Ortho ($\lambda{=}1/d$) & $0.272{\pm}.005$ & $0.449{\pm}.007$ & $0.206{\pm}.003$ & $0.185{\pm}.003$ & $5.61$ & R@1 / Br / HP \\
+FL: Soft-Ortho ($\lambda{=}10/d$) & $0.267{\pm}.004$ & $0.448{\pm}.035$ & $0.208{\pm}.005$ & $0.175{\pm}.002$ & $0.24$ & R@1 / Br / HP \\
+\textbf{FL: Strict Wide-NCE} & $0.262{\pm}.002$ & $0.476{\pm}.010$ & $0.208{\pm}.004$ & $0.171{\pm}.005$ & $\mathbf{1.4 \times 10^{-11}}$ & $0$ pen.\ tuning \\
+MN: Soft-Ortho ($\lambda{=}1/d$) & $0.889{\pm}.002$ & $0.688{\pm}.006$ & $0.816{\pm}.016$ & $0.878{\pm}.004$ & $1.42$ & ZS / 3D$\to$T / HP \\
+MN: Soft-Ortho ($\lambda{=}10/d$) & $0.889{\pm}.002$ & $0.685{\pm}.006$ & $0.814{\pm}.018$ & $0.881{\pm}.003$ & $0.06$ & ZS / 3D$\to$T / HP \\
+\textbf{MN: Strict Wide-NCE} & $0.890{\pm}.001$ & $0.681{\pm}.007$ & $0.839{\pm}.017$ & $0.875{\pm}.009$ & $\mathbf{2.0 \times 10^{-11}}$ & $0$ pen.\ tuning \\
+VGG: Soft-Ortho ($\lambda{=}1/d$) & $0.422{\pm}.005$ & $0.550{\pm}.028$ & $0.082{\pm}.007$ & $0.425{\pm}.012$ & $2.48$ & ZS / A$\leftrightarrow$V / HP \\
+VGG: Soft-Ortho ($\lambda{=}10/d$) & $0.424{\pm}.005$ & $0.570{\pm}.043$ & $0.083{\pm}.006$ & $0.429{\pm}.011$ & $0.10$ & ZS / A$\leftrightarrow$V / HP \\
+\textbf{VGG: Strict Wide-NCE} & $0.422{\pm}.003$ & $0.589{\pm}.057$ & $0.083{\pm}.007$ & $0.426{\pm}.018$ & $\mathbf{1.6 \times 10^{-11}}$ & $0$ pen.\ tuning \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{(d) Rescaled \texttt{Symile} Multilinear Inner Product (MIP) Logit-Scaling Audit ($d{=}256$)}} \\
+\textbf{Dataset / Logit Scale} & \textbf{Pair.\ R@1} & \textbf{MIP R@1} & \textbf{MIP R@5} & \textbf{Pair.\ ZS} & \textbf{MIP ZS@1} & \textbf{MIP ZS@5} \\
+\midrule
+FL8k ($M{=}3$): $d^{(M-1)/2}$ & $0.002{\pm}.001$ & $0.079{\pm}.002$ & $0.232{\pm}.006$ & -- & -- & -- \\
+FL8k ($M{=}3$): $d^{(M-2)/2}$ & $0.002{\pm}.001$ & $0.109{\pm}.007$ & $0.308{\pm}.021$ & -- & -- & -- \\
+VGG ($M{=}3$): $d^{(M-1)/2}$ & $0.138{\pm}.006$ & -- & -- & $0.008{\pm}.003$ & $0.401{\pm}.013$ & $0.635{\pm}.026$ \\
+VGG ($M{=}3$): $d^{(M-2)/2}$ & $0.165{\pm}.009$ & -- & -- & $0.026{\pm}.006$ & $0.441{\pm}.011$ & $0.683{\pm}.035$ \\
+MN40 ($M{=}4$): $d^{(M-1)/2}$ & $0.001{\pm}.001$ & $0.520{\pm}.017$ & -- & $0.047{\pm}.004$ & $0.900{\pm}.003$ & $0.983{\pm}.001$ \\
+MN40 ($M{=}4$): $d^{(M-2)/2}$ & $0.002{\pm}.001$ & $0.534{\pm}.025$ & -- & $0.055{\pm}.012$ & $0.903{\pm}.002$ & $0.986{\pm}.001$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{(e) Unconstrained 2-Layer MLP Adapter (\texttt{Linear($d_m,512$)-ReLU-Linear($512,256$)}) vs.\ Matched $d{=}256$ \texttt{Wide-InfoNCE}}} \\
+\textbf{Dataset} & \textbf{Params} & \textbf{Direct} & \textbf{$\Delta$ vs.\ NCE} & \textbf{$k$-NN} & \textbf{Bridge} & \textbf{Hot-Plug} \\
+\midrule
+Flickr8k ($M{=}3$) & $2.55\times$ & $0.209{\pm}.004$ & $-5.3\,$pp & $0.340{\pm}.009$ & $0.160{\pm}.003$ & $0.140{\pm}.005$ \\
+ModelNet40 ($M{=}4$) & $2.77\times$ & $0.896{\pm}.002$ & $+0.7\,$pp & $0.545{\pm}.009$ & $0.832{\pm}.016$ & $0.885{\pm}.003$ \\
+VGGSound ($M{=}3$) & $2.67\times$ & $0.379{\pm}.013$ & $-4.3\,$pp & $0.405{\pm}.026$ & $0.077{\pm}.006$ & $0.370{\pm}.006$ \\
+\bottomrule
+\end{tabular}
+\end{table}

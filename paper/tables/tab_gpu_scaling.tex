@@ -1,0 +1,54 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{NVIDIA RTX A6000 GPU retraction latency, CUDA SVD driver diagnostic, and high-$M$/high-$d$ scaling (mean $\pm$ SD).} Bold marks the best value(s) per column. \textbf{(a1)} Median single-step square ($d \times d$) retraction latency in ms (JAX default TF32, 40 timed reps). \textbf{(a2)} Strict FP32 (\texttt{allow\_tf32=False}) single-call latency including full \textsc{CumNS} ($9\text{q}+4\text{c}$) polar extraction for square ($d \times d$) and wide ($d/2 \times d$) matrices. \textbf{(a3)} Strict-FP32 CUDA SVD driver audit resolving default PyTorch \texttt{gesvdj} Jacobi residual vs.\ exact bidiagonal \texttt{gesvd} and \textsc{CumNS} ($21.9$--$27.2\times$ faster per call). \textbf{(b)} End-to-end GPU training time, R@1, intra-modal $k$-NN@10, and parameters at $M=32$ ($d=256$) and $d=2048$ ($M=4, N=384$); see \cref{tab:app_fairness} for extended-budget $M=32$ baseline tuning.}
+\label{tab:gpu_scaling}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textit{(a1) Single-Step Square ($d \times d$) Retraction Median Latency on RTX A6000 (ms, TF32)}} \\
+\textbf{Dim $d$} & \textbf{1-Step NS} & \textbf{2-Step NS} & \textbf{Cayley} & \textbf{QR} & \textbf{SVD Polar} & \textbf{NS1/SVD} & \textbf{NS1/QR} \\
+\midrule
+$64$ & $\mathbf{0.024}$ & $0.049$ & $0.155$ & $0.256$ & $2.16$ & $\mathbf{90\times}$ & $10.7\times$ \\
+$256$ & $\mathbf{0.036}$ & $0.048$ & $0.475$ & $1.060$ & $14.52$ & $\mathbf{403\times}$ & $29.4\times$ \\
+$512$ & $\mathbf{0.050}$ & $0.071$ & $1.477$ & $2.273$ & $65.21$ & $\mathbf{1{,}307\times}$ & $45.6\times$ \\
+$768$ & $\mathbf{0.090}$ & $0.146$ & $2.540$ & $3.763$ & $102.67$ & $\mathbf{1{,}146\times}$ & $42.0\times$ \\
+$1{,}024$ & $\mathbf{0.130}$ & $0.233$ & $3.425$ & $5.283$ & $140.59$ & $\mathbf{1{,}080\times}$ & $40.6\times$ \\
+$2{,}048$ & $\mathbf{0.808}$ & $1.819$ & $8.996$ & $13.238$ & $160.12$ & $\mathbf{198\times}$ & $16.4\times$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{(a2) Single-Call Strict-FP32 (\texttt{allow\_tf32=False}) Latency incl.\ CumNS (9q+4c) Polar Extraction (ms)}} \\
+\textbf{Shape} & \textbf{1-Step NS} & \textbf{2-Step NS} & \textbf{CumNS (9q+4c)} & \textbf{QR} & \textbf{SVD Polar} & \textbf{CumNS/SVD} & \textbf{NS1/SVD} \\
+\midrule
+$64{\times}64$ & $\mathbf{0.022}$ & $0.043$ & $\mathbf{0.386}$ & $0.228$ & $1.31$ & $\mathbf{3.4\times}$ & $59\times$ \\
+$256{\times}256$ & $\mathbf{0.023}$ & $0.046$ & $\mathbf{0.390}$ & $0.860$ & $7.71$ & $\mathbf{19.8\times}$ & $332\times$ \\
+$512{\times}512$ & $\mathbf{0.062}$ & $0.115$ & $\mathbf{0.979}$ & $2.035$ & $21.86$ & $\mathbf{22.3\times}$ & $353\times$ \\
+$1024{\times}1024$ & $\mathbf{0.267}$ & $0.578$ & $\mathbf{5.172}$ & $4.765$ & $77.70$ & $\mathbf{15.0\times}$ & $291\times$ \\
+$128{\times}256$ & $\mathbf{0.024}$ & $0.045$ & $\mathbf{0.415}$ & $0.393$ & $3.66$ & $\mathbf{8.8\times}$ & $151\times$ \\
+$256{\times}512$ & $\mathbf{0.029}$ & $0.061$ & $\mathbf{0.489}$ & $1.201$ & $8.28$ & $\mathbf{16.9\times}$ & $290\times$ \\
+$512{\times}1024$ & $\mathbf{0.104}$ & $0.214$ & $\mathbf{1.780}$ & $2.753$ & $22.93$ & $\mathbf{12.9\times}$ & $219\times$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{(a3) Strict-FP32 CUDA SVD Driver Audit (\texttt{gesvdj} Default vs.\ Exact \texttt{gesvd} vs.\ CumNS 9q+4c)}} \\
+\textbf{Shape} & \textbf{gesvdj ms} & \textbf{gesvdj oErr} & \textbf{gesvd ms} & \textbf{gesvd oErr} & \textbf{fp64 ms} & \textbf{CumNS ms} & \textbf{vs.\ gesvd} \\
+\midrule
+$256{\times}768$ & $31.79$ & $7.0 \times 10^{-7}$ & $15.64$ & $1.7 \times 10^{-9}$ & $152.9$ & $\mathbf{0.57}$ & $\mathbf{27.2\times}$ \\
+$768{\times}768$ & $118.77$ & $5.1 \times 10^{-5}$ & $65.50$ & $1.5 \times 10^{-8}$ & $938.9$ & $\mathbf{2.49}$ & $\mathbf{26.3\times}$ \\
+$1024{\times}1024$ & $214.16$ & $1.2 \times 10^{-4}$ & $112.86$ & $2.9 \times 10^{-8}$ & $1503.0$ & $\mathbf{5.15}$ & $\mathbf{21.9\times}$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{(b) End-to-End RTX A6000 GPU Scaling: High-$M$ ($M=32, d=256$) and High-$d$ ($d=2048, M=4$)}} \\
+ & \multicolumn{4}{c}{\textbf{$M{=}32, d{=}256$}} & \multicolumn{3}{c}{\textbf{$d{=}2048, M{=}4$}} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-8}
+\textbf{Method} & \textbf{Time} & \textbf{R@1} & \textbf{$k$-NN} & \textbf{Params} & \textbf{Time} & \textbf{R@1} & \textbf{$k$-NN} \\
+\midrule
+Pairwise CLIP (dual) & $80.87$s & $0.765$ & $0.625$ & 48.76M & -- & -- & -- \\
+Pairwise CLIP (shared) & $6.21$s & $0.575$ & $0.631$ & 1.57M & $2.69$s & $0.995$ & $0.583$ \\
+CentroBind & $7.44$s & $0.375$ & $0.628$ & 1.57M & $2.80$s & $0.998$ & $0.588$ \\
+Symile & $13.58$s & $0.102$ & $0.690$ & 1.57M & $\mathbf{2.60}$s & $\mathbf{1.000}$ & $0.616$ \\
+GRAM & $6.54$s & $0.029$ & $0.753$ & 1.57M & $2.65$s & $0.284$ & $0.507$ \\
+GPA (batch SVD) & $3.64$s & $\mathbf{1.000}$ & $\mathbf{1.000}$ & 1.57M & $40.27$s & $0.755$ & $\mathbf{1.000}$ \\
+\midrule
+\OrthoSphere{} (QR) & $12.93$s & $\mathbf{1.000}$ & $\mathbf{1.000}$ & 1.57M & $14.76$s & $0.750$ & $\mathbf{1.000}$ \\
+\OrthoSphereOnline{} (GPU) & $\mathbf{1.49}$s & $0.991$ & $0.999$ & 1.57M & $5.40$s & $0.463$ & $\mathbf{1.000}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

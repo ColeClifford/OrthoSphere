@@ -1,0 +1,25 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Scale-consistency check on compact CPU subsets ($d=512$, 5 seeds, mean $\pm$ SD): Flickr8k-Audio ($2{,}000/1{,}000$) and ModelNet40-4Mod ($2{,}400/1{,}200$).} Bold marks strictly the best value(s) per column.}
+\label{tab:app_cpu_subsets}
+\scriptsize
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Flickr8k ($d{=}512$)}} & \multicolumn{2}{c}{\textbf{MN40 ($d{=}512$)}} & \textbf{MN40 Bridge} & \textbf{Hot-Plug} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Method} & \textbf{R@1} & \textbf{$k$-NN} & \textbf{ZS@1} & \textbf{$k$-NN} & \textbf{3D$\to$Txt@1} & \textbf{New 3D@1} \\
+\midrule
+Pairwise CLIP (shared) & $0.122 \pm 0.003$ & $0.456$ & $0.804 \pm 0.006$ & $0.675$ & $0.743 \pm 0.013$ & $0.841 \pm 0.005$ \\
+Anchor-CLIP (Text) & $\mathbf{0.139 \pm 0.001}$ & $0.613$ & $\mathbf{0.807 \pm 0.002}$ & $0.704$ & $0.028 \pm 0.010$ & $\mathbf{0.898 \pm 0.002}$ \\
+CentroBind & $0.122 \pm 0.003$ & $0.446$ & $0.702 \pm 0.012$ & $0.670$ & $0.686 \pm 0.020$ & $0.833 \pm 0.004$ \\
+Symile & $0.109 \pm 0.002$ & $0.611$ & $0.752 \pm 0.003$ & $0.799$ & $0.669 \pm 0.022$ & $0.855 \pm 0.007$ \\
+Unconstrained MLP & $0.109 \pm 0.002$ & $0.365$ & $0.790 \pm 0.006$ & $0.613$ & $0.730 \pm 0.025$ & -- \\
+GPA (batch SVD) & $0.117 \pm 0.000$ & $\mathbf{1.000}$ & $0.716 \pm 0.000$ & $\mathbf{1.000}$ & $\mathbf{0.858 \pm 0.000}$ & $0.882 \pm 0.000$ \\
+\midrule
+\OrthoSphere{} (QR) & $0.103 \pm 0.004$ & $\mathbf{1.000}$ & $0.707 \pm 0.005$ & $\mathbf{1.000}$ & $0.837 \pm 0.004$ & $0.870 \pm 0.006$ \\
+\OrthoSphereOnline{} & $0.076 \pm 0.003$ & $\mathbf{1.000}$ & $0.693 \pm 0.005$ & $\mathbf{1.000}$ & $0.714 \pm 0.013$ & $0.849 \pm 0.004$ \\
+\bottomrule
+\end{tabular}
+\end{table}

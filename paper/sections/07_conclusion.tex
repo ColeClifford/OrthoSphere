@@ -1,0 +1,18 @@
+\section{Limitations, Broader Impacts, and Conclusion}
+\label{sec:conclusion}
+
+\paragraph{Limitations.}
+Five concrete boundaries scope this work:
+(1)~\textbf{Scale and linear-head regime:} Our offline benchmarks use $2.4\text{k}$--$9.8\text{k}$ frozen training samples (VGGSound has $3{,}044$ clips across $306$ classes); web-scale validation ($\ge 10^5$ clips) remains future work, and orthogonal regularization is strongest in low-data or multi-modal bridging regimes.
+(2)~\textbf{Wide $k$-NN distortion and offline loss split:} Discarding $(d_m - d)$ nuisance directions plus hyperspherical renormalization lowers Flickr8k raw $k$-NN ($1.000 \to 0.413$--$0.476$), no single offline objective dominates every metric (\texttt{Wide-QR} leads Flickr8k \texttt{Sem@5}/$\text{A}\to\text{I}$ bridging, \texttt{Wide-InfoNCE} leads ModelNet40/VGGSound ZS@1, \texttt{CLIP-Shared} edges Flickr8k R@1, batch \texttt{GPA} leads offline ModelNet40 bridging), and $1/d$-scaled \texttt{Soft-Ortho+InfoNCE} approaches strict Stiefel offline without QR backpropagation.
+(3)~\textbf{Stateless vs.\ stateful streaming and open theory:} Stateless 1-step \OrthoSphereOnline{} and \textsc{Online-Landing} use $0\,$MB state and satisfy Theorem~\ref{prop:ns_basin}, yet trail stateful \textsc{CumNS} on realistic streams; conversely, \textsc{CumNS} requires $O(d d_m)$ state ($2.25$--$11\,$MB), and \cref{prop:cum_ns} Part~3 assumes stationary fixed anchors (moving-centroid and \textsc{CumNS-EMA} convergence remain open).
+(4)~\textbf{Gating and vigilance:} Oracle-free \texttt{no-gt} \textsc{CumNS} stays within $0.2$--$0.5\,$pp of metadata gating even under $35\%$ coherent distractors, whereas causal \texttt{self}-gating trails \texttt{no-gt} by $1.2$--$6.5\,$pp; ART vigilance $\tau_{\mathrm{vig}}$ also requires task calibration when enabled.
+(5)~\textbf{High-$d$ underdetermination:} Full $O(d^2)$ orthogonal maps underdetermine when $d \gg N$ (\cref{tab:gpu_scaling}), motivating structured Stiefel factorizations.
+
+\paragraph{Broader Impacts.}
+\emph{Positive:} Backprop-free, zero-SVD, replay-free \textsc{CumNS} lowers compute/memory barriers for on-device continual alignment without retaining raw user media.
+\emph{Negative:} Orthogonal maps preserve frozen encoder neighborhoods directly, inheriting any demographic or semantic biases from upstream backbones, and easier zero-shot cross-modal linking can raise privacy risks on identifiable media without consent or bias auditing.
+
+\paragraph{Conclusion.}
+\OrthoSphere{} unifies tall/square and wide Stiefel alignment with backprop-free, replay-free, zero-SVD continual streaming under exact contraction, descent, spectral-cutoff, near-isometry, and uniformity guarantees (\cref{prop:ns_basin,cor:online_descent,prop:cum_ns,prop:isometry,prop:collapse}).
+Across Flickr8k-Large, ModelNet40-Full, and VGGSound at one validation-selected $d^*{=}256$, wide Stiefel maps deliver strong bridging, probes, and frozen hot-plugging, while oracle-free \textsc{CumNS} matches exact strict-FP32 \texttt{gesvd} SVD at $3.9$--$9.3\times$ stream speedups ($21.9$--$27.2\times$/call; $3.3$--$15.2\times$ tighter orthogonality), sweeps all three benchmarks vs.\ byte-matched AdamW replay, and tracks sensor drift via \textsc{CumNS-EMA}.

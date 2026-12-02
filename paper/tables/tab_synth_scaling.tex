@@ -1,0 +1,25 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Controlled CPU scaling in modality count $M$ ($d=16$) and dimension $d=512$ ($M=4$, 5 seeds, mean $\pm$ SD).} Bold marks strictly the best value(s) per column. Parameters and wall-clock time shown for $M=32$ ($d=16$). GRAM (native vol.) reports $M$-way Gramian volume R@1 ($\det G \equiv 0$ whenever $M > d$).}
+\label{tab:synth_scaling}
+\scriptsize
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{$M{=}4$ R@1} & \textbf{$M{=}16$ R@1} & \textbf{$M{=}32$ R@1} & \textbf{Time (s)} & \textbf{Params} & \textbf{$d{=}512$ R@1} & \textbf{$d{=}512$ $k$-NN} \\
+\midrule
+Pairwise CLIP (dual) & $0.968$ & $0.981$ & $0.980 \pm 0.003$ & $3.80$ & $253{,}953$ & $\mathbf{1.000 \pm 0.000}$ & $0.790$ \\
+Pairwise CLIP (shared) & $0.982$ & $\mathbf{1.000}$ & $\mathbf{1.000 \pm 0.000}$ & $3.83$ & $8{,}193$ & $\mathbf{1.000 \pm 0.000}$ & $0.793$ \\
+Anchor-CLIP & $0.934$ & $0.937$ & $0.925 \pm 0.019$ & $3.31$ & $8{,}193$ & $\mathbf{1.000 \pm 0.000}$ & $0.846$ \\
+CentroBind & $0.862$ & $0.878$ & $0.943 \pm 0.028$ & $5.17$ & $8{,}193$ & $\mathbf{1.000 \pm 0.000}$ & $0.796$ \\
+Symile & $\mathbf{1.000}$ & $0.120$ & $0.115 \pm 0.010$ & $6.39$ & $8{,}193$ & $\mathbf{1.000 \pm 0.000}$ & $0.799$ \\
+GRAM (cosine) & $0.144$ & $0.031$ & $0.085 \pm 0.007$ & $4.73$ & $8{,}193$ & $0.275 \pm 0.032$ & $0.759$ \\
+GRAM (native vol.) & $0.998$ & $0.873$ & $0.083 \pm 0.000$ & -- & -- & $\mathbf{1.000 \pm 0.000}$ & -- \\
+GPA (batch SVD) & $\mathbf{1.000}$ & $\mathbf{1.000}$ & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{0.07}$ & $8{,}192$ & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000}$ \\
+\midrule
+\OrthoSphere{} (QR) & $\mathbf{1.000}$ & $\mathbf{1.000}$ & $0.998 \pm 0.004$ & $3.36$ & $8{,}192$ & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000}$ \\
+\OrthoSphereOnline{} & $\mathbf{1.000}$ & $\mathbf{1.000}$ & $\mathbf{1.000 \pm 0.000}$ & $1.43$ & $8{,}192$ & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

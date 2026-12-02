@@ -1,0 +1,43 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Supplementary asynchronous streaming audit across ModelNet40-Full, Flickr8k-Large, and VGGSound (RTX A6000, $n=5$, mean $\pm$ SD).} Supplements \cref{tab:async_streaming} with FIFO $Q{=}64$ (\texttt{no-gt} \& \texttt{meta}), stateless $0\,$MB transposed Wide \textsc{Online-Landing} \eqref{eq:online_landing} and 1-step \OrthoSphereOnline{}, oracle-free \texttt{self}-gating, $\gamma_{\mathrm{rel}}{=}5{\times}10^{-3}$, and default PyTorch \texttt{gesvdj} SVD.}
+\label{tab:app_streaming_full}
+\scriptsize
+\renewcommand{\arraystretch}{1.02}
+\setlength{\tabcolsep}{1.25pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textit{(a) ModelNet40-Full Additional Streaming Rows}} \\
+\textbf{Streaming Method} & \textbf{MB} & \textbf{ZS@1} & \textbf{3D$\to$T@1} & \textbf{Fgt $\downarrow$} & \textbf{ws1NN} & \textbf{Ortho} & \textbf{Time} \\
+\midrule
+Contr.-AdamW (FIFO $Q{=}64, d{=}256$, \texttt{no-gt}) & $0.25$ & $0.350{\pm}.030$ & $0.452{\pm}.047$ & $+0.316{\pm}.044$ & $0.815{\pm}.004$ & $2.2 \times 10^{6}$ & $5.5$s \\
+Contr.-AdamW (FIFO $Q{=}64, d{=}768$, \texttt{meta}) & $0.75$ & $0.318{\pm}.039$ & $0.377{\pm}.037$ & $+0.334{\pm}.057$ & $0.806{\pm}.006$ & $1.8 \times 10^{7}$ & $5.1$s \\
+Online-Landing (Wide $d{=}256$, $0\,$MB) & $0.00$ & $0.454{\pm}.026$ & $0.676{\pm}.025$ & $+0.500{\pm}.030$ & $0.842{\pm}.002$ & $2.9 \times 10^{-6}$ & $4.5$s \\
+Ortho-Online (1-NS, $d{=}256$, $0\,$MB) & $0.00$ & $0.477{\pm}.022$ & $0.686{\pm}.026$ & $+0.463{\pm}.041$ & $0.841{\pm}.002$ & $7.5 \times 10^{-7}$ & $3.7$s \\
+Online-Landing (Full $d{=}768$, $0\,$MB) & $0.00$ & $0.476{\pm}.018$ & $0.725{\pm}.034$ & $+0.474{\pm}.034$ & $0.845{\pm}.002$ & $9.1 \times 10^{-6}$ & $6.2$s \\
+\textsc{CumNS} (Wide $d{=}256$, \texttt{self}) & $2.62$ & $0.647{\pm}.028$ & $0.837{\pm}.014$ & $+0.187{\pm}.042$ & $0.841{\pm}.002$ & $3.5 \times 10^{-10}$ & $3.4$s \\
+\textsc{CumNS} (Full $d{=}768$, \texttt{self}) & $7.88$ & $0.633{\pm}.020$ & $0.817{\pm}.015$ & $+0.180{\pm}.050$ & $0.845{\pm}.001$ & $6.2 \times 10^{-10}$ & $4.3$s \\
+\textsc{CumNS} (Full $d{=}768, \gamma_{\mathrm{rel}}{=}5{\times}10^{-3}$) & $7.88$ & $0.692{\pm}.029$ & $0.879{\pm}.017$ & $+0.183{\pm}.046$ & $0.845{\pm}.001$ & $4.0 \times 10^{-10}$ & $3.5$s \\
+Online-GPA (\texttt{gesvdj} def., $d{=}768$) & $7.88$ & $0.693{\pm}.028$ & $0.879{\pm}.015$ & $+0.183{\pm}.044$ & $0.845{\pm}.001$ & $5.1 \times 10^{-5}$ & $35.9$s \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{(b) Flickr8k-Large Additional Streaming Rows}} \\
+\textbf{Streaming Method} & \textbf{MB} & \textbf{Mean R@1} & \textbf{Mean R@5} & \textbf{$k$-NN} & \textbf{Buf} & \textbf{Ortho} & \textbf{Time} \\
+\midrule
+Contr.-AdamW (FIFO $Q{=}64, d{=}256$, \texttt{no-gt}) & $0.19$ & $0.101{\pm}.004$ & $0.287{\pm}.005$ & $0.451{\pm}.003$ & $64$ & $2.0 \times 10^{6}$ & $3.26$s \\
+Online-Landing (Wide $d{=}256$, $0\,$MB) & $0.00$ & $0.054{\pm}.003$ & $0.173{\pm}.003$ & $0.473{\pm}.005$ & $0$ & $8.1 \times 10^{-6}$ & $2.80$s \\
+Ortho-Online (1-NS, $d{=}256$, $0\,$MB) & $0.00$ & $0.050{\pm}.004$ & $0.162{\pm}.002$ & $0.466{\pm}.005$ & $0$ & $5.9 \times 10^{-7}$ & $2.34$s \\
+\textsc{CumNS} (Wide $d{=}256$, \texttt{self}) & $2.75$ & $0.098{\pm}.002$ & $0.242{\pm}.003$ & $0.868{\pm}.003$ & $0$ & $4.5 \times 10^{-10}$ & $1.92$s \\
+\textsc{CumNS} (Full $d{=}1024, \gamma_{\mathrm{rel}}{=}5{\times}10^{-3}$) & $11.00$ & $0.109{\pm}.004$ & $0.275{\pm}.003$ & $0.952{\pm}.008$ & $0$ & $1.5 \times 10^{-9}$ & $2.70$s \\
+Online-GPA (\texttt{gesvdj} def., $d{=}1024$) & $11.00$ & $0.109{\pm}.004$ & $0.274{\pm}.004$ & $0.952{\pm}.008$ & $0$ & $9.9 \times 10^{-5}$ & $27.39$s \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{(c) VGGSound Additional Streaming Rows}} \\
+\textbf{Streaming Method} & \textbf{MB} & \textbf{ZS@1} & \textbf{A$\leftrightarrow$V R@5} & \textbf{$k$-NN} & \textbf{Buf} & \textbf{Ortho} & \textbf{Time} \\
+\midrule
+Contr.-AdamW (FIFO $Q{=}64, d{=}256$, \texttt{no-gt}) & $0.19$ & $0.151{\pm}.017$ & $0.326{\pm}.017$ & $0.584{\pm}.004$ & $64$ & $2.1 \times 10^{5}$ & $1.32$s \\
+Online-Landing (Wide $d{=}256$, $0\,$MB) & $0.00$ & $0.106{\pm}.010$ & $0.268{\pm}.010$ & $0.658{\pm}.004$ & $0$ & $8.2 \times 10^{-6}$ & $1.12$s \\
+Ortho-Online (1-NS, $d{=}256$, $0\,$MB) & $0.00$ & $0.093{\pm}.008$ & $0.254{\pm}.006$ & $0.647{\pm}.003$ & $0$ & $1.2 \times 10^{-6}$ & $0.92$s \\
+\textsc{CumNS} (Wide $d{=}256$, \texttt{self}) & $2.25$ & $0.225{\pm}.009$ & $0.411{\pm}.010$ & $0.863{\pm}.002$ & $0$ & $4.1 \times 10^{-10}$ & $0.78$s \\
+Online-GPA (\texttt{gesvdj} def., $d{=}768$) & $6.75$ & $0.264{\pm}.018$ & $0.410{\pm}.010$ & $0.966{\pm}.001$ & $0$ & $5.9 \times 10^{-5}$ & $8.79$s \\
+\bottomrule
+\end{tabular}
+\end{table}

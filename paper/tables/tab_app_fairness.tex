@@ -1,0 +1,27 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Baseline fairness audit on RTX A6000 (mean $\pm$ SD).} \textbf{(a)} Sweeping $\mathrm{lr} \in \{3{\times}10^{-3}, 10^{-2}, 3{\times}10^{-2}\} \times \{400, 800\}$ steps at $M=32, d=256$ (3 seeds) confirms high-$M$ degradation of CLIP-Shared and CentroBind is intrinsic overfitting. \textbf{(b)} Converged $1{,}500$-step deduplicated $d{=}256$ ($n{=}5$) native \texttt{GRAM} Gramian volume scoring across all 3 benchmarks: fusing all views simultaneously reaches strong joint volume scores ($0.914$ 4-way MN40, $0.490$ 3-way VGGSound, $0.195$ 3-way Flickr8k), whereas pairwise ($|\cos|$) retrieval stays far lower ($0.506 / 0.341 / 0.099$) because \texttt{GRAM} optimizes joint parallelotope volume rather than pairwise cosine.}
+\label{tab:app_fairness}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textit{(a) $M=32, d=256$ Learning-Rate and Step-Budget Fairness Sweep ($n=3$)}} \\
+\textbf{Method / Best Setting} & \textbf{Mean R@1} & \textbf{$k$-NN@10} & \textbf{Time (s)} & \textbf{Verdict} \\
+\midrule
+\OrthoSphere{} (QR, $\mathrm{lr}{=}2{\times}10^{-2}, 200$ steps) & $\mathbf{1.000 \pm 0.000}$ & $\mathbf{1.000}$ & $12.96$ & Exact isometry \\
+CLIP-Shared (best: $\mathrm{lr}{=}3{\times}10^{-3}, 400$ steps) & $0.528 \pm 0.018$ & $0.627$ & $10.81$ & Best of 6 cfgs \\
+CLIP-Shared ($\mathrm{lr}{=}10^{-2}, 800$ steps) & $0.470 \pm 0.011$ & $0.616$ & $20.19$ & Overfits at 800 \\
+CentroBind (best: $\mathrm{lr}{=}3{\times}10^{-2}, 400$ steps) & $0.447 \pm 0.030$ & $0.664$ & $11.92$ & Best of 6 cfgs \\
+CentroBind ($\mathrm{lr}{=}3{\times}10^{-2}, 800$ steps) & $0.430 \pm 0.026$ & $0.662$ & $21.63$ & Overfits at 800 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{(b) Converged $1{,}500$-Step Deduplicated \texttt{GRAM} ($d{=}256$, $n{=}5$) Native Volume vs.\ Pairwise Scoring}} \\
+\textbf{Dataset} & \textbf{Signed Cos} & \textbf{2-Way $|\cos|$} & \textbf{3-Way Vol.} & \textbf{All-View Vol.} \\
+\midrule
+ModelNet40 ($M{=}4$, ZS@1) & $0.275{\pm}.039$ & $0.506{\pm}.027$ & $0.786{\pm}.018$ & $\mathbf{0.914{\pm}.015}$ \\
+Flickr8k ($M{=}3$, R@1) & $0.045{\pm}.054$ & $0.099{\pm}.017$ & -- & $\mathbf{0.195{\pm}.035}$ \\
+VGGSound ($M{=}3$, ZS@1) & $0.184{\pm}.090$ & $0.341{\pm}.012$ & -- & $\mathbf{0.490{\pm}.027}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,50 @@
+\begin{table}[t]
+\centering
+\caption{\textbf{Converged offline benchmarks at validation-selected $(d^*{=}256, \lambda^*{=}0.35)$ (RTX A6000, $1{,}500$ steps, $n{=}5$, mean $\pm$ SD).} Bold marks best displayed row and tied rows (paired-$t$ $p \ge 0.05$). Deduplicated class-prototype loss on ModelNet40/VGGSound. \textbf{Hot-Plug} freezes base heads ($0.000$ drift; FT loses $\Delta\text{R@1}=-0.113$ / $\Delta\text{ZS}=-0.199,-0.116$; full audit in \cref{tab:app_offline_audit,tab:app_vggsound}).}
+\label{tab:public_main}
+\scriptsize
+\renewcommand{\arraystretch}{0.98}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{(a) Flickr8k-Large ($M=3$: DINOv2-L, Whisper-S, BGE-L; raw Sem@5 $=0.091$; Full $d=1024$)}} \\
+\textbf{Method} & \textbf{Direct R@1} & \textbf{Sem@5} & \textbf{Br.\ A$\to$I} & \textbf{Br.\ I$\to$A} & \textbf{Hot-Plug} & \textbf{$k$-NN} \\
+\midrule
+CLIP-Shared ($d{=}256$) & $\mathbf{0.274{\pm}.003}$ & $0.153{\pm}.001$ & $\mathbf{0.083{\pm}.005}$ & $\mathbf{0.090{\pm}.002}$ & $\mathbf{0.181{\pm}.004}$ & $0.416{\pm}.005$ \\
+CentroBind ($d{=}256$) & $\mathbf{0.275{\pm}.003}$ & $0.147{\pm}.002$ & $0.080{\pm}.005$ & $\mathbf{0.087{\pm}.005}$ & $\mathbf{0.181{\pm}.004}$ & $0.415{\pm}.009$ \\
+MAXVAR-GCCA ($d{=}256$) & $0.186{\pm}.000$ & $0.088{\pm}.000$ & $0.000{\pm}.000$ & $0.000{\pm}.000$ & $0.080{\pm}.000$ & $0.750{\pm}.002$ \\
+Wide GPA ($d{=}256$) & $0.181{\pm}.001$ & $0.092{\pm}.000$ & $0.028{\pm}.001$ & $0.053{\pm}.002$ & $0.084{\pm}.001$ & $0.902{\pm}.001$ \\
+Soft-Ortho+NCE ($d{=}256$) & $\mathbf{0.274{\pm}.003}$ & $0.153{\pm}.001$ & $0.082{\pm}.004$ & $\mathbf{0.090{\pm}.003}$ & $\mathbf{0.180{\pm}.002}$ & $0.417{\pm}.005$ \\
+\midrule
+\OrthoSphere{} (Rigid Full) & $0.174{\pm}.001$ & $0.091{\pm}.000$ & $0.029{\pm}.003$ & $0.044{\pm}.005$ & $0.082{\pm}.002$ & $\mathbf{1.000{\pm}.000}$ \\
+\OrthoSphere{}-Wide-QR ($d{=}256$) & $0.234{\pm}.001$ & $\mathbf{0.154{\pm}.001}$ & $\mathbf{0.090{\pm}.003}$ & $0.085{\pm}.002$ & $0.150{\pm}.004$ & $0.413{\pm}.013$ \\
+\OrthoSphere{}-Wide-NCE ($d{=}256$) & $0.262{\pm}.002$ & $0.141{\pm}.001$ & $0.065{\pm}.008$ & $0.077{\pm}.006$ & $\mathbf{0.171{\pm}.005}$ & $0.476{\pm}.010$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{(b) ModelNet40-Full ($M=4$: DINOv2-B, ConvNeXt-T, Uni3D-S, BGE-B; raw Lin.\ Probe $=0.883$; Full $d=768$)}} \\
+\textbf{Method} & \textbf{Direct ZS@1} & \textbf{Lin.\ Probe} & \textbf{Br.\ 3D$\to$T} & \textbf{Hot-Plug 3D} & \textbf{Direct R@1} & \textbf{$k$-NN} \\
+\midrule
+CLIP-Shared ($d{=}256$) & $\mathbf{0.887{\pm}.002}$ & $0.877{\pm}.002$ & $0.830{\pm}.013$ & $0.825{\pm}.005$ & $0.571{\pm}.004$ & $0.632{\pm}.007$ \\
+CentroBind ($d{=}256$) & $0.877{\pm}.001$ & $0.878{\pm}.003$ & $0.853{\pm}.010$ & $0.899{\pm}.002$ & $\mathbf{0.583{\pm}.002}$ & $0.571{\pm}.005$ \\
+MAXVAR-GCCA ($d{=}256$) & $0.794{\pm}.000$ & $0.848{\pm}.000$ & $0.002{\pm}.000$ & $0.767{\pm}.000$ & $0.269{\pm}.000$ & $0.862{\pm}.002$ \\
+Wide GPA ($d{=}256$) & $0.767{\pm}.000$ & $0.869{\pm}.000$ & $\mathbf{0.904{\pm}.000}$ & $\mathbf{0.904{\pm}.000}$ & $0.285{\pm}.000$ & $0.965{\pm}.001$ \\
+Soft-Ortho+NCE ($d{=}256$) & $\mathbf{0.887{\pm}.001}$ & $0.880{\pm}.001$ & $0.839{\pm}.010$ & $0.833{\pm}.005$ & $\mathbf{0.580{\pm}.003}$ & $0.645{\pm}.007$ \\
+\midrule
+\OrthoSphere{} (Rigid Full) & $0.770{\pm}.002$ & $\mathbf{0.883{\pm}.000}$ & $0.901{\pm}.001$ & $\mathbf{0.903{\pm}.003}$ & $0.279{\pm}.002$ & $\mathbf{1.000{\pm}.000}$ \\
+\OrthoSphere{}-Wide-QR ($d{=}256$) & $0.821{\pm}.002$ & $0.866{\pm}.002$ & $0.866{\pm}.004$ & $0.874{\pm}.002$ & $0.296{\pm}.003$ & $0.678{\pm}.007$ \\
+\OrthoSphere{}-Wide-NCE ($d{=}256$) & $\mathbf{0.890{\pm}.001}$ & $\mathbf{0.882{\pm}.001}$ & $0.839{\pm}.017$ & $0.875{\pm}.009$ & $0.558{\pm}.004$ & $0.681{\pm}.007$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{(c) VGGSound Natural Audio--Video--Text ($M=3$: DINOv2-B, AST, BGE-B; 306 classes; raw Lin.\ Probe $=0.428$)}} \\
+\textbf{Method} & \textbf{Direct ZS@1} & \textbf{Lin.\ Probe} & \textbf{Br.\ A$\leftrightarrow$V} & \textbf{Hot-Plug A} & \textbf{Direct A$\leftrightarrow$V} & \textbf{$k$-NN} \\
+\midrule
+CLIP-Shared ($d{=}256$) & $0.393{\pm}.007$ & $0.410{\pm}.003$ & $0.074{\pm}.003$ & $\mathbf{0.392{\pm}.013}$ & $0.133{\pm}.008$ & $0.486{\pm}.051$ \\
+CentroBind ($d{=}256$) & $0.403{\pm}.005$ & $0.412{\pm}.004$ & $0.079{\pm}.003$ & $\mathbf{0.410{\pm}.007}$ & $0.151{\pm}.003$ & $0.501{\pm}.048$ \\
+MAXVAR-GCCA ($d{=}256$) & $0.382{\pm}.000$ & $0.397{\pm}.000$ & $0.006{\pm}.000$ & $0.302{\pm}.000$ & $0.159{\pm}.000$ & $0.824{\pm}.001$ \\
+Wide GPA ($d{=}256$) & $0.409{\pm}.002$ & $0.412{\pm}.002$ & $\mathbf{0.103{\pm}.001}$ & $\mathbf{0.415{\pm}.001}$ & $\mathbf{0.177{\pm}.001}$ & $0.888{\pm}.001$ \\
+Soft-Ortho+NCE ($d{=}256$) & $0.410{\pm}.004$ & $0.411{\pm}.008$ & $0.081{\pm}.006$ & $\mathbf{0.407{\pm}.009}$ & $0.147{\pm}.006$ & $0.526{\pm}.042$ \\
+\midrule
+\OrthoSphere{} (Rigid Full) & $\mathbf{0.418{\pm}.006}$ & $\mathbf{0.428{\pm}.000}$ & $\mathbf{0.102{\pm}.004}$ & $\mathbf{0.408{\pm}.015}$ & $0.162{\pm}.004$ & $\mathbf{1.000{\pm}.000}$ \\
+\OrthoSphere{}-Wide-QR ($d{=}256$) & $\mathbf{0.422{\pm}.007}$ & $0.403{\pm}.005$ & $\mathbf{0.101{\pm}.006}$ & $\mathbf{0.409{\pm}.009}$ & $0.141{\pm}.002$ & $0.604{\pm}.011$ \\
+\OrthoSphere{}-Wide-NCE ($d{=}256$) & $\mathbf{0.422{\pm}.003}$ & $0.415{\pm}.005$ & $0.083{\pm}.007$ & $\mathbf{0.426{\pm}.018}$ & $0.156{\pm}.010$ & $0.589{\pm}.057$ \\
+\bottomrule
+\end{tabular}
+\end{table}

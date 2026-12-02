@@ -1,0 +1,27 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Complete 12-method VGGSound natural audio--video--text benchmark ($3{,}044$ clips, $306$ classes, DINOv2-B + AST + BGE-B; RTX A6000, $n=5$ seeds, mean $\pm$ SD).} Bold marks all statistically tied top methods (paired-$t$ $p \ge 0.05$).}
+\label{tab:app_vggsound}
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{1.65pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Method} & \textbf{Direct ZS@1} & \textbf{Lin.\ Probe} & \textbf{Br.\ A$\leftrightarrow$V} & \textbf{Hot-Plug A} & \textbf{Direct A$\leftrightarrow$V} & \textbf{$k$-NN} \\
+\midrule
+CLIP-Shared ($d{=}256$) & $0.393{\pm}.007$ & $0.410{\pm}.003$ & $0.074{\pm}.003$ & $\mathbf{0.392{\pm}.013}$ & $0.133{\pm}.008$ & $0.486{\pm}.051$ \\
+CentroBind ($d{=}256$) & $0.403{\pm}.005$ & $0.412{\pm}.004$ & $0.079{\pm}.003$ & $\mathbf{0.410{\pm}.007}$ & $0.151{\pm}.003$ & $0.501{\pm}.048$ \\
+Symile ($d{=}256$) & $0.080{\pm}.015$ & $0.328{\pm}.011$ & $0.072{\pm}.003$ & $0.380{\pm}.011$ & $0.106{\pm}.007$ & $0.452{\pm}.017$ \\
+GRAM ($d{=}256$) & $0.341{\pm}.012$ & $0.381{\pm}.008$ & $0.052{\pm}.005$ & $0.292{\pm}.007$ & $0.098{\pm}.004$ & $0.442{\pm}.023$ \\
+MAXVAR-GCCA (Full) & $0.385{\pm}.000$ & $0.414{\pm}.000$ & $0.001{\pm}.000$ & $0.305{\pm}.000$ & $0.147{\pm}.000$ & $0.868{\pm}.001$ \\
+MAXVAR-GCCA ($d{=}256$) & $0.382{\pm}.000$ & $0.397{\pm}.000$ & $0.006{\pm}.000$ & $0.302{\pm}.000$ & $0.159{\pm}.000$ & $0.824{\pm}.001$ \\
+GPA (Full SVD) & $0.411{\pm}.000$ & $\mathbf{0.428{\pm}.000}$ & $\mathbf{0.104{\pm}.003}$ & $\mathbf{0.419{\pm}.000}$ & $0.168{\pm}.000$ & $\mathbf{1.000{\pm}.000}$ \\
+Wide GPA ($d{=}256$) & $0.409{\pm}.002$ & $0.412{\pm}.002$ & $\mathbf{0.103{\pm}.001}$ & $\mathbf{0.415{\pm}.001}$ & $\mathbf{0.177{\pm}.001}$ & $0.888{\pm}.001$ \\
+Soft-Ortho+NCE ($d{=}256$) & $0.410{\pm}.004$ & $0.411{\pm}.008$ & $0.081{\pm}.006$ & $\mathbf{0.407{\pm}.009}$ & $0.147{\pm}.006$ & $0.526{\pm}.042$ \\
+\midrule
+\OrthoSphere{} (Rigid Full) & $\mathbf{0.418{\pm}.006}$ & $\mathbf{0.428{\pm}.000}$ & $\mathbf{0.102{\pm}.004}$ & $\mathbf{0.408{\pm}.015}$ & $0.162{\pm}.004$ & $\mathbf{1.000{\pm}.000}$ \\
+\OrthoSphere{}-Wide-QR ($d{=}256$) & $\mathbf{0.422{\pm}.007}$ & $0.403{\pm}.005$ & $\mathbf{0.101{\pm}.006}$ & $\mathbf{0.409{\pm}.009}$ & $0.141{\pm}.002$ & $0.604{\pm}.011$ \\
+\OrthoSphere{}-Wide-NCE ($d{=}256$) & $\mathbf{0.422{\pm}.003}$ & $0.415{\pm}.005$ & $0.083{\pm}.007$ & $\mathbf{0.426{\pm}.018}$ & $0.156{\pm}.010$ & $0.589{\pm}.057$ \\
+\bottomrule
+\end{tabular}
+\end{table}

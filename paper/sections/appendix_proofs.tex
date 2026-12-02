@@ -1,0 +1,225 @@
+\section{Complete Theoretical Proofs and Extended Derivations}\label{app:proofs}
+
+This appendix provides complete proofs of \cref{prop:ns_basin}, \cref{cor:online_descent}, \cref{prop:cum_ns}, \cref{prop:isometry}, and \cref{prop:collapse}, together with the attenuated-input analysis (\cref{rem:general_beta}), the Beta-quantile uniform-sphere derivation (\cref{app:beta_deriv}), and a remark on deterministic dyadic real MUB initialization (\cref{app:mub_remark}).
+Every inequality, identity, and adversarial sharpness sweep below is numerically verified in the standalone supplementary script \texttt{experiments/verify\_theory.py}.
+
+\subsection{Proof of Theorem~\ref{prop:ns_basin}, Remark~\ref{rem:general_beta}, and Corollary~\ref{cor:online_descent}}\label{app:proof_prop3}
+
+\begin{proof}[Proof of \cref{prop:ns_basin}]
+Drop the modality index $m$ and write $R_t \in \R^{d \times d_m}$ with $r := \min(d, d_m)$.
+If $g_t \le \tau_{\mathrm{act}}$, then $\gamma_t = 0$ in \emph{both} \eqref{eq:online_delta} and \eqref{eq:online_ns}, so $R_{t+1} = R_t$ trivially preserves every singular value.
+Assume $\gamma_t = 1$ with $g_t \in (0, 1]$, $x_t \in \Sphere[d_m-1]$ ($\normtwo{x_t} = 1$), and $\normtwo{\bmu_t} \le 1$, and define
+\begin{equation*}
+  a_t := \frac{\eta g_t}{\normtwo{x_t}^2 + \phi} = \frac{\eta g_t}{1 + \phi} \in (0, a], \qquad a := \frac{\eta}{1 + \phi} \le 1.
+\end{equation*}
+
+\emph{Step 1: Exact upper and lower singular-value bounds on $\Rtilde_t$ (tall, square, and wide).}
+Factor the shrinking rank-1 projector along $x_t$ out of \eqref{eq:online_delta}:
+\begin{equation}\label{eq:proof3_decomp}
+  \Rtilde_t = R_t + a_t (\bmu_t - R_t x_t) x_t^\top
+  = R_t\bigl(I_{d_m} - a_t x_t x_t^\top\bigr) + a_t\,\bmu_t x_t^\top.
+\end{equation}
+The symmetric matrix $A_t := I_{d_m} - a_t x_t x_t^\top$ has eigenvalues $1$ (multiplicity $d_m - 1$) and $1 - a_t \in [0, 1]$ (multiplicity $1$), so $(1 - a_t)\normtwo{w} \le \normtwo{A_t w} \le \normtwo{w}$ for all $w \in \R^{d_m}$.
+\begin{itemize}
+  \item \textbf{Tall or square ($d \ge d_m$):} For any unit $v \in \Sphere[d_m-1]$, let $u := |\inner{x_t}{v}| \in [0, 1]$. Since $\normtwo{A_t v} = \sqrt{1 - (2a_t - a_t^2)u^2}$ obeys $1 - a_t u \le \normtwo{A_t v} \le 1$ and $\normtwo{\bmu_t} \le 1$,
+  \begin{align*}
+    \normtwo{\Rtilde_t v} &\le \sigma_{\max}(R_t)\normtwo{A_t v} + a_t u\normtwo{\bmu_t} \le \sigma_{\max}(R_t) + a, \\
+    \normtwo{\Rtilde_t v} &\ge \sigma_{\min}(R_t)(1 - a_t u) - a_t u\normtwo{\bmu_t} \ge (1 - a)\,\sigma_{\min}(R_t) - a.
+  \end{align*}
+  \item \textbf{Wide ($d < d_m$):} Transpose \eqref{eq:proof3_decomp} to $\Rtilde_t^\top = A_t R_t^\top + a_t x_t \bmu_t^\top$. For any unit $u \in \Sphere$, let $w := R_t^\top u \in \R^{d_m}$, so $\sigma_{\min}(R_t) \le \normtwo{w} \le \sigma_{\max}(R_t)$ and $|\inner{\bmu_t}{u}| \le \normtwo{\bmu_t} \le 1$:
+  \begin{align*}
+    \normtwo{\Rtilde_t^\top u} &\le \normtwo{A_t w} + a_t|\inner{\bmu_t}{u}| \le \sigma_{\max}(R_t) + a, \\
+    \normtwo{\Rtilde_t^\top u} &\ge \normtwo{A_t w} - a_t|\inner{\bmu_t}{u}| \ge (1 - a_t)\normtwo{w} - a_t \ge (1 - a)\,\sigma_{\min}(R_t) - a.
+  \end{align*}
+\end{itemize}
+Taking extrema over $v \in \Sphere[d_m-1]$ (tall/square) or $u \in \Sphere$ (wide) yields Part~(1) of \cref{prop:ns_basin} for all matrix shapes.
+
+\emph{Step 2: Singular-value map and quadratic contraction.}
+Let $\Rtilde_t = U \Sigma V^\top$ be a thin SVD with $\Sigma = \diag(\tilde{\sigma}_1,\dots,\tilde{\sigma}_r)$ ($\tilde{\sigma}_k \ge 0$).
+In both branches of \eqref{eq:online_ns}, the cubic term equals $U \Sigma^3 V^\top$, so $R_{t+1} = U\,\diag(f_\beta(\tilde{\sigma}_1),\dots,f_\beta(\tilde{\sigma}_r))\,V^\top$ with $f_\beta(\sigma) := (1 + \beta)\sigma - \beta \sigma^3$.
+At $\beta = \tfrac{1}{2}$, $f_{1/2}(\sigma) = \sigma(\tfrac{3}{2} - \tfrac{1}{2}\sigma^2) > 0 \iff \sigma \in (0, \sqrt{3})$, and $1 - f_{1/2}(\sigma) = \frac{1}{2}(1 - \sigma)^2(2 + \sigma) \ge 0$ for all $\sigma \ge 0$.
+Since $f'_{1/2}(\sigma) = \frac{3}{2}(1 - \sigma^2)$, $f_{1/2}$ is strictly increasing on $(0, 1]$ with maximum $f_{1/2}(1) = 1$ and strictly decreasing on $[1, \sqrt{3})$, mapping $(0, \sqrt{3})$ into $(0, 1]$.
+
+\emph{Step 3: Infinite-horizon invariant interval $[1 - \varepsilon_*(a), 1]$ and exact threshold $a_{\max} = \frac{1}{9}$.}
+Induct on $t \ge 0$. At $t = 0$, $R_0 \in \mathcal{S}(d_m, d)$ has $\sigma_k(R_0) = 1 \in [1 - \varepsilon, 1]$.
+Assuming $\sigma_k(R_t) \in [1 - \varepsilon, 1]$ for all $k$, Part~(1) places every $\tilde{\sigma}_k$ in $[\underline{\sigma}, \overline{\sigma}]$ with $\underline{\sigma} := 1 - \delta$, $\delta := \varepsilon + a(2 - \varepsilon)$, and $\overline{\sigma} := 1 + a$.
+Solving $\delta = \varepsilon + a(2 - \varepsilon)$ for $a$ under $\varepsilon = \frac{1}{2}\delta^2(3 - \delta)$ yields
+\begin{equation*}
+  a(\delta)
+  = \frac{\delta - \frac{1}{2}\delta^2(3 - \delta)}{2 - \frac{1}{2}\delta^2(3 - \delta)}
+  = \frac{\delta(1 - \delta)(2 - \delta)}{(1 + \delta)(2 - \delta)^2}
+  = \frac{\delta(1 - \delta)}{2 + \delta(1 - \delta)}.
+\end{equation*}
+With $u := \delta(1 - \delta) \in (0, \frac{1}{4}]$ (maximized at $\delta = \frac{1}{2}$), $a(\delta)$ attains its unique maximum $a_{\max} = \frac{1}{9}$ at $\delta = \frac{1}{2}$, $\varepsilon = \frac{5}{16}$.
+For any $a \in (0, \frac{1}{9}]$, $u = \frac{2a}{1-a} \le \frac{1}{4}$ has smaller root $\delta_*(a) = \frac{1 - \sqrt{(1-9a)/(1-a)}}{2} \in (0, \frac{1}{2}]$, and $\varepsilon_*(a) = \frac{1}{2}\delta_*(a)^2(3 - \delta_*(a)) \in (0, \frac{5}{16}]$ satisfies $\delta = \delta_*(a)$ and $1 - f_{1/2}(\underline{\sigma}) = \varepsilon_*(a)$.
+Moreover, $\underline{\sigma} \ge \frac{1}{2} > 0$, $\overline{\sigma} \le \frac{10}{9} < \sqrt{3}$, and because $\delta_*(a) = 2a + \varepsilon_*(a)(1 - a) > 2a$ and $\delta_*(a) \le \frac{1}{2}$,
+\begin{equation*}
+  1 - f_{1/2}(\overline{\sigma}) = \frac{1}{2}a^2(3 + a)
+  \le \frac{14}{9}a^2 < 5a^2 = \frac{1}{2}(2a)^2\!\left(3 - \tfrac{1}{2}\right)
+  < \varepsilon_*(a).
+\end{equation*}
+By unimodality of $f_{1/2}$ on $(0, \sqrt{3})$, $\sigma_k(R_{t+1}) = f_{1/2}(\tilde{\sigma}_k) \in [1 - \varepsilon_*(a), 1]$, closing the induction.
+Spectral Stiefel error obeys $\max_k(1 - \sigma_k(R_t)^2) \le \varepsilon_*(a)(2 - \varepsilon_*(a)) \le 2\varepsilon_*(a) = 12a^2 + O(a^3) = O(\eta^2)$.
+In the square case ($d_m = d$), the homotopy $R(s) = R_t + s\Delta_t$ ($s \in [0, 1]$) satisfies $\sigma_{\min}(R(s)) \ge \underline{\sigma} \ge \frac{1}{2} > 0$, and $f_{1/2}(\tilde{\sigma}_k) > 0$, so $\sign(\det R_{t+1}) = \sign(\det R_t) = \sign(\det R_0)$ for all $t \ge 0$.
+
+\emph{Step 4: Exactness (necessity) of $a \le \frac{1}{9}$ for the positive basin.}
+Fix unit $x_0 \in \Sphere[d_m-1]$ (with $x_0 \in \operatorname{row}(R_0)$ if $d < d_m$), let $u_0 := R_0 x_0 \in \Sphere$, and set $x_t \equiv x_0$, $g_t \equiv 1$, $\bmu_t \equiv -u_0$.
+The signed singular value $s_t$ along $x_0$ obeys $\tilde{s}_t = (1-a)s_t - a$, $s_{t+1} = f_{1/2}(\tilde{s}_t) =: T_a(s_t)$ with $s_0 = 1$.
+If $a \in (\frac{1}{2}, 1]$, already $\tilde{s}_0 = 1 - 2a < 0$ crosses zero at $t = 0$.
+If $a \in (\frac{1}{9}, \frac{1}{2}]$, $T_a(s) < s$ strictly on the nonempty compact interval $[\frac{a}{1-a}, 1]$ (where $\tilde{s} \ge 0$) because $T_a(s) = s$ requires $a = a(\delta) \le \frac{1}{9}$; hence $\sup_{s \in [a/(1-a), 1]}(T_a(s) - s) =: -\gamma_a < 0$, so $\tilde{s}_t < 0$ in at most $\lceil 1/\gamma_a \rceil$ steps.
+\end{proof}
+
+\begin{remark}[General $\beta \in (0, \tfrac{1}{2})$ and Attenuated Inputs $\normtwo{x_t} \le 1$, $\normtwo{\bmu_t} \le 1$]\label{rem:general_beta}
+(i)~For $\beta \in (0, \tfrac{1}{2})$, $f_\beta$ contracts linearly around $1$ ($f'_\beta(1) = 1 - 2\beta \in (0,1)$) on $(0, \sqrt{1+1/\beta})$, preserving a symmetric interval $[1-\varepsilon, 1+\varepsilon]$ for sufficiently small $a(\beta) > 0$.
+(ii)~For attenuated inputs $r := \normtwo{x_t} \in [0, 1]$ and $\varepsilon$-normalized targets $\normtwo{\bmu_t} \le 1$, writing $\hat{x}_t = x_t / r$ gives
+\begin{equation*}
+  \sigma_{\max}(\Rtilde_t) \le \sigma_{\max}(R_t) + \eta\,\max_{r \in [0,1]}\frac{r}{r^2 + \phi},
+  \qquad
+  \sigma_{\min}(\Rtilde_t) \ge \sigma_{\min}(R_t) - \eta\,\max_{r \in [0,1]}\frac{r + \sigma_{\min}(R_t) r^2}{r^2 + \phi}.
+\end{equation*}
+Whenever $\phi \ge \frac{8}{19} \approx 0.4211$ (including $\phi = 0.5$), $\phi \ge \frac{1}{1 + 2(1 - \varepsilon_*(a))}$ across $a \in (0, \frac{1}{9}]$, so the lower-bound fraction peaks at $r = 1$ (leaving $\underline{\sigma}$ unchanged), while the upper-bound fraction peaks at $r = \min(1, \sqrt{\phi})$, giving $\sigma_{\max}(\Rtilde_t) \le 1 + b$ with $b := \frac{\eta}{2\sqrt{\phi}} = \frac{1+\phi}{2\sqrt{\phi}}\,a$ for $\phi \in [\frac{8}{19}, 1)$ (and $b = a$ for $\phi \ge 1$).
+Since $\frac{1+\phi}{2\sqrt{\phi}} \le \frac{27}{4\sqrt{38}} < 1.0951$, $b < 0.1217$ ($1 + b < \sqrt{3}$) and
+\begin{equation*}
+  1 - f_{1/2}(1 + b) = \frac{1}{2}b^2(3 + b)
+  \le \frac{1}{2}\!\left(\frac{729}{608}\right)(3.122)\,a^2 < 1.88\,a^2 < 5a^2 < \varepsilon_*(a),
+\end{equation*}
+preserving $[1 - \varepsilon_*(a), 1]$ for all $\normtwo{x_t} \le 1, \normtwo{\bmu_t} \le 1$ whenever $\phi \ge \frac{8}{19}$ and $a \le \frac{1}{9}$.
+\end{remark}
+
+\begin{proof}[Proof of \cref{cor:online_descent}]
+Let $R_t$ lie in the \cref{prop:ns_basin} basin, so its polar factor $Q_t := \Pi_{\mathcal{S}}(R_t) \in \mathcal{S}(d_m, d)$ satisfies $E_t := R_t - Q_t = O(\varepsilon_*(a)) = O(a^2)$.
+Let $a_t := \frac{\eta g_t}{1+\phi} \le a$, $G := \nabla_R \ell_t(Q_t) = (Q_t x_t - \bmu_t)x_t^\top$, and note $\Delta_t = -a_t(R_t x_t - \bmu_t)x_t^\top = -a_t G + O(a^3)$.
+\begin{itemize}
+  \item \textbf{Tall or square ($d \ge d_m$, $Q_t^\top Q_t = I_{d_m}$):} Since $\Rtilde_t = Q_t + \Delta_t + E_t$, $\Rtilde_t^\top \Rtilde_t - I_{d_m} = Q_t^\top \Delta_t + \Delta_t^\top Q_t + (Q_t^\top E_t + E_t^\top Q_t) + O(a^2) = Q_t^\top \Delta_t + \Delta_t^\top Q_t + O(a^2)$.
+  Expanding \eqref{eq:online_ns} at $\beta = \tfrac{1}{2}$ gives $R_{t+1} = R_t - a_t\,\Pi_{T_{Q_t}}(G) + O(a^2)$ where $\Pi_{T_Q}(G) = G - Q\operatorname{sym}(Q^\top G)$~\citep{edelman1998geometry}.
+  Setting $y_t = Q_t x_t \in \Sphere$, $c = \inner{y_t}{\bmu_t}$, and $q = Q_t^\top \bmu_t$ ($\normtwo{q}^2 = 1 - \normtwo{(I_d - Q_t Q_t^\top)\bmu_t}^2$), direct calculation yields $\normF{G}^2 = 2(1-c)$, $\normF{Q_t^\top G}^2 = 1 - 2c + \normtwo{q}^2$, and $\tr((Q_t^\top G)^2) = (1-c)^2$, whence
+  \begin{equation*}
+    \normF{\Pi_{T_{Q_t}}(G)}^2 = \normF{G}^2 - \tfrac{1}{2}\bigl(\normF{Q_t^\top G}^2 + \tr((Q_t^\top G)^2)\bigr) = \tfrac{1}{2}\bigl(1 - c^2 + \normtwo{(I_d - Q_t Q_t^\top)\bmu_t}^2\bigr).
+  \end{equation*}
+  \item \textbf{Wide ($d < d_m$, $Q_t Q_t^\top = I_d$):} Identically, $\Rtilde_t \Rtilde_t^\top - I_d = Q_t \Delta_t^\top + \Delta_t Q_t^\top + O(a^2)$, giving $R_{t+1} = R_t - a_t\,\Pi_{T_{Q_t}}(G) + O(a^2)$ with $\Pi_{T_Q}(G) = G - \operatorname{sym}(G Q^\top) Q$.
+  With $y_t = Q_t x_t$ ($\normtwo{y_t} \le 1$) and $e_t = y_t - \bmu_t$, we have $G Q_t^\top = e_t y_t^\top$, $\normF{G}^2 = \normtwo{e_t}^2$, $\normF{G Q_t^\top}^2 = \normtwo{e_t}^2\normtwo{y_t}^2$, and $\tr((G Q_t^\top)^2) = \inner{y_t}{e_t}^2$, yielding
+  \begin{equation*}
+    \normF{\Pi_{T_{Q_t}}(G)}^2 = \normtwo{e_t}^2 - \tfrac{1}{2}\bigl(\normtwo{e_t}^2\normtwo{y_t}^2 + \inner{y_t}{e_t}^2\bigr) = \tfrac{1}{2}\bigl(\normtwo{e_t}^2(1 - \normtwo{y_t}^2) + \normtwo{e_t}^2 - \inner{y_t}{e_t}^2\bigr).
+  \end{equation*}
+\end{itemize}
+Because $\nabla_R \ell_t(R_t) = G + O(a^2)$ and $\Pi_{T_{Q_t}}$ is self-adjoint idempotent, Taylor expansion yields $\ell_t(R_{t+1}) - \ell_t(R_t) = -a_t\normF{\Pi_{T_{Q_t}}(G)}^2 + O(a^2)$ (note that the remainder is $O(a^2)$ rather than $O(a_t^2)$ because $E_t = R_t - Q_t = O(a^2)$ does not vanish as $g_t \to 0$; strict descent therefore holds for sufficiently small $a > 0$ at any fixed $g_t > \tau_{\mathrm{act}} > 0$).
+Under $\normtwo{\bmu_t} = 1$, in both cases $\normF{\Pi_{T_{Q_t}}(G)}^2 = 0$ iff $e_t = 0$ or ($y_t = -\bmu_t, \normtwo{y_t} = 1$).
+(For general $\normtwo{\bmu_t} \le 1$, the tall/square branch becomes $\tfrac{1}{2}(\normtwo{\bmu_t}^2 - \inner{y_t}{\bmu_t}^2 + \normtwo{(I_d - Q_t Q_t^\top)\bmu_t}^2)$, which also vanishes at collinear $\bmu_t = c y_t$ with $c \in (-1, 1)$.)
+For noiseless fixed anchors ($\bmu_t = Q^* x_t$, $\E[x_t x_t^\top] = d_m^{-1} I_{d_m}$, $d \ge d_m$), $g_t$ independent of $x_t$ (so $a_t$ factors out of $\E[\cdot \mid R_t]$, e.g.\ \texttt{use\_consol}=\texttt{false}, $g_t \equiv 1$), and $V(R) := \tfrac{1}{2}\normF{R - Q^*}^2$, $\E[G \mid R_t] = d_m^{-1}(Q_t - Q^*)$ and $\Pi_{T_{Q_t}}(Q_t - Q^*) = -\Pi_{T_{Q_t}}(Q^*)$; since $\normF{E_t} \le \sqrt{r}\,\varepsilon_*(a) = O(\sqrt{r}\,a^2)$ and $\normF{Q_t - Q^*} \le 2\sqrt{r}$ ($r = d_m$), expanding $V(R_{t+1}) - V(R_t) = \inner{R_t - Q^*}{R_{t+1} - R_t} + \tfrac{1}{2}\normF{R_{t+1} - R_t}^2$ yields $\E[V(R_{t+1}) - V(R_t) \mid R_t] = -\frac{a_t}{d_m}\normF{\Pi_{T_{Q_t}}(Q^*)}^2 + O(r a^2)$. Thus strict negative drift holds outside an $O(d_m \sqrt{a})$ neighborhood of Stiefel critical points ($\Pi_{T_{Q_t}}(Q^*) = 0$, which includes saddles/maxima where $Q_t^\top Q^*$ is symmetric; by \cref{prop:ns_basin}, global reachability for square $d=d_m$ requires $\det R_0 = \det Q^*$).
+
+\emph{Remark on transposed wide {\upshape\textsc{Online-Landing}} \eqref{eq:online_landing}.}
+For $d < d_m$, setting $W = R^\top \in \St{d}{d_m}$ and transposing Landing~\citep{ablin2022fast} gives $R_t \Psi^{\mathrm{wide}}_t = \tfrac{1}{2}((R_t R_t^\top e_t)x_t^\top - y_t(e_t^\top R_t))$ with $\Psi^{\mathrm{wide}}_t = \operatorname{skew}(R_t^\top G_t) \in \mathrm{Skew}(d_m)$.
+For any normal vector $S R_t$ ($S = S^\top \in \R^{d \times d}$), $\inner{S R_t}{R_t \Psi^{\mathrm{wide}}_t} = \tr(R_t^\top S R_t \Psi^{\mathrm{wide}}_t) = 0$; on $R_t R_t^\top = I_d$, $\inner{G_t}{R_t \Psi^{\mathrm{wide}}_t} = \tfrac{1}{2}(\normtwo{e_t}^2 \normtwo{x_t}^2 - \inner{y_t}{e_t}^2) \ge 0$ (reducing to $\tfrac{1}{2}(\normtwo{e_t}^2 - \inner{y_t}{e_t}^2)$ for unit $\normtwo{x_t} = 1$), vanishing iff $\Pi_{T_{R_t}}(G_t) = 0$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:cum_ns} (\OrthoSphere{}-\textsc{CumNS} Contraction, Persistent Ridge, and Consistency)}\label{app:proof_cumns}
+
+\begin{proof}
+Let $C = U \Sigma V^\top$ have thin SVD with singular values $\sigma_1 \ge \dots \ge \sigma_r > 0$.
+Frobenius scaling $Y^{(0)} = C/(\normF{C} + \varepsilon)$ maps every singular value to $s_k^{(0)} = \sigma_k / (\normF{C} + \varepsilon) \in (0, 1)$ since $\normF{C} = (\sum_{k=1}^r \sigma_k^2)^{1/2} \ge \sigma_1$.
+Because $p_5$ and $f_{1/2}$ are odd polynomials, both tall ($G_Y = Y^\top Y$) and wide ($G_Y = Y Y^\top$) matrix iterations act independently on each singular value via $\Phi_{9,4}(s) = f_{1/2}^{\circ 4}(p_5^{\circ 9}(s))$.
+
+\emph{Part 1 (Exact one-sided interval-arithmetic contraction on $[10^{-5}, 1]$ and \texttt{fp32} matrix roundoff).}
+The derivative $p_5'(s) = 3.4445 - 14.325 s^2 + 10.1575 s^4$ has exactly two positive roots: $s_- \approx 0.554529$ (local maximum $p_5(s_-) \approx 1.202369$) and $s_+ \approx 1.050136$ (local minimum $p_5(s_+) \approx 0.681831$).
+On $I_{\mathrm{inv}} := [p_5(s_+), p_5(s_-)] \approx [0.681831, 1.202369]$, $p_5$ decreases on $[p_5(s_+), s_+]$ from $p_5(0.681831) \approx 1.134357 \in I_{\mathrm{inv}}$ to $p_5(s_+)$, and increases on $[s_+, p_5(s_-)]$ from $p_5(s_+)$ to $p_5(1.202369) \approx 0.946511 \in I_{\mathrm{inv}}$; hence $p_5(I_{\mathrm{inv}}) \subseteq I_{\mathrm{inv}}$ is strictly forward-invariant.
+For every $s \in [s_-, 1]$ (including $(s_-, 0.681831)$), monotonicity on $[s_-, s_+]$ gives $p_5(s) \in [p_5(1), p_5(s_-)] = [0.7010, 1.202369] \subset I_{\mathrm{inv}}$ in one step, so $p_5^{\circ 9}(s) \in I_{\mathrm{inv}}$.
+On $[0, s_-]$, $p_5$ is strictly increasing with $p_5(s) > s$, so any $s \in [10^{-5}, s_-]$ either enters $(s_-, 1.202369]$ within $8$ steps (hence lands in $I_{\mathrm{inv}}$ by step $9$) or remains in $[10^{-5}, s_-]$ for $8$ steps and satisfies $p_5^{\circ 9}(s) \in [p_5^{\circ 9}(10^{-5}), p_5(s_-)] \approx [0.643147, 1.202369]$.
+Hence for \emph{all} $s \in [10^{-5}, 1]$, $p_5^{\circ 9}(s) \in [0.643146, 1.202369] \subset (0, \sqrt{3})$.
+By unimodality of $f_{1/2}$ on $(0, \sqrt{3})$ ($\max = 1$ at $1$), $f_{1/2}(0.643147) \approx 0.831705 < f_{1/2}(1.202369) \approx 0.934427$, and three more cubic steps map $0.831705 \mapsto 0.959899 \mapsto 0.997620 \mapsto 0.99999151 > 1 - 8.5 \times 10^{-6}$, while $\Phi_{9,4}(s) \le 1$ everywhere (one-sided: $\Phi_{9,4}(s) \in [1 - 8.5 \times 10^{-6}, 1]$, so exact/\texttt{fp64} matrix polar error satisfies $\normtwo{R - U V^\top} \le 8.5 \times 10^{-6}$; 1D scalar \texttt{fp32} polynomial evaluation gives $\le 8.53 \times 10^{-6} < 8.6 \times 10^{-6}$).
+In actual \texttt{fp32} matrix arithmetic ($\epsilon_{\mathrm{mach}} \approx 1.19 \times 10^{-7}$), casting $C$ and forming $G_Y$ introduces backward roundoff of $O(\epsilon_{\mathrm{mach}})$ that rotates ill-conditioned singular vectors by $O(\epsilon_{\mathrm{mach}}/s_{\min}^{(0)})$ while keeping matrix orthogonality tight: on spiked matrices ($s_1 \approx 1$), \texttt{fp32} orthogonality error stays $\approx 1.7\times 10^{-5}$ at $s_{\min}^{(0)} = 10^{-5}$ ($\approx 3.2\times 10^{-6}$ at $10^{-3}$), while \texttt{fp32} polar error is $\approx 5.1\times 10^{-4}\text{--}3.2\times 10^{-3}$ at $s_{\min}^{(0)} = 10^{-5}$ and drops $100\times$ to $\approx 1.1\text{--}3.0\times 10^{-5}$ at the persistent-ridge floor $s_{\min}^{(0)} = 10^{-3}$ (\texttt{verify\_theory.py}).
+Evaluating at $s_0 = 10^{-6}$ gives $p_5^{\circ 9}(10^{-6}) \approx 0.068215$ and $\Phi_{9,4}(10^{-6}) \approx 0.33506$.
+
+\emph{Part 2 (Initial-ridge multiplicity and scale-adaptive persistent ridge).}
+With $C_{0,m} = \gamma_0 R_{0,m}$ ($\gamma_0 > 0, R_{0,m} \in \mathcal{S}(d_m, d)$), at tick $1 \le t < r$, $C_{t,m} = \gamma^t \gamma_0 R_{0,m} + \Delta_{1:t}$ with $\operatorname{rank}(\Delta_{1:t}) \le t$.
+Since all $r$ singular values of $\gamma^t \gamma_0 R_{0,m}$ equal $\gamma^t \gamma_0$, Weyl's rank-$t$ interlacing inequality gives $\sigma_{r-t}(C_{t,m}) \ge \gamma^t \gamma_0 \ge \sigma_{t+1}(C_{t,m})$.
+Moreover, inside $\operatorname{row}(R_{0,m})$ ($\dim r$), the subspace $\mathcal{W}_t := \operatorname{row}(R_{0,m}) \cap \ker(\Delta_{1:t}) \cap \ker(\Delta_{1:t}^\top R_{0,m})$ (equivalently $\operatorname{row}(R_{0,m}) \cap \ker(\Delta_{1:t}) \cap R_{0,m}^\top(\operatorname{col}(R_{0,m}) \cap \ker(\Delta_{1:t}^\top))$) has dimension $\ge \max(0, r - 2t)$ since $\operatorname{rank}(\Delta_{1:t}) \le t$ and $\operatorname{rank}(\Delta_{1:t}^\top R_{0,m}) \le t$.
+For every $w \in \mathcal{W}_t$, both $\Delta_{1:t} w = 0$ and $\Delta_{1:t}^\top R_{0,m} w = 0$, while $R_{0,m}^\top R_{0,m} w = w$ (since $w \in \operatorname{row}(R_{0,m})$); hence $C_{t,m} w = \gamma^t \gamma_0 R_{0,m} w$ and $C_{t,m}^\top (R_{0,m} w) = \gamma^t \gamma_0 w$, yielding at least $\max(0, r - 2t)$ singular values equal to $\gamma^t \gamma_0$ identically for all shapes (with generic full rank off the algebraic hypersurface $\det(C_{t,m}^\top C_{t,m}) = 0$ for $d \ge d_m$ or $\det(C_{t,m} C_{t,m}^\top) = 0$ for $d < d_m$).
+
+For the persistent-ridge matrix $\widehat{C}_{t,m} = C_{t,m} + \gamma_{\mathrm{rel}}\normF{C_{t,m}} R_{t,m}$ ($R_{t,m} \in \mathcal{S}(d_m, d)$):
+(a)~If $\operatorname{rank}(C_{t,m}) = k < r$, Weyl interlacing on $\gamma_{\mathrm{rel}}\normF{C_{t,m}} R_{t,m} + C_{t,m}$ gives $\sigma_{r-k}(\widehat{C}_{t,m}) \ge \gamma_{\mathrm{rel}}\normF{C_{t,m}}$ (at least $\max(0, r - 2k)$ singular values equal $\gamma_{\mathrm{rel}}\normF{C_{t,m}}$).
+(b)~On any tick with $C_{t,m} \neq 0$ where $R_{t,m}$ is positively aligned with $C_{t,m}$, expanding the Gram matrix gives (for $d \ge d_m$, $R^\top R = I_{d_m}$):
+\begin{equation*}
+  \widehat{C}^\top \widehat{C} = C^\top C + \gamma_{\mathrm{rel}}\normF{C}\bigl(R^\top C + C^\top R\bigr) + \gamma_{\mathrm{rel}}^2 \normF{C}^2 I_{d_m} \succeq C^\top C + \gamma_{\mathrm{rel}}^2 \normF{C}^2 I_{d_m},
+\end{equation*}
+and identically $\widehat{C}\widehat{C}^\top \succeq C C^\top + \gamma_{\mathrm{rel}}^2 \normF{C}^2 I_d$ for $d < d_m$ when $C R^\top + R C^\top \succeq 0$.
+Hence $\sigma_{\min}(\widehat{C}_{t,m}) \ge \sqrt{\sigma_{\min}(C_{t,m})^2 + \gamma_{\mathrm{rel}}^2\normF{C_{t,m}}^2} \ge \gamma_{\mathrm{rel}}\normF{C_{t,m}}$.
+Since $\normF{\widehat{C}_{t,m}} + \varepsilon \le (1 + \gamma_{\mathrm{rel}}\sqrt{r} + \varepsilon/\normF{C_{t,m}})\normF{C_{t,m}}$, every normalized singular value satisfies $\hat{s}_{\min}^{(0)} \ge \frac{\gamma_{\mathrm{rel}}}{1 + \gamma_{\mathrm{rel}}\sqrt{r} + \varepsilon/\normF{C_{t,m}}} = \frac{\gamma_{\mathrm{rel}}}{1 + \gamma_{\mathrm{rel}}\sqrt{r}} - O(\varepsilon/\normF{C_{t,m}})$ ($\ge 9.69 \times 10^{-4} \gg 10^{-5}$ for $\gamma_{\mathrm{rel}} = 10^{-3}, r \le 1024$ and $\normF{C_{t,m}} \gg \varepsilon$).
+At polar equilibrium $R = U V^\top$, $\widehat{C} = U(\Sigma + \gamma_{\mathrm{rel}}\normF{C} I_r)V^\top$ preserves the exact polar factor $U V^\top$ with zero bias.
+Note honestly that positive alignment is not guaranteed on cold-start or immediately post-rotation ticks (where a negative eigenvalue of $\operatorname{sym}(R^\top C)$ can briefly cancel $\gamma_{\mathrm{rel}}\normF{C}$); applying a second persistent-ridge pass aligns $R$ with $C$ immediately.
+
+\emph{Part 3 (Fixed-anchor consistency for all shapes).}
+Under stationary ($\gamma=1, g_t \equiv 1$) i.i.d.\ $x_t \sim \Unif(\Sphere[d_m-1])$ and $\bmu_t = \normop(Q^* x_t)$ ($Q^* = U^* (V^*)^\top \in \mathcal{S}(d_m, d)$):
+for $d \ge d_m$, $\normtwo{Q^* x_t} = 1$ and $\E[\bmu_t x_t^\top] = Q^* \E[x_t x_t^\top] = \frac{1}{d_m} Q^*$;
+for $d < d_m$, writing $x_t = V^* u + V_\perp w$ ($Q^* x_t = U^* u$), sign symmetry $w \mapsto -w$ annihilates $\E[\frac{u}{\normtwo{u}} w^\top] = 0$ and orthogonal symmetry of $u$ gives $\E[\frac{u u^\top}{\normtwo{u}}] = \frac{\E[\normtwo{u}]}{d} I_d$, whence $\E[\bmu_t x_t^\top] = c_{d,d_m} Q^*$ with $c_{d,d_m} := \frac{1}{d}\E[\normtwo{Q^* x_t}] > 0$.
+Since $\normF{\bmu_t x_t^\top} = 1$, the Strong Law of Large Numbers gives $\frac{1}{t} C_{t,m} = \frac{1}{t} C_{0,m} + \frac{1}{t}\sum_{s=1}^t \bmu_s x_s^\top \xrightarrow{\text{a.s.}} c_{d,d_m} Q^*$ with $\E[\normF{\frac{1}{t}C_{t,m} - c_{d,d_m} Q^*}^2] \le \frac{1}{t} + O(t^{-2})$ (i.e.\ $O_p(t^{-1/2})$).
+Because $c_{d,d_m} Q^*$ has all $r$ singular values equal to $c_{d,d_m} > 0$, the polar projection $\Pi_{\mathcal{S}}$ is locally Lipschitz near $c_{d,d_m} Q^*$, yielding $\Pi_{\mathcal{S}}(C_{t,m}) \xrightarrow{\text{a.s.}} Q^*$ at rate $O_p(t^{-1/2})$ globally (including across $\det R_0 = -\det Q^*$ when $d = d_m$).
+Moreover, every normalized singular value of $C_{t,m}$ converges a.s.\ to $r^{-1/2}$; for any $r < 10^{10}$, $r^{-1/2} > 10^{-5}$, so Part~(1) gives $\limsup_{t\to\infty}\normtwo{\Phi_{9,4}(C_{t,m}) - Q^*} \le 8.5\times 10^{-6}$ a.s.
+With persistent ridge $\gamma_{\mathrm{rel}} > 0$, the limiting polar map $R \mapsto \Pi_{\mathcal{S}}(c Q^* + \gamma_{\mathrm{rel}}\normF{c Q^*} R)$ has exact fixed point $Q^*$ and first-order tangent differential $\Delta \mapsto \frac{\alpha}{c + \alpha}\Delta$ ($\alpha = \gamma_{\mathrm{rel}} c \sqrt{r}$, since $\Pi_{\mathcal{S}}(Q^* + \epsilon \Delta) = Q^* + \epsilon \Delta + O(\epsilon^2)$ for $\Delta \in T_{Q^*}$), contracting at factor $\frac{\gamma_{\mathrm{rel}}\sqrt{r}}{1 + \gamma_{\mathrm{rel}}\sqrt{r}} < 1$.
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{prop:isometry} (Tall/Wide Isometry and Sharp Near-Isometry)}\label{app:proof_prop1}
+
+\begin{proof}
+(i)~If $d \ge d_m$ and $R_m^\top R_m = I_{d_m}$, then $\inner{R_m x}{R_m x'} = \inner{x}{x'}$, preserving unit norms, chordal/geodesic distances, Gram matrices ($Z_m Z_m^\top = X_m X_m^\top$), and all $k$-NN rankings identically.
+(ii)~If $d < d_m$ and $R_m R_m^\top = I_d$, then $P_m = R_m^\top R_m$ satisfies $P_m^\top = P_m$, $P_m^2 = P_m$, and $\tr(P_m) = d$, so $P_m$ is the exact rank-$d$ orthogonal projector onto $\mathcal{V}_m = \operatorname{row}(R_m)$ annihilating $\ker(R_m) = \mathcal{V}_m^\perp$; for $x, x' \in \mathcal{V}_m$ ($P_m x = x$), $\inner{R_m x}{R_m x'} = \inner{x}{x'}$.
+
+(iii)~\emph{Sharp near-isometry bound via polar rescaling.}
+Let $R_m = U \Sigma V^\top$ be the thin SVD with singular values $\sigma_k \in [\sqrt{1-\delta}, \sqrt{1+\delta}]$ ($\delta \in [0, 1)$), and let $Q = U V^\top \in \mathcal{S}(d_m, d)$ be its polar factor.
+Define the positive scalar $c := \frac{2}{\sqrt{1+\delta} + \sqrt{1-\delta}}$ and rescaled matrix $\widetilde{S} := c\,\Sigma$, whose eigenvalues lie in $[1 - \rho, 1 + \rho]$ where
+\begin{equation*}
+  \rho := \frac{\sqrt{1+\delta} - \sqrt{1-\delta}}{\sqrt{1+\delta} + \sqrt{1-\delta}} = \frac{\delta}{1 + \sqrt{1 - \delta^2}} \in [0, 1).
+\end{equation*}
+For any unit vector $x$ in $\R^{d_m}$ (tall/square) or $\mathcal{V}_m = \operatorname{col}(V)$ (wide), let $\tilde{x} := V^\top x$ ($\normtwo{\tilde{x}} = 1$).
+Because $z = \normop(R_m x) = U \normop(\widetilde{S}\tilde{x})$ is invariant to $c > 0$ and $\normtwo{\widetilde{S}\tilde{x} - \tilde{x}} \le \normtwo{\widetilde{S} - I} \le \rho < 1$, the vector $\widetilde{S}\tilde{x}$ lies in the closed ball of radius $\rho$ centered at $\tilde{x}$, so the angle $\alpha := \angle(\widetilde{S}\tilde{x}, \tilde{x})$ satisfies $\sin\alpha \le \rho$, i.e.\ $\alpha \le \arcsin(\rho)$.
+By the spherical triangle inequality and isometry of $U$, for any pair $x, x'$,
+\begin{equation*}
+  \bigl|d_{\Sphere}(z, z') - d_{\Sphere[d_m-1]}(x, x')\bigr|
+  = \bigl|\angle(\widetilde{S}\tilde{x}, \widetilde{S}\tilde{x}') - \angle(\tilde{x}, \tilde{x}')\bigr|
+  \le \angle(\widetilde{S}\tilde{x}, \tilde{x}) + \angle(\widetilde{S}\tilde{x}', \tilde{x}')
+  \le 2\arcsin(\rho).
+\end{equation*}
+Finally, letting $\theta = d_{\Sphere[d_m-1]}(x, x')$ and $\tilde{\theta} = d_{\Sphere}(z, z')$, the trigonometric identity $|\cos\tilde{\theta} - \cos\theta| = 2|\sin\frac{\tilde{\theta}+\theta}{2}\sin\frac{\tilde{\theta}-\theta}{2}| \le 2\sin\frac{|\tilde{\theta}-\theta|}{2} \le 2\sin(\arcsin\rho) = 2\rho = \frac{2\delta}{1 + \sqrt{1-\delta^2}}$ proves \eqref{eq:sharp_nearisom}.
+Equality holds on the 2D eigenplane $\diag(\sqrt{1+\delta}, \sqrt{1-\delta})$ at $x = (\cos\alpha_*, \sin\alpha_*)$, $x' = (\cos\alpha_*, -\sin\alpha_*)$ with $\cos(2\alpha_*) = -\rho$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:collapse} (Finite-\texorpdfstring{$N$}{N} Dichotomy, Collapse Scaling, and Resultant)}\label{app:proof_prop4}
+
+\begin{proof}
+\emph{Part 1 (Finite-$N$ tall--wide dichotomy via Chebyshev rearrangement).}
+For tall/square $R_m \in \St{d_m}{d}$ ($d \ge d_m$), completing $R_m$ to $Q_m = [R_m, R_m^\perp] \in \Orth{d}$ gives $R_m^\top u = (Q_m^\top u)_{1:d_m} \stackrel{d}{=} u_{1:d_m}$ for $u \sim \Unif(\Sphere)$, so $(X_m R_m^\top)u$ has law independent of $R_m$ and $\E_{u_1,\dots,u_K}[\LSUS(X_m R_m^\top)]$ is identically constant over $\St{d_m}{d}$.
+
+Conversely, for any unit-row matrix $Z \in \R^{N \times d}$ ($N \ge 2$) and symmetric quantiles $v_1^* \le \dots \le v_N^*$ ($\sum_i v_i^* = 0$), expanding \eqref{eq:ltotal} and using $\sum_{i=1}^N \E_u[(Zu)_{(i)}^2] = \sum_{n=1}^N \E_u[(u^\top z_n)^2] = N/d$ gives the exact finite-$N$ identity
+\begin{equation*}
+  \E_u\bigl[\LSUS(Z)\bigr] = C_{N,d} - \frac{2}{N}\sum_{i=1}^{N} v_i^*\,\E_u\bigl[(Zu)_{(i)}\bigr],
+  \qquad C_{N,d} := \frac{1}{d} + \frac{1}{N}\sum_{i=1}^{N}(v_i^*)^2.
+\end{equation*}
+Pairing $i$ with $N+1-i$ via $v_{N+1-i}^* = -v_i^*$ gives $\sum_{i=1}^N v_i^*(Zu)_{(i)} = \sum_{i=1}^{\lfloor N/2\rfloor}(-v_i^*)\bigl((Zu)_{(N+1-i)} - (Zu)_{(i)}\bigr) \ge 0$ (Chebyshev's rearrangement inequality), which is strictly positive for almost every $u$ whenever $Z$ has at least two distinct rows.
+Now fix any $d < d_m$ ($d_m \ge d + 1$) and any $N \ge 2$, choose $N$ unit vectors $w_1,\dots,w_N \in \Sphere$ not all equal, and set $x_n = (w_n, \gamma, 0,\dots,0)/\sqrt{1+\gamma^2} \in \Sphere[d_m-1]$.
+Under $R^{(1)} = [I_d, 0]$, $Z^{(1)} = [w_1,\dots,w_N]^\top$ has $\E[\LSUS(Z^{(1)})] = C_{N,d} - \Delta_0 < C_{N,d}$ with $\Delta_0 > 0$ independent of $\gamma$.
+Under $R^{(2)} = [0_{d\times 1}, I_d, 0]$, every row of $Z^{(2)} = \normop(X_m (R^{(2)})^\top)$ converges to $e_d$ as $\gamma \to \infty$, so $\E[\LSUS(Z^{(2)})] \to C_{N,d}$.
+Choosing $\gamma$ sufficiently large gives $\E[\LSUS(Z^{(1)})] < \E[\LSUS(Z^{(2)})]$ strictly for every $d < d_m$ and finite $N \ge 2$.
+
+\emph{Part 2 (Exact collapsed \SUSReg{} expectation).}
+For collapsed $Z_{\mathrm{coll}}$ ($z_n \equiv z_0$), $(Z_{\mathrm{coll}}u)_{(i)} = u^\top z_0$ is independent of $i$, so the cross term vanishes identically and the finite-$N$ identity above gives $\E[\LSUS(Z_{\mathrm{coll}})] = C_{N,d}$.
+As $N \to \infty$, the midpoint Riemann sum $\frac{1}{N}\sum_{i=1}^N (v_i^*)^2 \to \E_{v\sim\rho_d}[v^2] = \frac{1}{d}$, giving Part~(2) of \cref{prop:collapse} and $s_d\,\E[\LSUS(Z_{\mathrm{coll}})] \to 2$.
+For i.i.d.\ uniform $z_n \sim \Unif(\Sphere)$, Glivenko--Cantelli on $[-1, 1]$ gives $\LSUS \to 0$ a.s.\ as $N \to \infty$ (for fixed $K$).
+
+\emph{Part 3 (Per-sample resultant equivalence and $\varepsilon$-boundary).}
+For each sample $n$ with $S_n = \sum_{m \in \Mset_n} z_{n,m}$ ($r_n = \normtwo{S_n} > 0$) and $\mu \in \Sphere$, $\sum_{m \in \Mset_n}\normtwo{z_{n,m} - \mu}^2 = 2|\Mset_n| - 2\inner{S_n}{\mu}$ is uniquely minimized by $\bmu_n = S_n / r_n$ (Cauchy--Schwarz), giving $\ell_{\mathrm{inv}}(n) = 2(1 - r_n/|\Mset_n|)$, while $\sum_{i,j \in \Mset_n}\normtwo{z_{n,i} - z_{n,j}}^2 = 2|\Mset_n|^2 - 2 r_n^2$ (monotonically equivalent per sample $n$, though batch sums weight samples linearly vs.\ quadratically in $r_n$).
+Boundary cases: identical gives $0$; orthogonal pair gives $2 - \sqrt{2}$; exact antipodal ($S_n = 0$) gives $\bmu_{n,\varepsilon} = 0$ and $\ell_{\mathrm{inv},\varepsilon} = 1.0$ under $\normop_\varepsilon$ (preventing NaNs while creating a localized $O(1/\varepsilon)$ gradient spike in an $\varepsilon$-ball of exact cancellation).
+\end{proof}
+
+\subsection{Derivation of the Beta-Quantile Uniform-Sphere Marginal}\label{app:beta_deriv}
+
+For $z \sim \Unif(\Sphere)$ and fixed $u \in \Sphere$, set $u = e_1$ by rotational invariance and write $z = g/\normtwo{g}$ ($g \sim \mathcal{N}(0, I_d)$).
+Then $v^2 = g_1^2 / (g_1^2 + \sum_{j=2}^d g_j^2) \sim \BetaDist(\tfrac{1}{2}, \tfrac{d-1}{2})$ with $\E[v^2] = 1/d$.
+By symmetry around $0$ and Jacobian $|d(v^2)/dv| = 2|v|$, $\rho_d(v) = \frac{\Gamma(d/2)}{\sqrt{\pi}\,\Gamma((d-1)/2)}(1 - v^2)^{(d-3)/2}$ on $[-1, 1]$.
+Substituting $t = \frac{v+1}{2} \in [0, 1]$ ($dv = 2\,dt$, $1 - v^2 = 4t(1-t)$) and applying Legendre's duplication formula $\Gamma(d-1) = \pi^{-1/2}2^{d-2}\Gamma(\tfrac{d-1}{2})\Gamma(\tfrac{d}{2})$ yields $p_T(t) = \frac{\Gamma(d-1)}{\Gamma((d-1)/2)^2}(t(1-t))^{(d-3)/2}$, i.e.\ $t \sim \BetaDist(\tfrac{d-1}{2}, \tfrac{d-1}{2})$, recovering $v_i^* = -\cos(\pi q_i)$ ($d=2$) and $v_i^* = 2q_i - 1$ ($d=3$).
+
+\subsection{Remark on Deterministic Dyadic Real MUB Initialization}\label{app:mub_remark}
+
+\begin{remark}[Real MUB Initialization for $d = 2^{2k}$; cf.~\citealp{calderbank1997z4,boykin2005real}]\label{prop:mub}
+While Haar-random QR applies to arbitrary $d$ and $M$ ($\E[(R_a^\top R_b)_{ij}^2] = 1/d$), for $d = 2^{2k}$ ($k \ge 1$) and $\sum_m d_m \le 3d$ one may initialize from three deterministic real MUBs: $B_0 = I_d$, $B_1 = H_d = 2^{-k} H_2^{\otimes 2k}$, and $B_2 = D_d H_d$, where $D_d = \diag((-1)^{f(x)})_{x \in \Ftwo^{2k}}$ uses $f(x) = \sum_{j=0}^{k-1} x_{2j} x_{2j+1} \pmod{2}$.
+Each $B_a \in \Orth{d}$ has exact dyadic entries in $\{0, 1, \pm 2^{-k}\}$, and 2-bit block factorization ($uv + au + bv \equiv (u+b)(v+a) - ab \pmod{2}$) yields $(B_1^\top B_2)_{y,z} = d^{-1/2}(-1)^{f(y \oplus z)}$, uniformly attaining the inter-basis coherence lower bound $d^{-1/2}$~\citep{welch1974lower}.
+Empirically (Appendix~\ref{app:experiments}, Diagnostic~3 at $d = 256, M = 3$), MUB lowers initial coherence $4.45\times$ vs.\ Haar-QR ($0.0625$ vs.\ $0.2782$), gives $+1.8\,$pp on synthetic online alignment with zero seed variance, and ties Haar-QR in mean on Flickr8k with tighter variance.
+\end{remark}

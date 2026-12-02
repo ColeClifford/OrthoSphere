@@ -1,0 +1,29 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Extended geometry and RTX A6000 runtime diagnostics on full-dimension Flickr8k-Large ($d=1024$) and ModelNet40-Full ($d=768$) alignment (3 seeds).} Bold marks best Spearman $\rho$ per column.}
+\label{tab:app_public_geom}
+\scriptsize
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Flickr8k-Large ($M{=}3, d{=}1024$)}} & \multicolumn{3}{c}{\textbf{ModelNet40-Full ($M{=}4, d{=}768$)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\textbf{Method} & \textbf{Spearman $\rho$} & \textbf{Eff.\ Rank} & \textbf{Time (s)} & \textbf{Spearman $\rho$} & \textbf{Eff.\ Rank} & \textbf{Time (s)} \\
+\midrule
+OrthoSphere-QR & $\mathbf{1.000}$ & $588.0$ & $8.7$ & $\mathbf{1.000}$ & $390.5$ & $8.2$ \\
+OrthoSphere-Cayley & $\mathbf{1.000}$ & $611.6$ & $7.5$ & $\mathbf{1.000}$ & $408.0$ & $7.0$ \\
+OrthoSphere-Res & $0.966$ & $604.0$ & $20.5$ & $0.938$ & $396.8$ & $19.0$ \\
+OrthoSphere-Online & $\mathbf{1.000}$ & $592.9$ & $10.1$ & $\mathbf{1.000}$ & $394.1$ & $11.1$ \\
+Pairwise-CLIP & $0.573$ & $326.8$ & $2.0$ & $0.580$ & $194.1$ & $2.7$ \\
+Pairwise-CLIP-Shared & $0.569$ & $244.4$ & $1.6$ & $0.696$ & $141.4$ & $1.7$ \\
+Anchor-CLIP-Image & $0.808$ & $542.9$ & $1.6$ & $0.796$ & $296.4$ & $2.0$ \\
+Anchor-CLIP-Text & $0.708$ & $402.3$ & $1.4$ & $0.757$ & $132.6$ & $1.7$ \\
+CentroBind & $0.571$ & $253.5$ & $1.6$ & $0.684$ & $160.0$ & $1.6$ \\
+Symile & $0.727$ & $366.2$ & $1.4$ & $0.876$ & $207.2$ & $1.6$ \\
+GRAM & $0.655$ & $203.7$ & $1.6$ & $0.764$ & $177.7$ & $1.6$ \\
+GPA & $\mathbf{1.000}$ & $579.7$ & $18.7$ & $\mathbf{1.000}$ & $385.0$ & $17.8$ \\
+Unconstrained-MLP & $0.475$ & $83.2$ & $2.2$ & $0.643$ & $63.0$ & $2.7$ \\
+\bottomrule
+\end{tabular}
+\end{table}

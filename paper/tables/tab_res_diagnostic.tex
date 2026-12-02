@@ -1,0 +1,19 @@
+\begin{table}[ht]
+\centering
+\caption{\textbf{Honest \OrthoSphereRes{} diagnostic: 54-configuration leak-free validation sweep on RTX A6000 (80/20 val split, 3 seeds, held-out test mean $\pm$ SD).} Bold marks strictly the best value(s) per column. Tuned \OrthoSphereRes{} statistically ties rigid \texttt{QR} on both pretrained suites while losing $9$--$10\,$pp of $k$-NN and adding $2.3$--$4.3\times$ compute.}
+\label{tab:res_diagnostic}
+\scriptsize
+\renewcommand{\arraystretch}{1.10}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Flickr8k-Large ($d{=}1024$)}} & \multicolumn{4}{c}{\textbf{ModelNet40-Full ($d{=}768$)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-8}
+\textbf{Method} & \textbf{R@1} & \textbf{$k$-NN} & \textbf{Time} & \textbf{ZS Top-1} & \textbf{R@1} & \textbf{$k$-NN} & \textbf{Time} \\
+\midrule
+\OrthoSphere{} (QR, rigid) & $0.147 \pm 0.003$ & $\mathbf{1.000}$ & $6.7$s & $0.749 \pm 0.012$ & $0.245$ & $\mathbf{1.000}$ & $6.2$s \\
+\OrthoSphereRes{} (Best of 54) & $0.148 \pm 0.002$ & $0.900$ & $15.0$s & $0.752 \pm 0.009$ & $0.230$ & $0.912$ & $26.2$s \\
+Unconstrained MLP (InfoNCE) & $\mathbf{0.194 \pm 0.008}$ & $0.362$ & $1.8$s & $\mathbf{0.840 \pm 0.006}$ & $\mathbf{0.412}$ & $0.618$ & $2.5$s \\
+\bottomrule
+\end{tabular}
+\end{table}
