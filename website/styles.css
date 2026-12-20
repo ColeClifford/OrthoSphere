@@ -124,7 +124,7 @@ a:hover {
 
 /* ---------- Minimal Paper Title Block ---------- */
 .paper-header {
-  padding: 4.2rem 0 2.4rem;
+  padding: 4.0rem 0 0;
 }
 
 .paper-title {
@@ -158,8 +158,56 @@ a:hover {
   align-items: center;
   gap: 0.45rem 0.9rem;
   font-size: 0.92rem;
-  padding-bottom: 2.1rem;
-  border-bottom: 1px solid var(--rule);
+  padding-bottom: 1.5rem;
+}
+
+/* ---------- Editorial Hero Graphic (Distill Frontispiece) ---------- */
+.hero-figure-wrap {
+  padding: 0 0 2.2rem;
+}
+
+.hero-figure {
+  margin: 0;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+  padding: 1.25rem 1.25rem 0.95rem;
+}
+
+.hero-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes heroHaloPulse {
+  0%, 100% { opacity: 0.30; }
+  50% { opacity: 0.65; }
+}
+.hero-halo-pulse {
+  animation: heroHaloPulse 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-halo-pulse { animation: none; opacity: 0.45; }
+  * { transition-duration: 0.01ms !important; }
+}
+
+.hero-caption {
+  margin: 0.75rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+.hero-caption strong { color: var(--ink-secondary); }
+
+.paper-note {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  margin: 0.9rem 0 1.2rem;
 }
 
 .paper-links a {

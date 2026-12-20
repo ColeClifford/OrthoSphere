@@ -5,7 +5,42 @@
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/main.pdf)
 [![Interactive Project Page](https://img.shields.io/badge/Project%20Page-Interactive%203D-009E73.svg)](https://coleclifford.github.io/OrthoSphere/)
 
-**OrthoSphere** is a standalone Stiefel-manifold framework for aligning $M$ heterogeneous pretrained modalities onto a single shared unit hypersphere $\mathbb{S}^{d-1}$ via **full-space rigid rotations** ($R_m^\top R_m = I_{d_m},\, d \ge d_m$) or **wide row-orthonormal projections** ($R_m R_m^\top = I_d,\, d < d_m$) — without warping within-modality neighborhoods, without $O(M^2)$ pairwise towers, and with zero-backprop, zero-replay, zero-SVD streaming algorithms backed by exact stability proofs.
+**OrthoSphere** aligns frozen vision, audio, text, and 3D encoders onto one shared hypersphere by rotating each space rigidly—or projecting orthogonally onto a lower-dimensional sphere—instead of warping it with unconstrained heads. Because every retained subspace stays an exact rigid rotation, original neighborhoods stay intact, new sensors plug in with **0.0% drift** on existing anchors, and online alignment runs without backpropagation, replay buffers, or SVDs.
+
+![OrthoSphere: Aligning modalities by rotating rigid globes instead of warping soft clay](website/social/orthosphere_social_card.png)
+
+---
+
+## Installation & 5-Second Quickstart
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Run the <5s CPU quickstart (Wide-QR + hot-plugging + zero-SVD CumNS + 1-step NS + Theorem 1)
+JAX_PLATFORMS=cpu python examples/quickstart.py
+
+# Run unit tests (19 tests covering losses, MUBs, Wide-QR, CumNS, baselines, streaming)
+JAX_PLATFORMS=cpu pytest
+```
+
+Minimal Python API example:
+
+```python
+from orthosphere import OrthoSphereAligner, OrthoSphereConfig, OnlineLocalConfig
+
+# Offline Wide Stiefel (d < d_m) with O(M) shared-centroid invariance + SUSReg
+aligner = OrthoSphereAligner({"vision": 768, "audio": 768, "text": 768}, sphere_dim=256, parameterization="qr")
+aligner.fit_offline(train_embeddings, cfg=OrthoSphereConfig(steps=400, uniformity_weight=0.35))
+
+# Zero-drift hot-plugging of a 4th modality onto frozen anchors
+aligner.add_modality("pointcloud", 384)
+aligner.fit_offline(all_embeddings, frozen_modalities=("vision", "audio", "text"))
+
+# Zero-backprop, zero-SVD streaming alignment (stateful CumNS or stateless 1-step NS)
+stream = OrthoSphereAligner({"vision": 768, "audio": 768, "text": 768}, sphere_dim=256, parameterization="soft")
+stream.fit_online_local(train_embeddings, cfg=OnlineLocalConfig(rule="cum_ns", cum_ns_period=32))
+```
 
 ---
 
@@ -65,39 +100,6 @@ All numbers below are taken directly from [`paper/main.pdf`](paper/main.pdf) and
 
 ---
 
-## Installation & 5-Second Quickstart
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-
-# Run the <5s CPU quickstart (Wide-QR + hot-plugging + zero-SVD CumNS + 1-step NS + Theorem 1)
-JAX_PLATFORMS=cpu python examples/quickstart.py
-
-# Run unit tests (19 tests covering losses, MUBs, Wide-QR, CumNS, baselines, streaming)
-JAX_PLATFORMS=cpu pytest
-```
-
-Minimal Python API example:
-
-```python
-from orthosphere import OrthoSphereAligner, OrthoSphereConfig, OnlineLocalConfig
-
-# Offline Wide Stiefel (d < d_m) with O(M) shared-centroid invariance + SUSReg
-aligner = OrthoSphereAligner({"vision": 768, "audio": 768, "text": 768}, sphere_dim=256, parameterization="qr")
-aligner.fit_offline(train_embeddings, cfg=OrthoSphereConfig(steps=400, uniformity_weight=0.35))
-
-# Zero-drift hot-plugging of a 4th modality onto frozen anchors
-aligner.add_modality("pointcloud", 384)
-aligner.fit_offline(all_embeddings, frozen_modalities=("vision", "audio", "text"))
-
-# Zero-backprop, zero-SVD streaming alignment (stateful CumNS or stateless 1-step NS)
-stream = OrthoSphereAligner({"vision": 768, "audio": 768, "text": 768}, sphere_dim=256, parameterization="soft")
-stream.fit_online_local(train_embeddings, cfg=OnlineLocalConfig(rule="cum_ns", cum_ns_period=32))
-```
-
----
-
 ## Repository Structure
 
 | Path | Contents |
@@ -125,9 +127,9 @@ JAX_PLATFORMS=cpu python experiments/run_streaming.py --seeds 5 --ticks 12000
 # 3. Public foundation-backbone benchmarks (Flickr8k-Large, ModelNet40-Full, VGGSound)
 #    See experiments/public_benchmarks/README.md for dataset extraction & GPU scripts.
 
-# 4. Regenerate all LaTeX tables & vector PDF figures from results/*.json and compile the paper
+# 4. Regenerate all LaTeX tables & vector PDF figures from results/*.json, compile, and sync PDF
 python paper/scripts/make_figures.py
-make -C paper pdf
+make -C paper all
 
 # 5. Preview the interactive project page locally
 python -m http.server 8000 --directory website

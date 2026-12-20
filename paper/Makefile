@@ -1,14 +1,17 @@
-PDFLATEX := /Library/TeX/texbin/pdflatex
-BIBTEX   := /Library/TeX/texbin/bibtex
+PDFLATEX := $(shell command -v pdflatex || echo /Library/TeX/texbin/pdflatex)
+BIBTEX   := $(shell command -v bibtex || echo /Library/TeX/texbin/bibtex)
 PYTHON   := python3
 
 TARGET   := main
 
-.PHONY: all pdf figures clean distclean check
+.PHONY: all pdf sync figures clean distclean check
 
-all: pdf
+all: pdf sync
 
 pdf: $(TARGET).pdf
+
+sync: $(TARGET).pdf
+	cp $(TARGET).pdf ../website/orthosphere_paper.pdf
 
 $(TARGET).pdf: $(TARGET).tex sections/*.tex
 	$(PDFLATEX) -interaction=nonstopmode -halt-on-error $(TARGET)
