@@ -3,32 +3,114 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping</title>
-  <meta
-    name="description"
-    content="OrthoSphere aligns vision, audio, text, and 3D encoders by rotating each space rigidly onto one shared sphere—preserving every neighborhood, adding new sensors with zero drift, and learning online without backpropagation."
-  />
-  <meta property="og:title" content="OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping" />
-  <meta property="og:description" content="Aligning vision, audio, text, and 3D encoders by rotating rigid globes instead of warping soft clay—preserving 100% of neighborhoods with 0.0% hot-plug drift." />
-  <meta property="og:type" content="website" />
+  <title>OrthoSphere — Multimodal Alignment by Rotation | Cole Clifford</title>
+  <meta name="description" content="OrthoSphere aligns images, audio, text and 3D shapes. Compare rigid rotation with learned warping in an interactive demo and read Cole Clifford’s paper." />
+  <meta name="author" content="Cole Clifford" />
+  <link rel="canonical" href="https://coleclifford.cc/OrthoSphere/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Cole Clifford" />
+  <meta property="og:title" content="OrthoSphere — Multimodal Alignment by Rotation | Cole Clifford" />
+  <meta property="og:description" content="OrthoSphere aligns images, audio, text and 3D shapes. Compare rigid rotation with learned warping in an interactive demo and read Cole Clifford’s paper." />
   <meta property="og:url" content="https://coleclifford.cc/OrthoSphere/" />
   <meta property="og:image" content="https://coleclifford.cc/OrthoSphere/social/orthosphere_og_card.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="OrthoSphere aligns matching points on two rotated globes." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping" />
-  <meta name="twitter:description" content="Aligning vision, audio, text, and 3D encoders by rotating rigid globes instead of warping soft clay—preserving 100% of neighborhoods with 0.0% hot-plug drift." />
+  <meta name="twitter:title" content="OrthoSphere — Multimodal Alignment by Rotation | Cole Clifford" />
+  <meta name="twitter:description" content="OrthoSphere aligns images, audio, text and 3D shapes. Compare rigid rotation with learned warping in an interactive demo and read Cole Clifford’s paper." />
   <meta name="twitter:image" content="https://coleclifford.cc/OrthoSphere/social/orthosphere_og_card.png" />
-
+  <meta name="twitter:image:alt" content="OrthoSphere aligns matching points on two rotated globes." />
+  <meta name="twitter:creator" content="@ColeClifford" />
+  <link rel="author" href="https://coleclifford.cc/" />
+  <link rel="alternate" type="application/pdf" href="https://coleclifford.cc/OrthoSphere/orthosphere_paper.pdf" />
   <link rel="stylesheet" href="./styles.css" />
-  <link rel="canonical" href="https://coleclifford.cc/OrthoSphere/" />
-  <meta name="author" content="Cole Clifford" />
   <meta name="citation_title" content="OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping" />
   <meta name="citation_author" content="Cole Clifford" />
   <meta name="citation_publication_date" content="2026" />
   <meta name="citation_pdf_url" content="https://coleclifford.cc/OrthoSphere/orthosphere_paper.pdf" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@id": "https://coleclifford.cc/OrthoSphere/#page",
+          "@type": "WebPage",
+          "url": "https://coleclifford.cc/OrthoSphere/",
+          "name": "OrthoSphere — Multimodal Alignment by Rotation | Cole Clifford",
+          "description": "OrthoSphere aligns images, audio, text and 3D shapes. Compare rigid rotation with learned warping in an interactive demo and read Cole Clifford’s paper.",
+          "inLanguage": "en",
+          "mainEntity": {
+            "@id": "https://coleclifford.cc/OrthoSphere/#paper"
+          },
+          "isPartOf": {
+            "@id": "https://coleclifford.cc/#website"
+          },
+          "primaryImageOfPage": {
+            "@type": "ImageObject",
+            "url": "https://coleclifford.cc/OrthoSphere/social/orthosphere_og_card.png",
+            "width": 1200,
+            "height": 630
+          }
+        },
+        {
+          "@id": "https://coleclifford.cc/OrthoSphere/#paper",
+          "@type": "ScholarlyArticle",
+          "name": "OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping",
+          "headline": "OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping",
+          "alternateName": "OrthoSphere",
+          "url": "https://coleclifford.cc/OrthoSphere/",
+          "mainEntityOfPage": {
+            "@id": "https://coleclifford.cc/OrthoSphere/#page"
+          },
+          "author": {
+            "@type": "Person",
+            "@id": "https://coleclifford.cc/#person",
+            "name": "Cole Clifford",
+            "url": "https://coleclifford.cc/"
+          },
+          "datePublished": "2026",
+          "creativeWorkStatus": "Preprint",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "image": "https://coleclifford.cc/OrthoSphere/social/orthosphere_og_card.png",
+          "abstract": "OrthoSphere aligns pretrained image, audio, text and 3D encoders in a shared space. A full-dimensional rotation preserves distances within each encoder. A lower-dimensional projection can improve cross-modal classification while changing which points are neighbors.",
+          "encoding": {
+            "@type": "MediaObject",
+            "encodingFormat": "application/pdf",
+            "contentUrl": "https://coleclifford.cc/OrthoSphere/orthosphere_paper.pdf"
+          },
+          "subjectOf": {
+            "@id": "https://coleclifford.cc/OrthoSphere/#code"
+          }
+        },
+        {
+          "@id": "https://coleclifford.cc/OrthoSphere/#code",
+          "@type": "SoftwareSourceCode",
+          "name": "OrthoSphere",
+          "codeRepository": "https://github.com/ColeClifford/OrthoSphere",
+          "url": "https://github.com/ColeClifford/OrthoSphere",
+          "author": {
+            "@id": "https://coleclifford.cc/#person"
+          },
+          "programmingLanguage": "Python",
+          "license": "https://github.com/ColeClifford/OrthoSphere/blob/main/LICENSE",
+          "about": {
+            "@id": "https://coleclifford.cc/OrthoSphere/#paper"
+          }
+        }
+      ]
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./folio.css" />
+  <noscript>
+    <style>
+      .cover-art, .cover-links a:first-child, .figure-frame, .puzzle-strip, .copy-btn { display: none; }
+      .cover-main { display: block; align-self: center; }
+      .cover-copy { margin-inline: auto; }
+    </style>
+  </noscript>
   <script defer src="./js/folio.js"></script>
   <script defer src="./js/cover.js"></script>
 </head>
@@ -204,6 +286,7 @@
       </div>
 
       <div class="wide-col">
+        <noscript><p>The 3D demo requires JavaScript and WebGL. <a href="./orthosphere_paper.pdf">See the alignment figures in the paper</a>.</p></noscript>
         <div class="figure-frame" id="sphere-sandbox-root">
           <div class="figure-bar">
             <div class="tab-strip" role="group" aria-label="Alignment mode">
@@ -412,6 +495,12 @@
         <div class="section-kicker">Results</div>
         <h2 class="section-heading">Benchmarks and scaling on the RTX A6000</h2>
         <p>
+          On ModelNet40, full-dimensional OrthoSphere-QR retained all ten nearest neighbors
+          and achieved <strong>77.0%</strong> zero-shot top-1 accuracy. Projecting to 256 dimensions
+          with Wide-QR raised accuracy to <strong>82.1%</strong> and retained <strong>67.8%</strong>
+          of those neighbors on average across five seeds.
+        </p>
+        <p>
           Every value below is synced directly from the paper&rsquo;s verified multi-seed logs
           (mean &plusmn; SD, 5 seeds for converged <em>d*</em> = 256 &amp; byte-matched streaming) across
           <strong>VGGSound</strong> (306 natural sound-event classes, DINOv2 + AST + BGE),
@@ -481,7 +570,10 @@ aligner.fit_offline(new_batch, frozen_modalities=("rgb", "depth", "text"))</code
             See the <a href="https://github.com/ColeClifford/OrthoSphere" target="_blank" rel="noopener">GitHub repository</a> for online streaming (<code>CumNS</code> / 1-step NS), CLI scripts, and full reproduction commands.
           </p>
 
-          <div class="section-kicker" id="bibtex">Citation</div>
+          <h2 class="section-heading" id="bibtex">Cite OrthoSphere</h2>
+          <p><a href="./orthosphere_paper.pdf">OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping</a><br />
+            <a href="https://coleclifford.cc/">Cole Clifford</a> · Preprint · 2026</p>
+          <p id="abstract">OrthoSphere aligns pretrained image, audio, text and 3D encoders in a shared space. A full-dimensional rotation preserves distances within each encoder. A lower-dimensional projection can improve cross-modal classification while changing which points are neighbors.</p>
           <div class="code-block">
             <div class="code-block-head">
               <span>BibTeX</span>
