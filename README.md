@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](pyproject.toml)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/main.pdf)
-[![Interactive Project Page](https://img.shields.io/badge/Project%20Page-Interactive%203D-009E73.svg)](https://coleclifford.github.io/OrthoSphere/)
+[![Interactive Project Page](https://img.shields.io/badge/Project%20Page-Interactive%203D-009E73.svg)](https://coleclifford.cc/OrthoSphere/)
 
 **OrthoSphere** aligns frozen vision, audio, text, and 3D encoders onto one shared hypersphere by rotating each space rigidly—or projecting orthogonally onto a lower-dimensional sphere—instead of warping it with unconstrained heads. Because every retained subspace stays an exact rigid rotation, original neighborhoods stay intact, new sensors plug in with **0.0% drift** on existing anchors, and online alignment runs without backpropagation, replay buffers, or SVDs.
 
@@ -110,7 +110,7 @@ All numbers below are taken directly from [`paper/main.pdf`](paper/main.pdf) and
 | [`experiments/`](experiments/) | Reproducible scripts for theory verification (`verify_theory.py`), synthetic/streaming suites (`run_synthetic.py`, `run_streaming.py`), and public GPU benchmarks (`public_benchmarks/`) |
 | [`results/`](results/) | Complete verified multi-seed JSON outputs (`synthetic_*.json`, `streaming_continual.json`, `public_*.json`, `gpu_*.json`, `verify_theory_adversarial.json`) |
 | [`paper/`](paper/) | LaTeX manuscript (`main.tex`, `main.pdf`, `Makefile`, and `scripts/make_figures.py` auto-generating all tables & PDF figures from `results/*.json`) |
-| [`website/`](website/) | Zero-build static interactive project page ([live site](https://coleclifford.github.io/OrthoSphere/)): Three.js 3D unit sphere, live Theorem 1 speed-limit simulator, 6-tab benchmark explorer, and `website/social/` animations |
+| [`website/`](website/) | Zero-build static interactive project page ([live site](https://coleclifford.cc/OrthoSphere/)): Three.js 3D unit sphere, live Theorem 1 speed-limit simulator, 6-tab benchmark explorer, and `website/social/` animations |
 
 ---
 

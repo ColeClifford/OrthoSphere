@@ -43,7 +43,7 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://coleclifford.github.io/OrthoSphere/"
+Homepage = "https://coleclifford.cc/OrthoSphere/"
 Repository = "https://github.com/ColeClifford/OrthoSphere"
 
 [tool.setuptools.packages.find]

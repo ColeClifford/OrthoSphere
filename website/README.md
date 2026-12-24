@@ -35,8 +35,4 @@ Then open <http://localhost:8000> in any modern browser.
 
 ## Deploying to GitHub Pages
 
-No bundler or build step is required:
-
-1. Push the repository to GitHub (or copy `website/` into a `gh-pages` branch / `docs/` folder).
-2. In **Settings → Pages**, set the source to the branch/folder containing `index.html`.
-3. Every asset (`styles.css`, `js/*.js`, `data/*.json`, `orthosphere_paper.pdf`) uses relative `./` paths and works at both root domains and project subpaths (`https://<user>.github.io/<repo>/`).
+The Pages workflow publishes `website/` to [coleclifford.cc/OrthoSphere/](https://coleclifford.cc/OrthoSphere/) on pushes to `main`. Keep local assets relative to the page so the same files work under the project path and on localhost.
