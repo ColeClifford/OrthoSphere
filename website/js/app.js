@@ -1,4 +1,3 @@
-import { Sphere3DSandbox } from "./sphere3d.js";
 import { Theorem1Simulator } from "./theorem1_sim.js";
 import { BenchmarksExplorer } from "./benchmarks.js";
 
@@ -28,27 +27,6 @@ function wireCopyButtons() {
   });
 }
 
-function wireNavScrollSpy() {
-  const links = Array.from(document.querySelectorAll(".nav-links a[href^='#']"));
-  const sections = links
-    .map((a) => document.querySelector(a.getAttribute("href")))
-    .filter(Boolean);
-  if (!sections.length) return;
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          const id = `#${entry.target.id}`;
-          links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
-        }
-      }
-    },
-    { rootMargin: "-30% 0px -60% 0px" }
-  );
-  sections.forEach((s) => observer.observe(s));
-}
-
 function hydrateInlineMetrics(bundle) {
   const h = bundle.headlines;
   if (!h) return;
@@ -68,7 +46,6 @@ function hydrateInlineMetrics(bundle) {
 
 async function bootstrap() {
   wireCopyButtons();
-  wireNavScrollSpy();
 
   const simRoot = document.getElementById("theorem1-root");
   if (simRoot) {
@@ -98,6 +75,7 @@ async function bootstrap() {
   const sphereRoot = document.getElementById("sphere-sandbox-root");
   if (sphereRoot) {
     try {
+      const { Sphere3DSandbox } = await import("./sphere3d.js");
       const sandbox = new Sphere3DSandbox(sphereRoot);
       await sandbox.init();
     } catch (err) {

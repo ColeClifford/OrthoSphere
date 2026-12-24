@@ -1,21 +1,5 @@
-/* ==========================================================================
-   OrthoSphere — Distill / Tufte Editorial Research Page Stylesheet
-   Alabaster paper canvas, hairline rules, single-column prose, zero SaaS chrome
-   ========================================================================== */
-
+/* Project-specific figures and scientific colors. */
 :root {
-  --bg: #FCFBFA;
-  --bg-surface: #FFFFFF;
-  --bg-tint: #F5F4F0;
-  --bg-code: #F7F6F2;
-
-  --ink: #1A1A1A;
-  --ink-secondary: #4A4A4A;
-  --ink-muted: #737373;
-  --rule: #E5E3DC;
-  --rule-strong: #CCC9BE;
-
-  /* Restrained editorial palette (Okabe-Ito derived, zero neon/rainbow soup) */
   --blue: #0066A6;
   --blue-soft: rgba(0, 102, 166, 0.08);
   --teal: #0F8A6B;
@@ -24,249 +8,6 @@
   --vermilion-soft: rgba(201, 74, 26, 0.09);
   --amber: #D98A00;
   --slate: #646A75;
-
-  --font-serif: "Newsreader", "Source Serif 4", Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-  --measure: 720px;
-  --wide: 1040px;
-}
-
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 15.5px;
-  line-height: 1.72;
-}
-
-a {
-  color: var(--blue);
-  text-decoration: none;
-}
-a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ---------- Minimal Top Navigation ---------- */
-.site-nav {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(252, 251, 250, 0.94);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--rule);
-}
-
-.nav-inner {
-  max-width: var(--wide);
-  margin: 0 auto;
-  padding: 0.7rem 1.5rem;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
-.nav-brand {
-  font-family: var(--font-serif);
-  font-size: 1.12rem;
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-.nav-brand:hover { text-decoration: none; }
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 1.45rem;
-  flex-wrap: wrap;
-}
-
-.nav-links a {
-  font-size: 0.85rem;
-  color: var(--ink-muted);
-  transition: color 0.14s ease;
-}
-.nav-links a:hover,
-.nav-links a.active {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-/* ---------- Single-Column Reading Measure & Wide Figure Breakouts ---------- */
-.prose-col {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-.wide-col {
-  max-width: var(--wide);
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-/* ---------- Minimal Paper Title Block ---------- */
-.paper-header {
-  padding: 4.0rem 0 0;
-}
-
-.paper-title {
-  font-family: var(--font-serif);
-  font-size: clamp(2.1rem, 4.2vw, 3.05rem);
-  font-weight: 500;
-  line-height: 1.14;
-  letter-spacing: -0.024em;
-  margin: 0 0 1.15rem;
-  color: var(--ink);
-}
-
-.paper-subtitle {
-  font-family: var(--font-serif);
-  font-size: 1.18rem;
-  line-height: 1.58;
-  color: var(--ink-secondary);
-  margin: 0 0 1.5rem;
-  font-weight: 400;
-}
-
-.paper-byline {
-  font-size: 0.88rem;
-  color: var(--ink-muted);
-  margin-bottom: 1.1rem;
-}
-
-.paper-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.9rem;
-  font-size: 0.92rem;
-  padding-bottom: 1.5rem;
-}
-
-/* ---------- Editorial Hero Graphic (Distill Frontispiece) ---------- */
-.hero-figure-wrap {
-  padding: 0 0 2.2rem;
-}
-
-.hero-figure {
-  margin: 0;
-  background: var(--bg-surface);
-  border-top: 1px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule-strong);
-  padding: 1.25rem 1.25rem 0.95rem;
-}
-
-.hero-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-@keyframes heroHaloPulse {
-  0%, 100% { opacity: 0.30; }
-  50% { opacity: 0.65; }
-}
-.hero-halo-pulse {
-  animation: heroHaloPulse 3.8s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .hero-halo-pulse { animation: none; opacity: 0.45; }
-  * { transition-duration: 0.01ms !important; }
-}
-
-.hero-caption {
-  margin: 0.75rem 0 0;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--rule);
-  font-size: 0.84rem;
-  line-height: 1.55;
-  color: var(--ink-muted);
-}
-.hero-caption strong { color: var(--ink-secondary); }
-
-.paper-note {
-  font-size: 0.88rem;
-  color: var(--ink-muted);
-  margin: 0.9rem 0 1.2rem;
-}
-
-.paper-links a {
-  color: var(--ink);
-  font-weight: 500;
-  border-bottom: 1px solid var(--rule-strong);
-  padding-bottom: 1px;
-  transition: border-color 0.14s ease, color 0.14s ease;
-}
-.paper-links a:hover {
-  color: var(--blue);
-  border-bottom-color: var(--blue);
-  text-decoration: none;
-}
-.paper-links a.link-primary {
-  color: var(--blue);
-  border-bottom-color: var(--blue);
-}
-.paper-links .sep {
-  color: var(--rule-strong);
-  user-select: none;
-}
-
-/* ---------- Editorial Sections ---------- */
-.essay-section {
-  padding: 2.9rem 0;
-}
-
-.essay-section + .essay-section {
-  border-top: 1px solid var(--rule);
-}
-
-.section-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  margin-bottom: 0.45rem;
-}
-
-h2.section-heading {
-  font-family: var(--font-serif);
-  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  margin: 0 0 1rem;
-  color: var(--ink);
-}
-
-.prose-col p {
-  margin: 0 0 1.05rem;
-  color: var(--ink-secondary);
-}
-
-.prose-col strong {
-  color: var(--ink);
-  font-weight: 600;
 }
 
 /* Plain-English Numbered List (5 Problems OrthoSphere Solves) */
@@ -731,7 +472,7 @@ h2.section-heading {
 .toggle-item input { accent-color: var(--blue); cursor: pointer; }
 
 /* ---------- Range Sliders ---------- */
-input[type="range"] {
+.figure-frame input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
@@ -740,7 +481,7 @@ input[type="range"] {
   outline: none;
   cursor: pointer;
 }
-input[type="range"]::-webkit-slider-thumb {
+.figure-frame input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 13px;
@@ -750,7 +491,7 @@ input[type="range"]::-webkit-slider-thumb {
   border: 2px solid #FFFFFF;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
-input[type="range"]::-moz-range-thumb {
+.figure-frame input[type="range"]::-moz-range-thumb {
   width: 13px;
   height: 13px;
   border-radius: 50%;
@@ -932,7 +673,7 @@ input[type="range"]::-moz-range-thumb {
 /* ---------- Figure 3: Publication-Grade Benchmarks Explorer ---------- */
 .bench-tabs {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   overflow-x: auto;
   overflow-y: hidden;
   gap: 0.1rem;
@@ -1159,21 +900,6 @@ input[type="range"]::-moz-range-thumb {
   color: #FFFFFF;
 }
 
-/* ---------- Footer ---------- */
-.site-footer {
-  border-top: 1px solid var(--rule);
-  padding: 2rem 0 3rem;
-  color: var(--ink-muted);
-  font-size: 0.8rem;
-}
-
-.footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
 /* ---------- Responsive ---------- */
 @media (max-width: 920px) {
   .sphere-workspace,
@@ -1203,6 +929,14 @@ input[type="range"]::-moz-range-thumb {
 
 @media (max-width: 600px) {
   .sliders-grid { grid-template-columns: 1fr; }
-  .nav-links { display: none; }
+
   .sphere-viewport { min-height: 400px; }
+}
+
+.sphere-workspace > *, .sim-plots-grid > *, .sliders-grid > * { min-width: 0; }
+.figure-frame { padding-inline: clamp(10px, 2vw, 20px); }
+@media (max-width: 600px) {
+  .prose-col .booktabs { min-width: 570px; }
+  .tab-strip { flex-wrap: wrap; }
+  .tab-btn { min-height: 36px; }
 }

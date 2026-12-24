@@ -11,286 +11,78 @@
   <meta property="og:title" content="OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping" />
   <meta property="og:description" content="Aligning vision, audio, text, and 3D encoders by rotating rigid globes instead of warping soft clay—preserving 100% of neighborhoods with 0.0% hot-plug drift." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://coleclifford.github.io/OrthoSphere/" />
-  <meta property="og:image" content="https://coleclifford.github.io/OrthoSphere/social/orthosphere_og_card.png" />
+  <meta property="og:url" content="https://coleclifford.cc/OrthoSphere/" />
+  <meta property="og:image" content="https://coleclifford.cc/OrthoSphere/social/orthosphere_og_card.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping" />
   <meta name="twitter:description" content="Aligning vision, audio, text, and 3D encoders by rotating rigid globes instead of warping soft clay—preserving 100% of neighborhoods with 0.0% hot-plug drift." />
-  <meta name="twitter:image" content="https://coleclifford.github.io/OrthoSphere/social/orthosphere_og_card.png" />
+  <meta name="twitter:image" content="https://coleclifford.cc/OrthoSphere/social/orthosphere_og_card.png" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
-    rel="stylesheet"
-  />
-
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23EBF4FB' stroke='%230066A6' stroke-width='2.2'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='4.5' fill='none' stroke='%230066A6' stroke-width='1.3' opacity='.6'/%3E%3Cellipse cx='16' cy='16' rx='4.8' ry='13' fill='none' stroke='%230066A6' stroke-width='1.3' opacity='.6'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="canonical" href="https://coleclifford.cc/OrthoSphere/" />
+  <meta name="author" content="Cole Clifford" />
+  <meta name="citation_title" content="OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping" />
+  <meta name="citation_author" content="Cole Clifford" />
+  <meta name="citation_publication_date" content="2026" />
+  <meta name="citation_pdf_url" content="https://coleclifford.cc/OrthoSphere/orthosphere_paper.pdf" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./folio.css" />
+  <script defer src="./js/folio.js"></script>
+  <script defer src="./js/cover.js"></script>
 </head>
 <body>
-  <!-- Minimal Top Navigation -->
-  <header class="site-nav">
-    <div class="nav-inner">
-      <a class="nav-brand" href="#top">OrthoSphere</a>
-      <nav class="nav-links" aria-label="Sections">
-        <a href="#why">When to Rotate</a>
-        <a href="#sphere-sandbox">3D Sphere</a>
-        <a href="#theorem1">Speed Limit</a>
-        <a href="#benchmarks">Benchmarks</a>
+  <a class="skip" href="#why">Skip to the article</a>
+  <header class="mast">
+    <div class="wrap mast-row">
+      <a class="brand" href="https://coleclifford.cc/" aria-label="Cole Clifford, portfolio">
+        <img src="./favicon.svg" width="40" height="40" alt="" /><span>Cole Clifford</span>
+      </a>
+      <nav class="chapters" aria-label="Paper sections">
+        <a href="#why" aria-current="location">Idea</a>
+        <a href="#sphere-sandbox">Explore</a>
+        <a href="#benchmarks">Results</a>
+        <a href="#bibtex">Cite</a>
       </nav>
     </div>
   </header>
 
   <main id="top">
-    <!-- ==================== MINIMAL ACADEMIC PAPER HEADER ==================== -->
-    <section class="paper-header">
-      <div class="prose-col">
-        <h1 class="paper-title">OrthoSphere: Aligning Multiple Modalities by Rotating, Not Warping</h1>
-
-        <p class="paper-subtitle">
-          Modern vision, audio, text, and 3D encoders already group similar concepts near one
-          another inside their own spaces&mdash;like landmarks plotted on separate globes. Instead
-          of stretching those spaces like soft clay, OrthoSphere aligns them by rotating each globe
-          rigidly onto one shared sphere, keeping every original neighborhood intact and letting
-          new sensors plug in with zero drift.
-        </p>
-
-        <div class="paper-byline">
-          Cole Clifford &nbsp;&middot;&nbsp; Research Preprint (2026)
+    <section class="cover wrap" aria-label="OrthoSphere overview">
+      <div class="cover-main">
+        <div class="cover-copy">
+          <div class="topic">Multimodal learning</div>
+          <h1>OrthoSphere</h1>
+          <p class="question">Can images and sounds line up without losing their nearest neighbors?</p>
+          <p class="summary">OrthoSphere rotates entire embedding spaces. At full dimension, the points turn together and every pairwise distance stays the same.</p>
+          <nav class="cover-links" aria-label="Paper resources">
+            <a href="#sphere-sandbox-root">Explore the 3D sphere</a>
+            <a href="./orthosphere_paper.pdf" target="_blank" rel="noopener">PDF <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M2 2H10V10"/></svg></a>
+            <a href="https://github.com/ColeClifford/OrthoSphere" target="_blank" rel="noopener">Code <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M2 2H10V10"/></svg></a>
+          </nav>
         </div>
-
-        <nav class="paper-links" aria-label="Paper resources">
-          <a class="link-primary" href="./orthosphere_paper.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
-          <span class="sep">&middot;</span>
-          <a href="https://github.com/ColeClifford/OrthoSphere" target="_blank" rel="noopener">Code (GitHub)</a>
-          <span class="sep">&middot;</span>
-          <a href="#bibtex">BibTeX</a>
-        </nav>
-      </div>
-    </section>
-
-    <!-- ==================== EDITORIAL HERO GRAPHIC ==================== -->
-    <section class="hero-figure-wrap" aria-label="Visual overview of OrthoSphere">
-      <div class="wide-col">
-        <figure class="hero-figure">
-          <svg class="hero-svg" viewBox="0 0 940 232" role="img" aria-label="Three-panel visual overview: standard contrastive warping distorts local neighborhoods, OrthoSphere aligns senses by rigid rotation with 100% neighborhood preservation, and a 4th 3D sensor plugs into frozen anchors with 0.0% drift">
-            <defs>
-              <radialGradient id="os-sphere-grad" cx="38%" cy="32%" r="68%">
-                <stop offset="0%" stop-color="#FFFFFF" />
-                <stop offset="68%" stop-color="#F1F4F7" />
-                <stop offset="100%" stop-color="#DFE6EE" />
-              </radialGradient>
-              <marker id="os-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0066A6" />
-              </marker>
-              <marker id="os-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0F8A6B" />
-              </marker>
-              <marker id="os-arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#737373" />
-              </marker>
-              <marker id="os-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
-                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#C94A1A" />
-              </marker>
-            </defs>
-
-            <!-- ===== PANEL 1: Standard Alignment (Warping Clay) ===== -->
-            <g transform="translate(8, 6)">
-              <text x="0" y="14" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#C94A1A">01</text>
-              <text x="20" y="14" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1A1A1A">Standard alignment warps clay</text>
-
-              <rect x="0" y="26" width="276" height="168" rx="3" fill="#FCFBFA" stroke="#E5E3DC" stroke-width="1.1" />
-
-              <!-- Outer dashed warning ring -->
-              <circle cx="138" cy="110" r="61" fill="none" stroke="#C94A1A" stroke-opacity="0.35" stroke-width="1.3" stroke-dasharray="4 3" />
-              <!-- Sphere body -->
-              <circle cx="138" cy="110" r="54" fill="url(#os-sphere-grad)" stroke="#CBD3DC" stroke-width="1.1" />
-              <ellipse cx="138" cy="110" rx="54" ry="17" fill="none" stroke="#D5DCE4" stroke-width="0.9" />
-              <ellipse cx="138" cy="110" rx="18" ry="54" fill="none" stroke="#D5DCE4" stroke-width="0.9" />
-
-              <!-- Small incoming modality dots -->
-              <circle cx="32" cy="60" r="14" fill="url(#os-sphere-grad)" stroke="#0066A6" stroke-width="1.1" />
-              <text x="32" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#0066A6">RGB</text>
-              <path d="M 48 67 L 76 80" stroke="#C94A1A" stroke-opacity="0.65" stroke-width="1.3" marker-end="url(#os-arr-red)" />
-
-              <circle cx="32" cy="160" r="14" fill="url(#os-sphere-grad)" stroke="#0F8A6B" stroke-width="1.1" />
-              <text x="32" y="185" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#0F8A6B">TEXT</text>
-              <path d="M 48 153 L 76 140" stroke="#C94A1A" stroke-opacity="0.65" stroke-width="1.3" marker-end="url(#os-arr-red)" />
-
-              <circle cx="244" cy="60" r="14" fill="url(#os-sphere-grad)" stroke="#D98A00" stroke-width="1.1" />
-              <text x="244" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#D98A00">AUDIO</text>
-              <path d="M 228 67 L 200 80" stroke="#C94A1A" stroke-opacity="0.65" stroke-width="1.3" marker-end="url(#os-arr-red)" />
-
-              <!-- Crumpled / warped red neighborhood lattice -->
-              <g stroke="#C94A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
-                <line x1="112" y1="90" x2="148" y2="83" />
-                <line x1="148" y1="83" x2="167" y2="108" />
-                <line x1="112" y1="90" x2="130" y2="124" />
-                <line x1="130" y1="124" x2="108" y2="128" />
-                <line x1="148" y1="83" x2="122" y2="112" />
-                <line x1="122" y1="112" x2="164" y2="128" />
-                <line x1="108" y1="128" x2="146" y2="136" />
-                <line x1="167" y1="108" x2="146" y2="136" />
-              </g>
-              <g fill="#2B2D31" stroke="#FFFFFF" stroke-width="1.1">
-                <circle cx="112" cy="90" r="3.4" />
-                <circle cx="148" cy="83" r="3.4" />
-                <circle cx="167" cy="108" r="3.4" />
-                <circle cx="122" cy="112" r="3.4" />
-                <circle cx="130" cy="124" r="3.4" />
-                <circle cx="108" cy="128" r="3.4" />
-                <circle cx="164" cy="128" r="3.4" />
-                <circle cx="146" cy="136" r="3.4" />
-              </g>
-              <circle cx="148" cy="83" r="4.2" fill="#C94A1A" stroke="#FFFFFF" stroke-width="1.2" />
-
-              <text x="138" y="212" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#737373">Stretches spaces &middot; loses 32&ndash;64% of local neighbors</text>
-            </g>
-
-            <!-- Divider / arrow 1 -> 2 -->
-            <text x="306" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#737373">vs.</text>
-
-            <!-- ===== PANEL 2: OrthoSphere (Rigid Rotation) ===== -->
-            <g transform="translate(330, 6)">
-              <text x="0" y="14" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0066A6">02</text>
-              <text x="20" y="14" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1A1A1A">OrthoSphere rotates rigid globes</text>
-
-              <rect x="0" y="26" width="276" height="168" rx="3" fill="#FCFBFA" stroke="#E5E3DC" stroke-width="1.1" />
-
-              <!-- Sphere body -->
-              <circle cx="138" cy="110" r="54" fill="url(#os-sphere-grad)" stroke="#0066A6" stroke-opacity="0.45" stroke-width="1.2" />
-              <ellipse cx="138" cy="110" rx="54" ry="17" fill="none" stroke="#D5DCE4" stroke-width="0.9" />
-              <ellipse cx="138" cy="110" rx="18" ry="54" fill="none" stroke="#D5DCE4" stroke-width="0.9" />
-
-              <!-- Curved rigid rotation hint arc around top-left -->
-              <path d="M 88 81 A 58 58 0 0 1 135 52" fill="none" stroke="#0066A6" stroke-width="1.4" marker-end="url(#os-arr-blue)" />
-
-              <!-- Incoming tilted mini-globes with intact mini-grids -->
-              <g transform="translate(32, 60)">
-                <circle cx="0" cy="0" r="14" fill="url(#os-sphere-grad)" stroke="#0066A6" stroke-width="1.1" />
-                <g transform="rotate(-24)" stroke="#0066A6" stroke-width="1.1" fill="none">
-                  <rect x="-5" y="-5" width="10" height="10" />
-                  <line x1="0" y1="-5" x2="0" y2="5" />
-                  <line x1="-5" y1="0" x2="5" y2="0" />
-                </g>
-              </g>
-              <text x="32" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#0066A6">RGB</text>
-              <path d="M 48 67 L 76 80" stroke="#0066A6" stroke-width="1.3" marker-end="url(#os-arr-blue)" />
-
-              <g transform="translate(32, 160)">
-                <circle cx="0" cy="0" r="14" fill="url(#os-sphere-grad)" stroke="#0F8A6B" stroke-width="1.1" />
-                <g transform="rotate(20)" stroke="#0F8A6B" stroke-width="1.1" fill="none">
-                  <rect x="-5" y="-5" width="10" height="10" />
-                  <line x1="0" y1="-5" x2="0" y2="5" />
-                  <line x1="-5" y1="0" x2="5" y2="0" />
-                </g>
-              </g>
-              <text x="32" y="185" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#0F8A6B">TEXT</text>
-              <path d="M 48 153 L 76 140" stroke="#0F8A6B" stroke-width="1.3" marker-end="url(#os-arr-teal)" />
-
-              <g transform="translate(244, 60)">
-                <circle cx="0" cy="0" r="14" fill="url(#os-sphere-grad)" stroke="#D98A00" stroke-width="1.1" />
-                <g transform="rotate(34)" stroke="#D98A00" stroke-width="1.1" fill="none">
-                  <rect x="-5" y="-5" width="10" height="10" />
-                  <line x1="0" y1="-5" x2="0" y2="5" />
-                  <line x1="-5" y1="0" x2="5" y2="0" />
-                </g>
-              </g>
-              <text x="244" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#D98A00">AUDIO</text>
-              <path d="M 228 67 L 200 80" stroke="#D98A00" stroke-width="1.3" marker-end="url(#os-arr-slate)" />
-
-              <!-- Clean, aligned, unstretched 3x3 lattice on shared sphere -->
-              <g fill="none" stroke-linecap="round">
-                <!-- Blue/Teal/Amber layered aligned lattice -->
-                <rect x="114" y="86" width="48" height="48" stroke="#0066A6" stroke-width="2.2" />
-                <line x1="138" y1="86" x2="138" y2="134" stroke="#0066A6" stroke-width="1.8" />
-                <line x1="114" y1="110" x2="162" y2="110" stroke="#0066A6" stroke-width="1.8" />
-                <rect x="114" y="86" width="48" height="48" stroke="#0F8A6B" stroke-width="1.2" stroke-dasharray="5 5" />
-                <rect x="114" y="86" width="48" height="48" stroke="#D98A00" stroke-width="1.0" stroke-dasharray="2 8" stroke-dashoffset="3" />
-              </g>
-              <g fill="#1A1A1A" stroke="#FFFFFF" stroke-width="1.1">
-                <circle cx="114" cy="86" r="3.3" />
-                <circle cx="138" cy="86" r="3.3" />
-                <circle cx="114" cy="110" r="3.3" />
-                <circle cx="138" cy="110" r="3.3" />
-                <circle cx="162" cy="110" r="3.3" />
-                <circle cx="114" cy="134" r="3.3" />
-                <circle cx="138" cy="134" r="3.3" />
-                <circle cx="162" cy="134" r="3.3" />
-              </g>
-              <circle cx="162" cy="86" r="4.2" fill="#0066A6" stroke="#FFFFFF" stroke-width="1.3" />
-
-              <text x="138" y="212" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#737373">Every local angle stays intact &middot; 1.000 k-NN</text>
-            </g>
-
-            <!-- Connector arrow 2 -> 3 -->
-            <line x1="616" y1="114" x2="640" y2="114" stroke="#737373" stroke-width="1.4" marker-end="url(#os-arr-slate)" />
-
-            <!-- ===== PANEL 3: Plug in a 4th sense with zero drift ===== -->
-            <g transform="translate(652, 6)">
-              <text x="0" y="14" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#0F8A6B">03</text>
-              <text x="20" y="14" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#1A1A1A">Plug in a 4th sense with 0.0% drift</text>
-
-              <rect x="0" y="26" width="276" height="168" rx="3" fill="#FCFBFA" stroke="#E5E3DC" stroke-width="1.1" />
-
-              <!-- Teal frozen lock halo -->
-              <circle class="hero-halo-pulse" cx="122" cy="110" r="61" fill="none" stroke="#0F8A6B" stroke-width="2.2" />
-              <circle cx="122" cy="110" r="54" fill="url(#os-sphere-grad)" stroke="#0F8A6B" stroke-width="1.3" />
-              <ellipse cx="122" cy="110" rx="54" ry="17" fill="none" stroke="#D5DCE4" stroke-width="0.9" />
-              <ellipse cx="122" cy="110" rx="18" ry="54" fill="none" stroke="#D5DCE4" stroke-width="0.9" />
-
-              <!-- Frozen label above sphere -->
-              <text x="122" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#0F8A6B">ANCHORS FROZEN &middot; 0.0% DRIFT</text>
-
-              <!-- Intact aligned grid inside frozen sphere -->
-              <g fill="none" stroke-linecap="round">
-                <rect x="98" y="86" width="48" height="48" stroke="#0F8A6B" stroke-width="2.1" />
-                <line x1="122" y1="86" x2="122" y2="134" stroke="#0F8A6B" stroke-width="1.7" />
-                <line x1="98" y1="110" x2="146" y2="110" stroke="#0F8A6B" stroke-width="1.7" />
-                <rect x="98" y="86" width="48" height="48" stroke="#646A75" stroke-width="1.1" stroke-dasharray="4 4" />
-              </g>
-              <g fill="#1A1A1A" stroke="#FFFFFF" stroke-width="1.1">
-                <circle cx="98" cy="86" r="3.3" />
-                <circle cx="122" cy="86" r="3.3" />
-                <circle cx="98" cy="110" r="3.3" />
-                <circle cx="122" cy="110" r="3.3" />
-                <circle cx="146" cy="110" r="3.3" />
-                <circle cx="98" cy="134" r="3.3" />
-                <circle cx="122" cy="134" r="3.3" />
-                <circle cx="146" cy="134" r="3.3" />
-              </g>
-              <circle cx="146" cy="86" r="4.2" fill="#0F8A6B" stroke="#FFFFFF" stroke-width="1.3" />
-
-              <!-- 4th sensor (+ 3D) snapping in from right -->
-              <g transform="translate(232, 134)">
-                <circle cx="0" cy="0" r="20" fill="url(#os-sphere-grad)" stroke="#646A75" stroke-width="1.4" />
-                <g transform="rotate(-18)" stroke="#646A75" stroke-width="1.3" fill="none">
-                  <rect x="-7" y="-7" width="14" height="14" />
-                  <line x1="0" y1="-7" x2="0" y2="7" />
-                  <line x1="-7" y1="0" x2="7" y2="0" />
-                </g>
-              </g>
-              <text x="232" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#4A4A4A">+ 3D SCAN</text>
-              <path d="M 212 126 Q 196 116 184 114" fill="none" stroke="#0F8A6B" stroke-width="1.8" marker-end="url(#os-arr-teal)" />
-
-              <text x="138" y="212" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#737373">Existing senses never move &middot; bridges unseen pairs</text>
-            </g>
-          </svg>
-          <figcaption class="hero-caption">
-            <strong>Rotating instead of warping.</strong> Standard contrastive heads stretch frozen encoder spaces like soft clay (<strong>01</strong>), erasing local neighborhoods and drifting when updated. <strong>OrthoSphere</strong> aligns modalities by rigid rotation (<strong>02</strong>), letting new sensors plug in later with exact 0.0% drift on existing representations (<strong>03</strong>).
-          </figcaption>
+        <figure class="cover-art">
+          <div class="drawing" role="img" aria-label="Two wireframe globes carry identical triangles. A 56-degree turn brings the triangles into alignment."></div>
+          <figcaption><span>Fig. 1</span>Same triangle, different orientation.</figcaption>
+          <label class="scrub">Rotate right globe
+            <input id="cover-control" type="range" min="0" max="56" value="0" step="1" />
+            <output for="cover-control"></output>
+          </label>
         </figure>
       </div>
+      <div class="colophon">
+        <span class="serial">Preprint · 2026</span>
+        <a href="/BackLoop/" aria-label="Next paper, BackLoop"><span class="serial">Next paper</span>BackLoop
+          <svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7H22M16 1L22 7 16 13"/></svg>
+        </a>
+      </div>
     </section>
 
-    <!-- ==================== WHEN TO ROTATE VS. WHEN TO WARP ==================== -->
-    <section class="essay-section" id="why" style="padding-top: 1.4rem;">
+    <section class="essay-section" id="why">
       <div class="prose-col">
-        <div class="section-kicker">Motivation</div>
-        <h2 class="section-heading">When to Rotate vs. When to Warp</h2>
+        <div class="section-kicker">Intuition</div>
+        <h2 class="section-heading">When does rotation help?</h2>
 
         <p>
           If your goal is a static paired Image&ndash;Text search engine trained offline, standard
@@ -357,6 +149,7 @@
           </li>
         </ol>
 
+        <div class="scroll-table" role="region" aria-label="Model variants" tabindex="0">
         <table class="booktabs">
           <caption>Three variants compared in the paper (see Section 3 for formal definitions)</caption>
           <thead>
@@ -384,14 +177,15 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
     </section>
 
     <!-- ==================== FIGURE 1: INTERACTIVE 3D UNIT SPHERE ==================== -->
     <section class="essay-section" id="sphere-sandbox">
       <div class="prose-col">
-        <div class="section-kicker">Interactive Figure 1 &middot; 3D Unit Sphere</div>
-        <h2 class="section-heading">Rotating Rigid Globes vs. Warping Soft Clay</h2>
+        <div class="section-kicker">Explore</div>
+        <h2 class="section-heading">What changes when the space warps?</h2>
 
         <div class="reading-guide">
           <span class="guide-label">What you&rsquo;re seeing &amp; what to try</span>
@@ -400,10 +194,10 @@
           <span class="swatch-inline" style="background:#D98A00"></span><strong>depth maps</strong>,
           <span class="swatch-inline" style="background:#C94A1A"></span><strong>3D scans</strong>, and
           <span class="swatch-inline" style="background:#0F8A6B"></span><strong>text labels</strong>.
-          Thin <em>arcs</em> between different colors link the same object across senses; lines
+          Thin <em>arcs</em> between colors link the same object across senses. Lines
           within one color connect an encoder&rsquo;s original nearest neighbors. Switch between
           <strong>Rigid Rotation</strong> and <strong>Contrastive Warping</strong> to watch those
-          neighborhood lines stay calm versus stretch and turn red&mdash;or click
+          neighborhoods change. Click
           <strong>+ Add 3D Scanner</strong> to plug in the 4th sensor while the first three stay
           completely frozen.
         </div>
@@ -413,9 +207,9 @@
         <div class="figure-frame" id="sphere-sandbox-root">
           <div class="figure-bar">
             <div class="tab-strip" role="group" aria-label="Alignment mode">
-              <button type="button" class="tab-btn" data-mode="unaligned">Initial Frames</button>
-              <button type="button" class="tab-btn active" data-mode="orthosphere_qr">Rigid Rotation (OrthoSphere)</button>
-              <button type="button" class="tab-btn" data-mode="clip_shared">Contrastive Warping (Clay)</button>
+              <button type="button" class="tab-btn" data-mode="unaligned">Initial frames</button>
+              <button type="button" class="tab-btn active" data-mode="orthosphere_qr">Rigid rotation</button>
+              <button type="button" class="tab-btn" data-mode="clip_shared">Contrastive warping</button>
             </div>
 
             <button type="button" class="action-link-btn" id="btn-hotplug">+ Add 3D Scanner</button>
@@ -453,7 +247,7 @@
 
             <aside class="sphere-inspector">
               <div class="mode-explainer" id="sphere-mode-explainer">
-                <strong>Rigid Rotation (OrthoSphere):</strong> Each modality spins as a solid rigid
+                <strong>Rigid rotation:</strong> Each modality spins as a solid rigid
                 globe until matching objects meet. Every within-sensor neighborhood line stays calm
                 and exact.
               </div>
@@ -508,8 +302,8 @@
     <!-- ==================== FIGURE 2: THEOREM 1 SPEED-LIMIT SIMULATOR ==================== -->
     <section class="essay-section" id="theorem1">
       <div class="prose-col">
-        <div class="section-kicker">Interactive Figure 2 &middot; Theorem 1 Stability</div>
-        <h2 class="section-heading">Why One Matrix Multiply Keeps Online Rotations Rigid Forever</h2>
+        <div class="section-kicker">Method</div>
+        <h2 class="section-heading">How do online updates stay rigid?</h2>
 
         <div class="reading-guide">
           <span class="guide-label">What you&rsquo;re seeing &amp; what to try</span>
@@ -615,8 +409,8 @@
     <!-- ==================== FIGURE 3: BENCHMARKS EXPLORER ==================== -->
     <section class="essay-section" id="benchmarks">
       <div class="prose-col">
-        <div class="section-kicker">Interactive Figure 3 &middot; Empirical Results</div>
-        <h2 class="section-heading">Full-Split Benchmarks &amp; RTX A6000 Scaling</h2>
+        <div class="section-kicker">Results</div>
+        <h2 class="section-heading">Benchmarks and scaling on the RTX A6000</h2>
         <p>
           Every value below is synced directly from the paper&rsquo;s verified multi-seed logs
           (mean &plusmn; SD, 5 seeds for converged <em>d*</em> = 256 &amp; byte-matched streaming) across
@@ -660,8 +454,8 @@
     <!-- ==================== CODE & BIBTEX ==================== -->
     <section class="essay-section" id="quickstart">
       <div class="prose-col">
-        <div class="section-kicker">Reproducibility</div>
-        <h2 class="section-heading">Minimal Usage &amp; Citation</h2>
+        <div class="section-kicker">Reproduce</div>
+        <h2 class="section-heading">Run OrthoSphere</h2>
         <p>
           Aligning frozen encoders, hot-plugging an extra sensor with zero drift on frozen anchors,
           or running single-sample backprop-free streaming takes a few lines of Python:
@@ -687,7 +481,8 @@ aligner.fit_offline(new_batch, frozen_modalities=("rgb", "depth", "text"))</code
             See the <a href="https://github.com/ColeClifford/OrthoSphere" target="_blank" rel="noopener">GitHub repository</a> for online streaming (<code>CumNS</code> / 1-step NS), CLI scripts, and full reproduction commands.
           </p>
 
-          <div class="code-block" id="bibtex">
+          <div class="section-kicker" id="bibtex">Citation</div>
+          <div class="code-block">
             <div class="code-block-head">
               <span>BibTeX</span>
               <button type="button" class="copy-btn" data-copy-target="code-bibtex">Copy</button>
@@ -705,11 +500,10 @@ aligner.fit_offline(new_batch, frozen_modalities=("rgb", "depth", "text"))</code
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="prose-col footer-inner">
-      <span>OrthoSphere &mdash; Standalone static research companion (HTML, ES Modules, Three.js WebGL).</span>
-      <span>All metrics synced directly from multi-seed benchmark logs.</span>
-    </div>
+  <footer class="paper-footer wrap">
+    <a href="https://coleclifford.cc/">Cole Clifford</a>
+    <span>OrthoSphere · 2026</span>
+    <a href="#top">Back to top</a>
   </footer>
 
   <div class="chart-tooltip" id="global-chart-tooltip"></div>
